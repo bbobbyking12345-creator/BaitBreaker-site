@@ -109,7 +109,7 @@
     }
 
     .dash-shell {
-      max-width: 1020px; margin: 0 auto;
+      max-width: 960px; margin: 0 auto;
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 18px; padding: 28px;
     }
@@ -118,22 +118,10 @@
       flex-wrap: wrap; gap: 14px; padding-bottom: 20px; margin-bottom: 22px;
       border-bottom: 1px solid var(--border);
     }
-    .guild-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+    .server-select {
+      background: #080b11; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; font-size: 0.94rem; min-width: 150px;
     }
-    .guild-card {
-      background: #090c13; border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .guild-top { display: flex; align-items: center; gap: 12px; }
-    .guild-icon {
-      width: 46px; height: 46px; border-radius: 12px; background: #1e2638;
-      display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0;
-    }
-    .guild-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .badge-active { font-size: 0.8rem; color: var(--green); font-weight: 600; }
-    .badge-missing { font-size: 0.8rem; color: #f59e0b; font-weight: 600; }
-
     .mod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
     .mod-card {
       background: #090c13; border: 1px solid var(--border);
@@ -146,6 +134,15 @@
       width: 100%; background: #0e121b; border: 1px solid var(--border);
       color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem;
     }
+
+    .guild-card { background: #090c13; border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .guild-top { display: flex; align-items: center; gap: 12px; }
+    .guild-icon { width: 46px; height: 46px; border-radius: 12px; background: #1e2638; display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    .guild-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .guild-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-in { font-size: 0.8rem; color: #34d399; font-weight: 600; }
+    .badge-out { font-size: 0.8rem; color: var(--muted); }
+    .bl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #090c13; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; }
 
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -236,7 +233,6 @@
         <h2>Server Modules &amp; Control Dashboard</h2>
         <p>Log in with Discord to see which servers have BaitBreaker active and configure your protection modules.</p>
       </div>
-
       <div class="dash-shell" id="dash-locked" style="text-align:center; padding:44px 24px;">
         <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
         <p style="color:var(--muted); max-width:460px; margin:0 auto 20px;">Sign in with your Discord account to load your servers and configure Auto-Mod, Raid Shield, and Flagged Join Alerts.</p>
@@ -244,25 +240,29 @@
       </div>
 
       <div class="dash-shell" id="dash-unlocked" style="display:none;">
-        <div class="dash-top">
-          <div>
-            <h3 id="dash-heading">Your Manageable Servers</h3>
-            <p id="dash-sub" style="color:var(--muted); font-size:0.88rem;">Select a server with BaitBreaker active to configure its modules.</p>
-          </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm" id="back-servers-btn" style="display:none;" onclick="showServerGrid()">← All Servers</button>
-            <button class="btn btn-danger btn-sm" id="owner-bl-btn" style="display:none;" onclick="openBlacklistPanel()">🛡️ Owner Blacklist DB</button>
+        <div id="server-grid-view">
+          <div class="dash-top">
+            <div>
+              <h3 style="font-size:1.15rem;">Select a Server to Manage</h3>
+              <p style="font-size:0.86rem; color:var(--muted);">Green badges show servers where BaitBreaker is active.</p>
+            </div>
             <button class="btn btn-ghost btn-sm" onclick="logoutDiscord()">Logout</button>
           </div>
+          <div class="mod-grid" id="server-grid"></div>
         </div>
 
-        <!-- View 1: Server Cards Grid -->
-        <div id="server-grid-view" class="guild-grid">
-          <p style="color:var(--muted);">Loading servers & checking BaitBreaker status...</p>
-        </div>
+        <div id="guild-editor-view" style="display:none;">
+          <div class="dash-top">
+            <div>
+              <div style="font-size:0.82rem; color:var(--muted); margin-bottom:2px;">Configuring Server</div>
+              <h3 id="editing-server-name" style="font-size:1.2rem;">Server Name</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-ghost btn-sm" onclick="backToServers()">← All Servers</button>
+              <button class="btn btn-primary btn-sm" onclick="saveGuildConfig()">💾 Save Changes</button>
+            </div>
+          </div>
 
-        <!-- View 2: Selected Server 6-Module Settings -->
-        <div id="server-config-view" style="display:none;">
           <div class="mod-grid">
             <div class="mod-card">
               <div>
@@ -303,31 +303,45 @@
               </div>
             </div>
           </div>
-          <div style="margin-top:20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="saveGuildConfig()">💾 Save to Database</button>
-            <span id="save-status" style="color:#6ee7b7; font-size:0.9rem; font-weight:600;"></span>
-          </div>
+          <div id="save-status" style="margin-top:16px; color:#6ee7b7; font-size:0.9rem; font-weight:600;"></div>
         </div>
 
-        <!-- View 3: Owner-Only Blacklist Database -->
-        <div id="owner-bl-view" style="display:none;">
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:18px;">
-            <select id="bl-platform" class="mod-input">
+        <div id="owner-blacklist-panel" style="display:none; margin-top:32px; padding-top:24px; border-top:1px solid var(--border);">
+          <h3 style="margin-bottom:6px;">🔐 Owner Global Blacklist Database</h3>
+          <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">Private owner-only view synced live with your Neon database &amp; bot.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <select id="bl-platform" class="server-select">
               <option value="discord">Discord</option>
               <option value="roblox">Roblox</option>
               <option value="steam">Steam</option>
               <option value="fivem">FiveM</option>
               <option value="valorant">Valorant</option>
             </select>
-            <input type="text" id="bl-target" class="mod-input" placeholder="User / Platform ID" />
-            <input type="number" id="bl-score" class="mod-input" value="95" min="1" max="100" placeholder="Score (1-100)" />
-            <input type="text" id="bl-reason" class="mod-input" placeholder="Reason / Evidence" />
+            <input type="text" id="bl-target" class="mod-input" style="max-width:200px;" placeholder="User / Platform ID" />
+            <input type="number" id="bl-score" class="mod-input" style="max-width:110px;" value="95" min="1" max="100" />
+            <input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:180px;" placeholder="Reason / Evidence summary" />
+            <button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add to Blacklist</button>
+          </div>
+          <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait.</div>
+      <div style="display:flex; gap:18px;">
+        <a href="#" onclick="openSupport(event)">Appeal &amp; Support Server</a>
+      </div>
+    </div>
+  </footer>
   <script>
     const CLIENT_ID = "1576352151888855050";
     const REDIRECT_URI = window.location.origin + "/";
-    const DISCORD_BASE = "https://" + "discord.com";
-    const DISCORD_CDN = "https://" + "https://discordapp.com";
-    const API_BASE = "https://" + "https://onrender.com";
+    const DISCORD_BASE = ["https://", "discord", ".com"].join("");
+    const DISCORD_CDN = ["https://", "cdn.", "discordapp", ".com"].join("");
+    const API_BASE = ["https://", "baitbreaker-api.", "onrender", ".com"].join("");
 
     let currentToken = null;
     let currentUser = null;
@@ -346,12 +360,12 @@
 
     function openSupport(e) {
       if (e) e.preventDefault();
-      window.open("https://" + "discord.gg/QJd9zjSY7U", "_blank", "noopener");
+      window.open(["https://", "discord", ".gg/QJd9zjSY7U"].join(""), "_blank", "noopener");
     }
 
     function openShowcaseVideo(e) {
       if (e) e.preventDefault();
-      window.open("https://" + "https://tiktok.com", "_blank", "noopener");
+      window.open(["https://", "www.", "tiktok", ".com/@tiktokbaitbreaker/video/7715417503777967363"].join(""), "_blank", "noopener");
     }
 
     function loginWithDiscord() {

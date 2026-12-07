@@ -117,48 +117,43 @@
     .role-owner { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
     .role-mgr { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    /* Sidebar + Overview Workspace */
-    .dash-workspace { display: grid; grid-template-columns: 265px 1fr; gap: 22px; align-items: start; }
+    /* Sidebar + Main Workspace (Fixed 2-Column Layout, No Overlap) */
+    .dash-workspace {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
     .dash-sidebar {
-      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; position: sticky; top: 86px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
     .sb-server { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .sb-server img, .sb-fallback { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; background: #1e2638; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
     .sb-search { width: 100%; background: #080b11; border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 14px; }
     .sb-cat { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 6px 6px; }
     .sb-item {
-      width: 100%; text-align: left; background: transparent; border: none; color: var(--muted);
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted);
       padding: 9px 11px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; transition: 0.14s ease;
+      display: flex; align-items: center; justify-content: space-between; transition: 0.14s ease; margin-bottom: 3px;
     }
     .sb-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-    .sb-item.active { background: rgba(239, 68, 68, 0.16); color: #fff; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .sb-item.active { background: rgba(239, 68, 68, 0.16); color: #fff; border-color: rgba(239, 68, 68, 0.35); }
     .dot-on { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
     .dot-off { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
 
-    /* Overview Hero Banner & Protection Ring */
-    .ov-banner {
-      background: linear-gradient(125deg, #dc2626, #991b1b 60%, #450a0a);
-      border: 1px solid rgba(252, 165, 165, 0.35); border-radius: 16px;
-      padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px;
-    }
-    .ov-banner.all-good { background: linear-gradient(125deg, #059669, #065f46 65%, #022c22); border-color: rgba(110, 231, 183, 0.35); }
-    .ov-grid { display: grid; grid-template-columns: 240px 1fr; gap: 18px; margin-bottom: 20px; }
-    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-    .ring-wrap {
-      width: 126px; height: 126px; border-radius: 50%; margin: 6px auto 12px;
-      display: grid; place-items: center;
-      background: conic-gradient(var(--red) calc(var(--pct, 75) * 1%), #1e2638 0);
-    }
-    .ring-inner { width: 98px; height: 98px; border-radius: 50%; background: var(--bg-card); display: grid; place-items: center; font-size: 1.5rem; font-weight: 850; }
+    /* BaitBreaker Shield Health Bar & Matrix (Original Design) */
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+    .shield-bar-track { width: 100%; height: 12px; background: #080b11; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+    .shield-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); border-radius: 999px; transition: width 0.3s ease; }
+    .status-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .matrix-tile { background: #090d16; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
 
     .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
     .mod-row:last-child { border-bottom: none; }
-    .mod-select, .mod-input {
-      background: #080b11; border: 1px solid var(--border); color: var(--text);
-      padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; min-width: 220px;
-    }
+    .mod-select, .mod-input { background: #080b11; border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; min-width: 220px; }
 
     .switch { position: relative; display: inline-block; width: 46px; height: 25px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -174,8 +169,7 @@
 
     footer { border-top: 1px solid var(--border); padding: 26px 0; color: var(--muted); font-size: 0.86rem; }
     @media (max-width: 860px) {
-      .dash-workspace, .ov-grid, .showcase-grid { grid-template-columns: 1fr; }
-      .dash-sidebar { position: static; }
+      .dash-workspace, .showcase-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -316,27 +310,19 @@
               <button class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button>
             </div>
 
-            <!-- SECTION: OVERVIEW -->
+            <!-- SECTION: OVERVIEW (Original BaitBreaker Shield Meter) -->
             <div id="sec-overview" class="ws-sec">
-              <div id="ov-banner" class="ov-banner">
-                <div>
-                  <h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850;">CHECKING PROTECTION STATUS...</h3>
-                  <p id="ov-banner-sub" style="font-size:0.9rem; opacity:0.9; margin-top:4px;">Loading module status from Neon database.</p>
+              <div class="panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">BAITBREAKER SHIELD READINESS</div>
+                    <h3 id="ov-banner-title" style="font-size:1.3rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3>
+                  </div>
+                  <div style="font-size:1.35rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
                 </div>
-                <button id="ov-banner-btn" class="btn btn-ghost btn-sm" style="background:#fff; color:#0f172a; border:none;" onclick="fixNextMissing()">⚡ Configure Missing</button>
-              </div>
-
-              <div class="ov-grid">
-                <div class="panel-card" style="text-align:center;">
-                  <div id="ov-ring" class="ring-wrap" style="--pct:75;"><div id="ov-pct" class="ring-inner">75%</div></div>
-                  <div style="font-weight:750;">Protection in place</div>
-                  <div id="ov-count" style="font-size:0.84rem; color:var(--muted); margin-top:4px;">3 of 4 modules active</div>
-                </div>
-                <div class="panel-card">
-                  <h4 style="margin-bottom:8px;">⚠️ Still Off / Unconfigured</h4>
-                  <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Click any item below to enable or assign it:</p>
-                  <div id="ov-missing-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
-                </div>
+                <div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div>
+                <div id="ov-count" style="font-size:0.86rem; color:var(--muted);">3 of 5 defense layers configured</div>
+                <div id="ov-matrix" class="status-matrix"></div>
               </div>
             </div>
 
@@ -592,17 +578,17 @@
         const meta = metaRes.ok ? await metaRes.json() : { channels: [], roles: [] };
         const cfg = cfgRes.ok ? await cfgRes.json() : {};
 
-        fillSelect("cfg-review-chan", meta.channels, "#", cfg.review_chan_id);
-        fillSelect("cfg-welcome-chan", meta.channels, "#", cfg.welcome_chan_id);
-        fillSelect("cfg-quarantine-role", meta.roles, "@", cfg.quarantine_role_id);
-        fillSelect("cfg-verified-role", meta.roles, "@", cfg.verified_role_id);
-        fillSelect("cfg-reviewer-role", meta.roles, "@", cfg.reviewer_role_ids);
+        fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
+        fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
+        fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
+        fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
+        fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
 
         document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
         document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
         document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
         document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
-        document.getElementById("save-msg").textContent = "";
+        document.getElementById("save-msg").textContent = metaRes.ok ? "" : "⚠️ Redeploy baitbreaker-api on Render to load channel/role dropdowns.";
         refreshOverview();
       } catch (e) { document.getElementById("save-msg").textContent = "⚠️ Could not reach API."; }
     }
@@ -613,6 +599,7 @@
         return '<option value="' + i.id + '"' + (String(selectedVal) === String(i.id) ? ' selected' : '') + '>' + prefix + i.name + '</option>';
       }).join("");
     }
+
     function refreshOverview() {
       const checks = [
         { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
@@ -622,39 +609,27 @@
         { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" }
       ];
       const active = checks.filter(function(c) { return c.ok; }).length;
-      const missing = checks.filter(function(c) { return !c.ok; });
       const pct = Math.round((active / checks.length) * 100);
 
-      document.getElementById("ov-ring").style.setProperty("--pct", pct);
+      document.getElementById("ov-bar").style.width = pct + "%";
       document.getElementById("ov-pct").textContent = pct + "%";
-      document.getElementById("ov-count").textContent = active + " of " + checks.length + " protections active";
+      document.getElementById("ov-count").textContent = active + " of " + checks.length + " defense layers configured";
+      document.getElementById("ov-banner-title").textContent = active === checks.length ? "All Core Defenses Active" : (checks.length - active) + " Defense Layer(s) Need Setup";
+
       document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok) ? "dot-on" : "dot-off";
       document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
       document.getElementById("dot-channels").className = checks[3].ok ? "dot-on" : "dot-off";
       document.getElementById("dot-roles").className = checks[4].ok ? "dot-on" : "dot-off";
 
-      const banner = document.getElementById("ov-banner");
-      const list = document.getElementById("ov-missing-list");
-      if (!missing.length) {
-        banner.classList.add("all-good");
-        document.getElementById("ov-banner-title").textContent = "✅ ALL CORE PROTECTIONS ACTIVE";
-        document.getElementById("ov-banner-sub").textContent = "BaitBreaker is fully configured for this server.";
-        document.getElementById("ov-banner-btn").style.display = "none";
-        list.innerHTML = '<div style="color:#34d399;">Nothing missing — every guard and channel is configured!</div>';
-      } else {
-        banner.classList.remove("all-good");
-        nextMissingSec = missing[0].sec;
-        document.getElementById("ov-banner-title").textContent = missing.length + " PROTECTION" + (missing.length > 1 ? "S" : "") + " STILL MISSING";
-        document.getElementById("ov-banner-sub").textContent = "Next recommended step: configure " + missing[0].label + ".";
-        document.getElementById("ov-banner-btn").style.display = "inline-flex";
-        list.innerHTML = missing.map(function(m) {
-          return '<button class="btn btn-ghost btn-sm" style="justify-content:space-between;" onclick="openSection(\'' + m.sec + '\', document.querySelector(\'.sb-item[data-sec=' + m.sec + ']\'))"><span>⚠️ ' + m.label + '</span><span>Fix →</span></button>';
-        }).join("");
-      }
-    }
-
-    function fixNextMissing() {
-      openSection(nextMissingSec, document.querySelector('.sb-item[data-sec="' + nextMissingSec + '"]'));
+      document.getElementById("ov-matrix").innerHTML = checks.map(function(c) {
+        return '<div class="matrix-tile">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:0.78rem;font-weight:700;color:' + (c.ok ? '#34d399' : '#fbbf24') + ';">' + (c.ok ? '● ACTIVE' : '○ NEEDS SETUP') + '</span>' +
+          '</div>' +
+          '<div style="font-weight:700;font-size:0.92rem;">' + c.label + '</div>' +
+          '<button class="btn btn-ghost btn-sm" onclick="openSection(\'' + c.sec + '\', document.querySelector(\'.sb-item[data-sec=' + c.sec + ']\'))">' + (c.ok ? 'Configure' : 'Set Up →') + '</button>' +
+        '</div>';
+      }).join("");
     }
 
     async function saveServerConfig() {

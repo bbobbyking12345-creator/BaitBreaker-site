@@ -299,17 +299,17 @@
 
   <script>
     const CLIENT_ID = "1576352151888855050";
-    const REDIRECT_URI = window.location.origin + window.location.pathname;
+    const REDIRECT_URI = "https://onrender.com";
+    const OAUTH_URL = "https://discord.com" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) + "&response_type=token&scope=identify%20guilds";
 
     function loginWithDiscord() {
-      const url = `https://discord.com{CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify%20guilds`;
-      window.location.href = url;
+      window.location.assign(OAUTH_URL);
     }
 
     function logoutDiscord() {
       localStorage.removeItem("bb_token");
       window.location.hash = "";
-      location.reload();
+      window.location.reload();
     }
 
     async function initAuth() {
@@ -323,29 +323,27 @@
 
       try {
         const [uRes, gRes] = await Promise.all([
-          fetch("https://discord.com", { headers: { Authorization: `Bearer ${token}` } }),
-          fetch("https://discord.com", { headers: { Authorization: `Bearer ${token}` } })
+          fetch("https://discord.com", { headers: { Authorization: "Bearer " + token } }),
+          fetch("https://discord.com", { headers: { Authorization: "Bearer " + token } })
         ]);
         if (!uRes.ok) return logoutDiscord();
         const user = await uRes.json();
         const guilds = await gRes.json();
 
         const avatarUrl = user.avatar
-          ? `https://discordapp.com{user.id}/${user.avatar}.png`
-          : `https://discordapp.com`;
+          ? "https://discordapp.com" + user.id + "/" + user.avatar + ".png"
+          : "https://discordapp.com";
 
-        document.getElementById("nav-auth").innerHTML = `
-          <div class="user-chip">
-            <img src="${avatarUrl}" alt="" />
-            <span>${user.global_name || user.username}</span>
-          </div>
-        `;
+        document.getElementById("nav-auth").innerHTML =
+          '<div class="user-chip"><img src="' + avatarUrl + '" alt="" /><span>' + (user.global_name || user.username) + '</span></div>';
 
-        const adminGuilds = guilds.filter(g => (BigInt(g.permissions) & 0x20n) === 0x20n || g.owner);
+        const adminGuilds = guilds.filter(function(g) {
+          return (BigInt(g.permissions) & 0x20n) === 0x20n || g.owner;
+        });
         const sel = document.getElementById("guild-select");
         sel.innerHTML = adminGuilds.length
-          ? adminGuilds.map(g => `<option value="${g.id}">${g.name}</option>`).join("")
-          : `<option value="demo">No Manage-Server Guilds Found</option>`;
+          ? adminGuilds.map(function(g) { return '<option value="' + g.id + '">' + g.name + '</option>'; }).join("")
+          : '<option value="demo">No Manage-Server Guilds Found</option>';
 
         document.getElementById("dash-locked").style.display = "none";
         document.getElementById("dash-unlocked").style.display = "block";
@@ -358,11 +356,11 @@
     function loadGuildConfig() {
       const gid = document.getElementById("guild-select").value;
       const saved = JSON.parse(localStorage.getItem("bb_cfg_" + gid) || "{}");
-      document.getElementById("mod-autokick").checked = saved.autokick ?? true;
-      document.getElementById("mod-ocr").checked = saved.ocr ?? true;
-      document.getElementById("mod-raid").checked = saved.raid ?? true;
-      document.getElementById("mod-alerts").checked = saved.alerts ?? true;
-      document.getElementById("mod-platforms").checked = saved.platforms ?? true;
+      document.getElementById("mod-autokick").checked = saved.autokick !== undefined ? saved.autokick : true;
+      document.getElementById("mod-ocr").checked = saved.ocr !== undefined ? saved.ocr : true;
+      document.getElementById("mod-raid").checked = saved.raid !== undefined ? saved.raid : true;
+      document.getElementById("mod-alerts").checked = saved.alerts !== undefined ? saved.alerts : true;
+      document.getElementById("mod-platforms").checked = saved.platforms !== undefined ? saved.platforms : true;
       document.getElementById("cfg-channel").value = saved.channel || "";
       document.getElementById("cfg-role").value = saved.role || "";
       document.getElementById("save-status").textContent = "";
@@ -380,7 +378,7 @@
         role: document.getElementById("cfg-role").value.trim()
       };
       localStorage.setItem("bb_cfg_" + gid, JSON.stringify(cfg));
-      document.getElementById("save-status").textContent = "✅ Settings saved! To apply live on Render, sync with your bot API endpoint.";
+      document.getElementById("save-status").textContent = "✅ Settings saved for this server!";
     }
 
     initAuth();

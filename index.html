@@ -109,7 +109,7 @@
     }
 
     .dash-shell {
-      max-width: 960px; margin: 0 auto;
+      max-width: 1020px; margin: 0 auto;
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 18px; padding: 28px;
     }
@@ -118,10 +118,22 @@
       flex-wrap: wrap; gap: 14px; padding-bottom: 20px; margin-bottom: 22px;
       border-bottom: 1px solid var(--border);
     }
-    .server-select {
-      background: #080b11; color: var(--text); border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 10px; font-size: 0.94rem; min-width: 230px;
+    .guild-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
     }
+    .guild-card {
+      background: #090c13; border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .guild-top { display: flex; align-items: center; gap: 12px; }
+    .guild-icon {
+      width: 46px; height: 46px; border-radius: 12px; background: #1e2638;
+      display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0;
+    }
+    .guild-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-active { font-size: 0.8rem; color: var(--green); font-weight: 600; }
+    .badge-missing { font-size: 0.8rem; color: #f59e0b; font-weight: 600; }
+
     .mod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
     .mod-card {
       background: #090c13; border: 1px solid var(--border);
@@ -159,7 +171,6 @@
     }
   </style>
 </head>
-
 <body>
   <nav>
     <div class="container nav-inner">
@@ -223,8 +234,9 @@
     <div class="container">
       <div class="section-head">
         <h2>Server Modules &amp; Control Dashboard</h2>
-        <p>Log in with Discord to select a server you manage and configure BaitBreaker's protection modules.</p>
+        <p>Log in with Discord to see which servers have BaitBreaker active and configure your protection modules.</p>
       </div>
+
       <div class="dash-shell" id="dash-locked" style="text-align:center; padding:44px 24px;">
         <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
         <p style="color:var(--muted); max-width:460px; margin:0 auto 20px;">Sign in with your Discord account to load your servers and configure Auto-Mod, Raid Shield, and Flagged Join Alerts.</p>
@@ -234,76 +246,96 @@
       <div class="dash-shell" id="dash-unlocked" style="display:none;">
         <div class="dash-top">
           <div>
-            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:4px;">Managing Server</div>
-            <select id="guild-select" class="server-select" onchange="loadGuildConfig()"></select>
+            <h3 id="dash-heading">Your Manageable Servers</h3>
+            <p id="dash-sub" style="color:var(--muted); font-size:0.88rem;">Select a server with BaitBreaker active to configure its modules.</p>
           </div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn btn-primary btn-sm" onclick="saveGuildConfig()">💾 Save Changes</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="back-servers-btn" style="display:none;" onclick="showServerGrid()">← All Servers</button>
+            <button class="btn btn-danger btn-sm" id="owner-bl-btn" style="display:none;" onclick="openBlacklistPanel()">🛡️ Owner Blacklist DB</button>
             <button class="btn btn-ghost btn-sm" onclick="logoutDiscord()">Logout</button>
           </div>
         </div>
 
-        <div class="mod-grid">
-          <div class="mod-card">
-            <div>
-              <div class="mod-header"><h4>🛡️ Global Blacklist Auto-Kick</h4><label class="switch"><input type="checkbox" id="mod-autokick" checked /><span class="slider"></span></label></div>
-              <p style="margin-top:8px;">Automatically quarantine or kick users with a <code class="code-pill">85+</code> Critical/High global threat score on join.</p>
+        <!-- View 1: Server Cards Grid -->
+        <div id="server-grid-view" class="guild-grid">
+          <p style="color:var(--muted);">Loading servers & checking BaitBreaker status...</p>
+        </div>
+
+        <!-- View 2: Selected Server 6-Module Settings -->
+        <div id="server-config-view" style="display:none;">
+          <div class="mod-grid">
+            <div class="mod-card">
+              <div>
+                <div class="mod-header"><h4>🛡️ Global Blacklist Auto-Kick</h4><label class="switch"><input type="checkbox" id="mod-autokick" checked /><span class="slider"></span></label></div>
+                <p style="margin-top:8px;">Automatically quarantine or kick users with a <code class="code-pill">85+</code> Critical/High global threat score on join.</p>
+              </div>
+            </div>
+            <div class="mod-card">
+              <div>
+                <div class="mod-header"><h4>🔍 OCR &amp; Scam Pattern Scan</h4><label class="switch"><input type="checkbox" id="mod-ocr" checked /><span class="slider"></span></label></div>
+                <p style="margin-top:8px;">Scan suspicious messages and screenshots for fake staff, phishing links, and middleman lures.</p>
+              </div>
+            </div>
+            <div class="mod-card">
+              <div>
+                <div class="mod-header"><h4>🚨 Raid &amp; Mass-DM Shield</h4><label class="switch"><input type="checkbox" id="mod-raid" checked /><span class="slider"></span></label></div>
+                <p style="margin-top:8px;">Detect rapid join waves and newly created throwaway accounts targeting members.</p>
+              </div>
+            </div>
+            <div class="mod-card">
+              <div>
+                <div class="mod-header"><h4>📢 Flagged Join Alert Channel</h4><label class="switch"><input type="checkbox" id="mod-alerts" checked /><span class="slider"></span></label></div>
+                <p style="margin-top:8px;">Channel ID for <code class="code-pill">#new-threats</code> join alerts:</p>
+              </div>
+              <input type="text" id="cfg-channel" class="mod-input" placeholder="e.g. 123456789012345678" />
+            </div>
+            <div class="mod-card">
+              <div>
+                <div class="mod-header"><h4>🧑‍⚖️ Threat Reviewer Role</h4></div>
+                <p style="margin-top:8px;">Role ID allowed to approve/deny flagged joins:</p>
+              </div>
+              <input type="text" id="cfg-role" class="mod-input" placeholder="e.g. 987654321098765432" />
+            </div>
+            <div class="mod-card">
+              <div>
+                <div class="mod-header"><h4>🧱 Cross-Platform Checks</h4><label class="switch"><input type="checkbox" id="mod-platforms" checked /><span class="slider"></span></label></div>
+                <p style="margin-top:8px;">Allow members to run <code class="code-pill">/checkuser</code> for Roblox, Steam, FiveM &amp; Valorant.</p>
+              </div>
             </div>
           </div>
-          <div class="mod-card">
-            <div>
-              <div class="mod-header"><h4>🔍 OCR &amp; Scam Pattern Scan</h4><label class="switch"><input type="checkbox" id="mod-ocr" checked /><span class="slider"></span></label></div>
-              <p style="margin-top:8px;">Scan suspicious messages and screenshots for fake staff, phishing links, and middleman lures.</p>
-            </div>
-          </div>
-          <div class="mod-card">
-            <div>
-              <div class="mod-header"><h4>🚨 Raid &amp; Mass-DM Shield</h4><label class="switch"><input type="checkbox" id="mod-raid" checked /><span class="slider"></span></label></div>
-              <p style="margin-top:8px;">Detect rapid join waves and newly created throwaway accounts targeting members.</p>
-            </div>
-          </div>
-          <div class="mod-card">
-            <div>
-              <div class="mod-header"><h4>📢 Flagged Join Alert Channel</h4><label class="switch"><input type="checkbox" id="mod-alerts" checked /><span class="slider"></span></label></div>
-              <p style="margin-top:8px;">Channel ID for <code class="code-pill">#new-threats</code> join alerts:</p>
-            </div>
-            <input type="text" id="cfg-channel" class="mod-input" placeholder="e.g. 123456789012345678" />
-          </div>
-          <div class="mod-card">
-            <div>
-              <div class="mod-header"><h4>🧑‍⚖️ Threat Reviewer Role</h4></div>
-              <p style="margin-top:8px;">Role ID allowed to approve/deny flagged joins:</p>
-            </div>
-            <input type="text" id="cfg-role" class="mod-input" placeholder="e.g. 987654321098765432" />
-          </div>
-          <div class="mod-card">
-            <div>
-              <div class="mod-header"><h4>🧱 Cross-Platform Checks</h4><label class="switch"><input type="checkbox" id="mod-platforms" checked /><span class="slider"></span></label></div>
-              <p style="margin-top:8px;">Allow members to run <code class="code-pill">/checkuser</code> for Roblox, Steam, FiveM &amp; Valorant.</p>
-            </div>
+          <div style="margin-top:20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="saveGuildConfig()">💾 Save to Database</button>
+            <span id="save-status" style="color:#6ee7b7; font-size:0.9rem; font-weight:600;"></span>
           </div>
         </div>
-        <div id="save-status" style="margin-top:16px; color:#6ee7b7; font-size:0.9rem; font-weight:600;"></div>
-      </div>
-    </div>
-  </section>
 
-  <footer>
-    <div class="container footer-inner">
-      <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait.</div>
-      <div style="display:flex; gap:18px;">
-        <a href="#" onclick="openSupport(event)">Appeal &amp; Support Server</a>
-      </div>
-    </div>
-  </footer>
-   <script>
+        <!-- View 3: Owner-Only Blacklist Database -->
+        <div id="owner-bl-view" style="display:none;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:18px;">
+            <select id="bl-platform" class="mod-input">
+              <option value="discord">Discord</option>
+              <option value="roblox">Roblox</option>
+              <option value="steam">Steam</option>
+              <option value="fivem">FiveM</option>
+              <option value="valorant">Valorant</option>
+            </select>
+            <input type="text" id="bl-target" class="mod-input" placeholder="User / Platform ID" />
+            <input type="number" id="bl-score" class="mod-input" value="95" min="1" max="100" placeholder="Score (1-100)" />
+            <input type="text" id="bl-reason" class="mod-input" placeholder="Reason / Evidence" />
+  <script>
     const CLIENT_ID = "1576352151888855050";
     const REDIRECT_URI = window.location.origin + "/";
     const DISCORD_BASE = "https://" + "discord.com";
     const DISCORD_CDN = "https://" + "https://discordapp.com";
+    const API_BASE = "https://" + "https://onrender.com";
 
-    function inviteBot() {
-      const url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID + "&permissions=8&scope=bot%20applications.commands";
+    let currentToken = null;
+    let currentUser = null;
+    let activeGuildId = null;
+
+    function inviteBot(guildId) {
+      let url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID + "&permissions=8&scope=bot%20applications.commands";
+      if (guildId) url += "&guild_id=" + guildId;
       window.open(url, "_blank", "noopener");
     }
 
@@ -332,8 +364,7 @@
     }
 
     function handleDashboardBtn() {
-      const token = localStorage.getItem("bb_token") || localStorage.getItem("bb_discord_token");
-      if (!token) {
+      if (!currentToken) {
         loginWithDiscord();
       } else {
         document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
@@ -355,54 +386,109 @@
         history.replaceState(null, "", window.location.pathname + "#dashboard");
       }
       if (!token) return;
+      currentToken = token;
 
       try {
-        const [uRes, gRes] = await Promise.all([
+        const [uRes, gRes, botRes] = await Promise.all([
           fetch(DISCORD_BASE + "/api/v10/users/@me", { headers: { Authorization: "Bearer " + token } }),
-          fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } })
+          fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } }),
+          fetch(API_BASE + "/api/bot-guilds", { headers: { Authorization: "Bearer " + token } }).catch(() => null)
         ]);
-        if (!uRes.ok || !gRes.ok) return logoutDiscord();
-        const user = await uRes.json();
-        const guilds = await gRes.json();
 
-        const avatarUrl = user.avatar
-          ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"
+        if (!uRes.ok || !gRes.ok) return logoutDiscord();
+
+        currentUser = await uRes.json();
+        const guilds = await gRes.json();
+        const botData = botRes && botRes.ok ? await botRes.json() : { guild_ids: [] };
+        const botGuildSet = new Set(botData.guild_ids || []);
+
+        const avatarUrl = currentUser.avatar
+          ? DISCORD_CDN + "/avatars/" + currentUser.id + "/" + currentUser.avatar + ".png"
           : DISCORD_CDN + "/embed/avatars/0.png";
 
         document.getElementById("nav-auth").innerHTML =
-          '<div class="user-chip"><img src="' + avatarUrl + '" alt="" /><span>' + (user.global_name || user.username) + '</span></div>';
+          '<div class="user-chip"><img src="' + avatarUrl + '" alt="" /><span>' + (currentUser.global_name || currentUser.username) + '</span></div>';
 
         const adminGuilds = guilds.filter(function(g) {
           return (BigInt(g.permissions) & 0x20n) === 0x20n || (BigInt(g.permissions) & 0x8n) === 0x8n || g.owner;
         });
-        const sel = document.getElementById("guild-select");
-        sel.innerHTML = adminGuilds.length
-          ? adminGuilds.map(function(g) { return '<option value="' + g.id + '">' + g.name + '</option>'; }).join("")
-          : '<option value="demo">No Manage-Server Guilds Found</option>';
 
+        renderServerGrid(adminGuilds, botGuildSet);
         document.getElementById("dash-locked").style.display = "none";
         document.getElementById("dash-unlocked").style.display = "block";
-        loadGuildConfig();
+        checkOwnerAccess();
       } catch (e) {
         console.error(e);
       }
     }
 
-    function loadGuildConfig() {
-      const gid = document.getElementById("guild-select").value;
-      const saved = JSON.parse(localStorage.getItem("bb_cfg_" + gid) || "{}");
-      document.getElementById("mod-autokick").checked = saved.autokick !== undefined ? saved.autokick : true;
-      document.getElementById("mod-ocr").checked = saved.ocr !== undefined ? saved.ocr : true;
-      document.getElementById("mod-raid").checked = saved.raid !== undefined ? saved.raid : true;
-      document.getElementById("mod-alerts").checked = saved.alerts !== undefined ? saved.alerts : true;
-      document.getElementById("mod-platforms").checked = saved.platforms !== undefined ? saved.platforms : true;
-      document.getElementById("cfg-channel").value = saved.channel || "";
-      document.getElementById("cfg-role").value = saved.role || "";
-      document.getElementById("save-status").textContent = "";
+    function renderServerGrid(adminGuilds, botGuildSet) {
+      const grid = document.getElementById("server-grid");
+      if (!adminGuilds.length) {
+        grid.innerHTML = '<p style="color:var(--muted);">No servers found where you have Manage Server or Administrator permissions.</p>';
+        return;
+      }
+
+      grid.innerHTML = adminGuilds.map(function(g) {
+        const inServer = botGuildSet.has(g.id);
+        const iconHtml = g.icon
+          ? '<img src="' + DISCORD_CDN + '/icons/' + g.id + '/' + g.icon + '.png" alt="" />'
+          : g.name.slice(0, 2).toUpperCase();
+        const safeName = g.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+        return '<div class="guild-card">' +
+          '<div class="guild-top">' +
+            '<div class="guild-icon">' + iconHtml + '</div>' +
+            '<div style="min-width:0;">' +
+              '<div class="guild-name" title="' + safeName + '">' + g.name + '</div>' +
+              (inServer
+                ? '<div class="badge-in">● Bot in Server</div>'
+                : '<div class="badge-out">○ Bot Not Added</div>') +
+            '</div>' +
+          '</div>' +
+          (inServer
+            ? '<button class="btn btn-primary btn-sm" onclick="openGuildConfig(\'' + g.id + '\', \'' + safeName + '\')">⚙️ Configure Modules</button>'
+            : '<button class="btn btn-ghost btn-sm" onclick="inviteBot(\'' + g.id + '\')">➕ Invite BaitBreaker</button>') +
+        '</div>';
+      }).join("");
     }
 
-    function saveGuildConfig() {
-      const gid = document.getElementById("guild-select").value;
+    function backToServers() {
+      activeGuildId = null;
+      document.getElementById("guild-editor-view").style.display = "none";
+      document.getElementById("server-grid-view").style.display = "block";
+    }
+
+    async function openGuildConfig(gid, name) {
+      activeGuildId = gid;
+      document.getElementById("editing-server-name").textContent = name;
+      document.getElementById("server-grid-view").style.display = "none";
+      document.getElementById("guild-editor-view").style.display = "block";
+      document.getElementById("save-status").textContent = "⏳ Loading settings from database...";
+
+      try {
+        const res = await fetch(API_BASE + "/api/config/" + gid, {
+          headers: { Authorization: "Bearer " + currentToken }
+        });
+        const cfg = res.ok ? await res.json() : {};
+        document.getElementById("mod-autokick").checked = cfg.autokick !== undefined ? cfg.autokick : true;
+        document.getElementById("mod-ocr").checked = cfg.ocr !== undefined ? cfg.ocr : true;
+        document.getElementById("mod-raid").checked = cfg.raid !== undefined ? cfg.raid : true;
+        document.getElementById("mod-alerts").checked = cfg.alerts !== undefined ? cfg.alerts : true;
+        document.getElementById("mod-platforms").checked = cfg.platforms !== undefined ? cfg.platforms : true;
+        document.getElementById("cfg-channel").value = cfg.channel || "";
+        document.getElementById("cfg-role").value = cfg.role || "";
+        document.getElementById("save-status").textContent = "";
+      } catch (e) {
+        document.getElementById("save-status").textContent = "⚠️ Could not reach API (waking up Render free tier—try again in 10s).";
+      }
+    }
+
+    async function saveGuildConfig() {
+      if (!activeGuildId) return;
+      const statusEl = document.getElementById("save-status");
+      statusEl.textContent = "⏳ Saving to database...";
+
       const cfg = {
         autokick: document.getElementById("mod-autokick").checked,
         ocr: document.getElementById("mod-ocr").checked,
@@ -412,8 +498,69 @@
         channel: document.getElementById("cfg-channel").value.trim(),
         role: document.getElementById("cfg-role").value.trim()
       };
-      localStorage.setItem("bb_cfg_" + gid, JSON.stringify(cfg));
-      document.getElementById("save-status").textContent = "✅ Settings saved for this server!";
+
+      try {
+        const res = await fetch(API_BASE + "/api/config/" + activeGuildId, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + currentToken
+          },
+          body: JSON.stringify(cfg)
+        });
+        if (!res.ok) throw new Error("Save failed");
+        statusEl.textContent = "✅ Saved live to BaitBreaker database!";
+      } catch (e) {
+        statusEl.textContent = "❌ Failed to save. Check that baitbreaker-api is Live on Render.";
+      }
+    }
+
+    async function checkOwnerAccess() {
+      try {
+        const res = await fetch(API_BASE + "/api/blacklist", {
+          headers: { Authorization: "Bearer " + currentToken }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        document.getElementById("owner-blacklist-panel").style.display = "block";
+        renderBlacklistRows(rows);
+      } catch (e) {}
+    }
+
+    function renderBlacklistRows(rows) {
+      const box = document.getElementById("bl-list");
+      if (!rows.length) {
+        box.innerHTML = '<div style="color:var(--muted);">No blacklist entries yet.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(function(r) {
+        return '<div class="bl-row">' +
+          '<div><strong style="text-transform:uppercase; color:#fca5a5;">[' + r.platform + ']</strong> <code class="code-pill">' + r.target_id + '</code> — ' + (r.reason || 'No reason') + '</div>' +
+          '<div style="color:#f87171; font-weight:700;">Score: ' + r.score + '/100</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    async function addBlacklistEntry() {
+      const platform = document.getElementById("bl-platform").value;
+      const target_id = document.getElementById("bl-target").value.trim();
+      const score = parseInt(document.getElementById("bl-score").value, 10) || 95;
+      const reason = document.getElementById("bl-reason").value.trim();
+      if (!target_id) return;
+
+      const res = await fetch(API_BASE + "/api/blacklist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + currentToken
+        },
+        body: JSON.stringify({ platform: platform, target_id: target_id, score: score, reason: reason })
+      });
+      if (res.ok) {
+        document.getElementById("bl-target").value = "";
+        document.getElementById("bl-reason").value = "";
+        checkOwnerAccess();
+      }
     }
 
     initAuth();

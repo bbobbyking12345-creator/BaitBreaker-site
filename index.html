@@ -8,177 +8,190 @@
   <style>
     :root {
       --bg: #07090e;
-      --bg-card: #0e121b;
-      --bg-card-hover: #131926;
+      --bg-panel: #0c1018;
+      --bg-card: #111622;
+      --bg-card-hover: #161d2c;
       --border: #1e2638;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --red: #ef4444;
-      --red-glow: rgba(239, 68, 68, 0.25);
+      --red-dark: #b91c1c;
+      --red-glow: rgba(239, 68, 68, 0.28);
       --green: #10b981;
+      --amber: #f59e0b;
       --blurple: #5865f2;
-      --blurple-hover: #4752c4;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
       background-image:
-        radial-gradient(circle at 20% 0%, rgba(239, 68, 68, 0.12), transparent 40%),
-        radial-gradient(circle at 85% 15%, rgba(88, 101, 242, 0.12), transparent 40%),
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        radial-gradient(circle at 18% 0%, rgba(239, 68, 68, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(88, 101, 242, 0.1), transparent 38%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 22px; width: 100%; }
 
+    /* Top Nav & Tabs */
     nav {
-      position: sticky; top: 0; z-index: 50;
+      position: sticky; top: 0; z-index: 60;
       backdrop-filter: blur(14px);
-      background: rgba(7, 9, 14, 0.85);
+      background: rgba(7, 9, 14, 0.9);
       border-bottom: 1px solid var(--border);
     }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
-    .brand-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
-    .nav-links { display: flex; gap: 22px; align-items: center; font-size: 0.92rem; color: var(--muted); }
-    .nav-links a:hover { color: var(--text); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 850; font-size: 1.18rem; cursor: pointer; }
+    .brand-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+    .top-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .top-tab {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 14px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: 0.16s ease; white-space: nowrap;
+    }
+    .top-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .top-tab.active { color: #fff; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); }
 
+    /* Buttons & Badges */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
-      transition: all 0.18s ease; cursor: pointer; border: 1px solid transparent;
+      padding: 10px 18px; border-radius: 10px; font-weight: 650; font-size: 0.92rem;
+      transition: 0.16s ease; cursor: pointer; border: 1px solid transparent;
     }
-    .btn-primary { background: var(--blurple); color: #fff; box-shadow: 0 6px 22px rgba(88, 101, 242, 0.35); }
-    .btn-primary:hover { background: var(--blurple-hover); transform: translateY(-1px); }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 6px 22px var(--red-glow); }
+    .btn-primary { background: var(--blurple); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 6px 20px var(--red-glow); }
     .btn-danger:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-ghost { background: var(--bg-card); border-color: var(--border); color: var(--text); }
     .btn-ghost:hover { background: var(--bg-card-hover); border-color: #334155; }
-    .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+    .btn-sm { padding: 7px 13px; font-size: 0.84rem; }
 
     .user-chip {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--bg-card); border: 1px solid var(--border);
-      padding: 5px 12px 5px 6px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+      padding: 5px 12px 5px 6px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
     }
     .user-chip img { width: 26px; height: 26px; border-radius: 50%; }
 
-    .hero { padding: 64px 0 48px; text-align: center; }
-    .hero-banner {
-      max-width: 540px; width: 100%; border-radius: 16px;
-      border: 1px solid var(--border); margin: 0 auto 24px; display: block;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-    }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.32);
-      color: #fca5a5; font-size: 0.82rem; font-weight: 600; margin-bottom: 18px;
-    }
-    .hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.03em; max-width: 820px; margin: 0 auto 16px; }
+    /* Page Views */
+    .page-view { display: none; padding: 36px 0 64px; flex: 1; }
+    .page-view.active { display: block; }
+
+    /* Hero & Showcase */
+    .hero { text-align: center; padding: 24px 0 44px; }
+    .hero-banner { max-width: 520px; width: 100%; border-radius: 16px; border: 1px solid var(--border); margin: 0 auto 22px; display: block; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.32); color: #fca5a5; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.03em; max-width: 800px; margin: 0 auto 14px; }
     .hero h1 span { background: linear-gradient(90deg, #f87171, #ef4444, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); font-size: 1.08rem; max-width: 650px; margin: 0 auto 28px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 22px; }
-    .section { padding: 52px 0; }
-    .section-head { text-align: center; margin-bottom: 32px; }
-    .section-head h2 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .section-head p { color: var(--muted); max-width: 600px; margin: 0 auto; }
+    .hero p { color: var(--muted); font-size: 1.04rem; max-width: 640px; margin: 0 auto 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
     .showcase-grid {
-      display: grid; grid-template-columns: 340px 1fr; gap: 32px;
-      align-items: center; max-width: 920px; margin: 0 auto;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 28px;
+      display: grid; grid-template-columns: 310px 1fr; gap: 28px; align-items: center;
+      max-width: 920px; margin: 28px auto 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 26px;
     }
-    .phone-video {
-      width: 100%; aspect-ratio: 9 / 16; border-radius: 16px;
-      border: 1px solid #2b354b; background: #05070b; overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 30px rgba(239,68,68,0.14);
+    .phone-video { width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; border: 1px solid #2b354b; overflow: hidden; position: relative; display: block; }
+    .step-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+    .step-num { min-width: 28px; height: 28px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-weight: 700; font-size: 0.84rem; display: grid; place-items: center; }
+
+    /* Server Grid (Protector-inspired) */
+    .servers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 22px; }
+    .srv-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      transition: 0.18s ease;
     }
-    .step-item { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
-    .step-num {
-      min-width: 28px; height: 28px; border-radius: 8px;
-      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5; font-weight: 700; font-size: 0.85rem; display: grid; place-items: center;
+    .srv-card:hover { border-color: #334155; transform: translateY(-2px); }
+    .srv-card.active-bot { border-color: rgba(239, 68, 68, 0.42); background: linear-gradient(180deg, rgba(239,68,68,0.06), var(--bg-card)); }
+    .srv-head { display: flex; align-items: center; gap: 12px; }
+    .srv-icon { width: 48px; height: 48px; border-radius: 12px; background: #1c2436; display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    .srv-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .srv-title { font-weight: 750; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .role-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
+    .role-owner { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .role-mgr { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    /* Sidebar + Overview Workspace */
+    .dash-workspace { display: grid; grid-template-columns: 265px 1fr; gap: 22px; align-items: start; }
+    .dash-sidebar {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; position: sticky; top: 86px;
+    }
+    .sb-server { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .sb-server img, .sb-fallback { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; background: #1e2638; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+    .sb-search { width: 100%; background: #080b11; border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 14px; }
+    .sb-cat { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 6px 6px; }
+    .sb-item {
+      width: 100%; text-align: left; background: transparent; border: none; color: var(--muted);
+      padding: 9px 11px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; transition: 0.14s ease;
+    }
+    .sb-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .sb-item.active { background: rgba(239, 68, 68, 0.16); color: #fff; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .dot-on { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot-off { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+
+    /* Overview Hero Banner & Protection Ring */
+    .ov-banner {
+      background: linear-gradient(125deg, #dc2626, #991b1b 60%, #450a0a);
+      border: 1px solid rgba(252, 165, 165, 0.35); border-radius: 16px;
+      padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px;
+    }
+    .ov-banner.all-good { background: linear-gradient(125deg, #059669, #065f46 65%, #022c22); border-color: rgba(110, 231, 183, 0.35); }
+    .ov-grid { display: grid; grid-template-columns: 240px 1fr; gap: 18px; margin-bottom: 20px; }
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .ring-wrap {
+      width: 126px; height: 126px; border-radius: 50%; margin: 6px auto 12px;
+      display: grid; place-items: center;
+      background: conic-gradient(var(--red) calc(var(--pct, 75) * 1%), #1e2638 0);
+    }
+    .ring-inner { width: 98px; height: 98px; border-radius: 50%; background: var(--bg-card); display: grid; place-items: center; font-size: 1.5rem; font-weight: 850; }
+
+    .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .mod-row:last-child { border-bottom: none; }
+    .mod-select, .mod-input {
+      background: #080b11; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; min-width: 220px;
     }
 
-    .dash-shell {
-      max-width: 960px; margin: 0 auto;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 28px;
-    }
-    .dash-top {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 14px; padding-bottom: 20px; margin-bottom: 22px;
-      border-bottom: 1px solid var(--border);
-    }
-    .server-select {
-      background: #080b11; color: var(--text); border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 10px; font-size: 0.94rem; min-width: 150px;
-    }
-    .mod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
-    .mod-card {
-      background: #090c13; border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-    }
-    .mod-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .mod-card h4 { font-size: 1rem; }
-    .mod-card p { color: var(--muted); font-size: 0.86rem; }
-    .mod-input {
-      width: 100%; background: #0e121b; border: 1px solid var(--border);
-      color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem;
-    }
-
-    .guild-card { background: #090c13; border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .guild-top { display: flex; align-items: center; gap: 12px; }
-    .guild-icon { width: 46px; height: 46px; border-radius: 12px; background: #1e2638; display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
-    .guild-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .guild-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge-in { font-size: 0.8rem; color: #34d399; font-weight: 600; }
-    .badge-out { font-size: 0.8rem; color: var(--muted); }
-    .bl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #090c13; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; }
-
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .switch { position: relative; display: inline-block; width: 46px; height: 25px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background: #1e2638;
-      border-radius: 999px; transition: .2s;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
-      background: #fff; border-radius: 50%; transition: .2s;
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #1e2638; border-radius: 999px; transition: .2s; }
+    .slider:before { position: absolute; content: ""; height: 19px; width: 19px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
     input:checked + .slider { background: var(--green); }
-    input:checked + .slider:before { transform: translateX(20px); }
+    input:checked + .slider:before { transform: translateX(21px); }
 
-    .code-pill { background: #1e222d; padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 0.84rem; color: #e2e8f0; }
+    .code-pill { background: #1e222d; padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #e2e8f0; }
+    .legal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+    .legal-card h3 { margin-bottom: 8px; color: #fca5a5; }
+    .legal-card p, .legal-card li { color: var(--muted); font-size: 0.94rem; margin-bottom: 8px; }
 
-    footer { border-top: 1px solid var(--border); padding: 34px 0; margin-top: 40px; color: var(--muted); font-size: 0.88rem; }
-    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-    @media (max-width: 760px) {
-      .nav-links { display: none; }
-      .showcase-grid { grid-template-columns: 1fr; }
-      .phone-video { max-width: 320px; margin: 0 auto; }
+    footer { border-top: 1px solid var(--border); padding: 26px 0; color: var(--muted); font-size: 0.86rem; }
+    @media (max-width: 860px) {
+      .dash-workspace, .ov-grid, .showcase-grid { grid-template-columns: 1fr; }
+      .dash-sidebar { position: static; }
     }
   </style>
 </head>
 <body>
   <nav>
     <div class="container nav-inner">
-      <a href="#" class="brand">
-        <img src="logo.png" alt="BaitBreaker Logo" class="brand-logo" onerror="this.style.display='none'" />
+      <div class="brand" onclick="switchTab('home')">
+        <img src="logo.png" alt="BaitBreaker" class="brand-logo" onerror="this.style.display='none'" />
         <span>BaitBreaker</span>
-      </a>
-      <div class="nav-links">
-        <a href="#showcase">Showcase</a>
-        <a href="#dashboard">Dashboard</a>
-        <a href="#" onclick="openSupport(event)">Support / Appeal</a>
+      </div>
+      <div class="top-tabs">
+        <button class="top-tab active" data-tab="home" onclick="switchTab('home')">Showcase</button>
+        <button class="top-tab" data-tab="guide" onclick="switchTab('guide')">Setup Guide</button>
+        <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="top-tab" data-tab="legal" onclick="switchTab('legal')">Terms &amp; Policies</button>
+        <button class="top-tab" onclick="openSupport(event)">Support ↗</button>
       </div>
       <div id="nav-auth">
         <button class="btn btn-primary btn-sm" onclick="loginWithDiscord()">Login with Discord</button>
@@ -186,154 +199,246 @@
     </div>
   </nav>
 
-  <header class="hero">
+  <!-- TAB 1: SHOWCASE -->
+  <main id="tab-home" class="page-view active">
     <div class="container">
-      <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
-      <div class="pill">🚨 Snap the hook before you take the bait.</div>
-      <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-      <p>
-        Scan suspicious messages and images, check Discord, Roblox, Steam, FiveM, and Valorant accounts, and automatically block blacklisted scammers from joining your server.
-      </p>
-      <div class="hero-actions">
-        <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
-        <button class="btn btn-danger" onclick="installUserApp()">💬 Install for DMs</button>
-        <button class="btn btn-ghost" onclick="handleDashboardBtn()">⚙️ Open Dashboard</button>
+      <div class="hero">
+        <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
+        <div class="pill">🚨 Snap the hook before you take the bait.</div>
+        <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
+        <p>Scan suspicious messages and images, check Discord, Roblox, Steam, FiveM, and Valorant accounts, and automatically block blacklisted scammers from joining your server.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
+          <button class="btn btn-danger" onclick="installUserApp()">💬 Install for DMs</button>
+          <button class="btn btn-ghost" onclick="switchTab('dashboard')">⚙️ Open Dashboard</button>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <section id="showcase" class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>Official BaitBreaker Showcase</h2>
-        <p>See how BaitBreaker detects a fake staff DM, scores the threat, and blocks the scammer in real time.</p>
-      </div>
       <div class="showcase-grid">
-        <a href="#" onclick="openShowcaseVideo(event)" class="phone-video" style="position:relative; display:block; text-decoration:none; background:#090d16;">
-          <img src="logo.png" alt="BaitBreaker Showcase" style="width:100%; height:100%; object-fit:cover; display:block; filter:brightness(0.45);" />
-          <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(to top, rgba(7,9,14,0.85), rgba(7,9,14,0.2));">
-            <div style="width:72px; height:72px; border-radius:50%; background:rgba(239,68,68,0.92); display:grid; place-items:center; font-size:1.7rem; color:#fff; box-shadow:0 0 35px rgba(239,68,68,0.75);">▶</div>
-            <div style="margin-top:14px; font-weight:700; font-size:0.95rem; color:#fff; background:rgba(0,0,0,0.6); padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.2);">Watch on TikTok (@tiktokbaitbreaker)</div>
+        <a href="#" onclick="openShowcaseVideo(event)" class="phone-video" style="background:#090d16;">
+          <img src="logo.png" alt="Showcase" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.45);" />
+          <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <div style="width:68px; height:68px; border-radius:50%; background:rgba(239,68,68,0.92); display:grid; place-items:center; font-size:1.6rem; color:#fff;">▶</div>
+            <div style="margin-top:12px; font-weight:700; font-size:0.9rem; background:rgba(0,0,0,0.65); padding:5px 12px; border-radius:999px;">Watch on TikTok</div>
           </div>
         </a>
         <div>
-          <h3 style="font-size:1.35rem; margin-bottom:16px;">From Scam DM to Global Blacklist in Seconds</h3>
+          <h3 style="font-size:1.3rem; margin-bottom:14px;">From Scam DM to Global Blacklist in Seconds</h3>
           <div class="step-item"><div class="step-num">1</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> to scan text and screenshot OCR.</div></div>
-          <div class="step-item"><div class="step-num">2</div><div><strong>Instant Threat Scoring:</strong> Flags known scam patterns (like fake "accidentally reported" staff impersonation) and assigns a <code class="code-pill">0–100</code> threat score.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>Reviewer Escalation:</strong> Threat Reviewers grade severity (<code class="code-pill">Low</code> to <code class="code-pill">Critical 100</code>) and sync directly to the global blacklist.</div></div>
-          <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Kick:</strong> When a flagged account joins a protected server, <code class="code-pill">#new-threats</code> alerts staff with 1-click <strong>Deny &amp; Kick</strong>.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div><strong>Instant Threat Scoring:</strong> Flags known scam patterns and assigns a <code class="code-pill">0–100</code> threat score.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>Reviewer Escalation:</strong> Threat Reviewers grade severity and sync directly to the global blacklist.</div></div>
+          <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Kick:</strong> Flagged joins trigger instant quarantine and staff review alerts.</div></div>
         </div>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section id="dashboard" class="section">
+  <!-- TAB 2: SETUP GUIDE -->
+  <main id="tab-guide" class="page-view">
+    <div class="container" style="max-width:860px;">
+      <h2 style="font-size:1.8rem; margin-bottom:8px;">Quick Setup Guide</h2>
+      <p style="color:var(--muted); margin-bottom:22px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
+      <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions, and drag the <strong>BaitBreaker</strong> role above your Member, Verified, and Quarantine roles in <em>Server Settings → Roles</em>.</p></div>
+      <div class="legal-card"><h3>2. Configure Channels &amp; Roles in the Dashboard</h3><p>Open the <strong>Dashboard</strong> tab, select your server, and choose your <strong>Staff Review Channel</strong>, <strong>Quarantine Role</strong>, and <strong>Threat Reviewer Role</strong> from the dropdown menus.</p></div>
+      <div class="legal-card"><h3>3. Enable Auto-Guards</h3><p>Keep <strong>Auto-Link Guard</strong>, <strong>Auto-NSFW Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> toggled ON for 24/7 protection.</p></div>
+    </div>
+  </main>
+
+  <!-- TAB 3: TERMS & POLICIES -->
+  <main id="tab-legal" class="page-view">
+    <div class="container" style="max-width:860px;">
+      <h2 style="font-size:1.8rem; margin-bottom:8px;">Terms, Privacy &amp; Code of Conduct</h2>
+      <p style="color:var(--muted); margin-bottom:22px;">Official BaitBreaker policies and reporting standards.</p>
+      <div class="legal-card"><h3>📜 Terms of Service (Last Updated: 30 November 2026)</h3><p><strong>1. Acceptance:</strong> By inviting BaitBreaker or using its features, you agree to these terms. If you do not agree, do not use the bot.</p><p><strong>2. Purpose &amp; Fair Use:</strong> BaitBreaker is provided to help Discord communities detect and prevent scams, phishing, and malicious raids.</p></div>
+      <div class="legal-card"><h3>🔒 Privacy Policy</h3><p><strong>1. Introduction:</strong> This policy explains what data we collect, how we use it, and your rights.</p><p><strong>2. What We Store:</strong> We store server configuration IDs (channels, roles, module toggles) and verified platform threat identifiers (Discord, Roblox, Steam, FiveM, Valorant IDs) with evidence logs for abuse prevention and appeals.</p></div>
+      <div class="legal-card"><h3>⚖️ Code of Conduct</h3><p><strong>1. Be Honest:</strong> Only submit reports with genuine evidence. Never falsely accuse or alter proof. Fabricating reports results in immediate removal and blacklisting from the service.</p></div>
+    </div>
+  </main>
+  <!-- TAB 4: DASHBOARD -->
+  <main id="tab-dashboard" class="page-view">
     <div class="container">
-      <div class="section-head">
-        <h2>Server Modules &amp; Control Dashboard</h2>
-        <p>Log in with Discord to see which servers have BaitBreaker active and configure your protection modules.</p>
-      </div>
-      <div class="dash-shell" id="dash-locked" style="text-align:center; padding:44px 24px;">
+      <!-- Locked State -->
+      <div id="dash-locked" class="panel-card" style="max-width:520px; margin:40px auto; text-align:center; padding:42px 24px;">
         <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
-        <p style="color:var(--muted); max-width:460px; margin:0 auto 20px;">Sign in with your Discord account to load your servers and configure Auto-Mod, Raid Shield, and Flagged Join Alerts.</p>
+        <p style="color:var(--muted); margin-bottom:20px;">Sign in with Discord to view your servers and manage BaitBreaker's protection modules.</p>
         <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
 
-      <div class="dash-shell" id="dash-unlocked" style="display:none;">
-        <div id="server-grid-view">
-          <div class="dash-top">
+      <!-- Unlocked State -->
+      <div id="dash-unlocked" style="display:none;">
+        <!-- My Servers View -->
+        <div id="view-servers">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div>
-              <h3 style="font-size:1.15rem;">Select a Server to Manage</h3>
-              <p style="font-size:0.86rem; color:var(--muted);">Green badges show servers where BaitBreaker is active.</p>
+              <div style="font-size:0.78rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">DASHBOARD</div>
+              <h2 style="font-size:1.85rem; font-weight:850;">MY SERVERS</h2>
+              <p style="color:var(--muted); font-size:0.92rem;">Servers you own or where you have Manage Server permissions.</p>
             </div>
             <button class="btn btn-ghost btn-sm" onclick="logoutDiscord()">Logout</button>
           </div>
-          <div class="mod-grid" id="server-grid"></div>
+          <div class="servers-grid" id="servers-grid"></div>
         </div>
 
-        <div id="guild-editor-view" style="display:none;">
-          <div class="dash-top">
-            <div>
-              <div style="font-size:0.82rem; color:var(--muted); margin-bottom:2px;">Configuring Server</div>
-              <h3 id="editing-server-name" style="font-size:1.2rem;">Server Name</h3>
+        <!-- Server Sidebar + Module Panels -->
+        <div id="view-workspace" class="dash-workspace" style="display:none;">
+          <aside class="dash-sidebar">
+            <div class="sb-server">
+              <div id="sb-icon" class="sb-fallback">BB</div>
+              <div style="min-width:0; flex:1;">
+                <div id="sb-name" style="font-weight:750; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Server</div>
+                <div style="font-size:0.75rem; color:#34d399;">● BaitBreaker Active</div>
+              </div>
             </div>
-            <div style="display:flex; gap:10px;">
-              <button class="btn btn-ghost btn-sm" onclick="backToServers()">← All Servers</button>
-              <button class="btn btn-primary btn-sm" onclick="saveGuildConfig()">💾 Save Changes</button>
-            </div>
-          </div>
+            <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:10px;" onclick="backToServers()">← Switch Server</button>
+            <input type="text" id="sb-filter" class="sb-search" placeholder="Search a module..." oninput="filterSidebar(this.value)" />
 
-          <div class="mod-grid">
-            <div class="mod-card">
-              <div>
-                <div class="mod-header"><h4>🛡️ Global Blacklist Auto-Kick</h4><label class="switch"><input type="checkbox" id="mod-autokick" checked /><span class="slider"></span></label></div>
-                <p style="margin-top:8px;">Automatically quarantine or kick users with a <code class="code-pill">85+</code> Critical/High global threat score on join.</p>
-              </div>
-            </div>
-            <div class="mod-card">
-              <div>
-                <div class="mod-header"><h4>🔍 OCR &amp; Scam Pattern Scan</h4><label class="switch"><input type="checkbox" id="mod-ocr" checked /><span class="slider"></span></label></div>
-                <p style="margin-top:8px;">Scan suspicious messages and screenshots for fake staff, phishing links, and middleman lures.</p>
-              </div>
-            </div>
-            <div class="mod-card">
-              <div>
-                <div class="mod-header"><h4>🚨 Raid &amp; Mass-DM Shield</h4><label class="switch"><input type="checkbox" id="mod-raid" checked /><span class="slider"></span></label></div>
-                <p style="margin-top:8px;">Detect rapid join waves and newly created throwaway accounts targeting members.</p>
-              </div>
-            </div>
-            <div class="mod-card">
-              <div>
-                <div class="mod-header"><h4>📢 Flagged Join Alert Channel</h4><label class="switch"><input type="checkbox" id="mod-alerts" checked /><span class="slider"></span></label></div>
-                <p style="margin-top:8px;">Channel ID for <code class="code-pill">#new-threats</code> join alerts:</p>
-              </div>
-              <input type="text" id="cfg-channel" class="mod-input" placeholder="e.g. 123456789012345678" />
-            </div>
-            <div class="mod-card">
-              <div>
-                <div class="mod-header"><h4>🧑‍⚖️ Threat Reviewer Role</h4></div>
-                <p style="margin-top:8px;">Role ID allowed to approve/deny flagged joins:</p>
-              </div>
-              <input type="text" id="cfg-role" class="mod-input" placeholder="e.g. 987654321098765432" />
-            </div>
-            <div class="mod-card">
-              <div>
-                <div class="mod-header"><h4>🧱 Cross-Platform Checks</h4><label class="switch"><input type="checkbox" id="mod-platforms" checked /><span class="slider"></span></label></div>
-                <p style="margin-top:8px;">Allow members to run <code class="code-pill">/checkuser</code> for Roblox, Steam, FiveM &amp; Valorant.</p>
-              </div>
-            </div>
-          </div>
-          <div id="save-status" style="margin-top:16px; color:#6ee7b7; font-size:0.9rem; font-weight:600;"></div>
-        </div>
+            <div class="sb-cat">General</div>
+            <button class="sb-item active" data-sec="overview" onclick="openSection('overview', this)"><span>📊 Overview</span></button>
 
-        <div id="owner-blacklist-panel" style="display:none; margin-top:32px; padding-top:24px; border-top:1px solid var(--border);">
-          <h3 style="margin-bottom:6px;">🔐 Owner Global Blacklist Database</h3>
-          <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">Private owner-only view synced live with your Neon database &amp; bot.</p>
-          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-            <select id="bl-platform" class="server-select">
-              <option value="discord">Discord</option>
-              <option value="roblox">Roblox</option>
-              <option value="steam">Steam</option>
-              <option value="fivem">FiveM</option>
-              <option value="valorant">Valorant</option>
-            </select>
-            <input type="text" id="bl-target" class="mod-input" style="max-width:200px;" placeholder="User / Platform ID" />
-            <input type="number" id="bl-score" class="mod-input" style="max-width:110px;" value="95" min="1" max="100" />
-            <input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:180px;" placeholder="Reason / Evidence summary" />
-            <button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add to Blacklist</button>
+            <div class="sb-cat">Protection Guards</div>
+            <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
+            <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
+
+            <div class="sb-cat">Channels &amp; Roles</div>
+            <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
+            <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Staff &amp; Gate Roles</span><span id="dot-roles" class="dot-off"></span></button>
+
+            <div id="sb-owner-wrap" style="display:none;">
+              <div class="sb-cat">Owner Admin</div>
+              <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
+            </div>
+          </aside>
+          <!-- Main Content Area -->
+          <div>
+            <!-- Top Save Bar -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px;">
+              <div id="save-msg" style="font-size:0.88rem; color:#6ee7b7; font-weight:600;"></div>
+              <button class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button>
+            </div>
+
+            <!-- SECTION: OVERVIEW -->
+            <div id="sec-overview" class="ws-sec">
+              <div id="ov-banner" class="ov-banner">
+                <div>
+                  <h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850;">CHECKING PROTECTION STATUS...</h3>
+                  <p id="ov-banner-sub" style="font-size:0.9rem; opacity:0.9; margin-top:4px;">Loading module status from Neon database.</p>
+                </div>
+                <button id="ov-banner-btn" class="btn btn-ghost btn-sm" style="background:#fff; color:#0f172a; border:none;" onclick="fixNextMissing()">⚡ Configure Missing</button>
+              </div>
+
+              <div class="ov-grid">
+                <div class="panel-card" style="text-align:center;">
+                  <div id="ov-ring" class="ring-wrap" style="--pct:75;"><div id="ov-pct" class="ring-inner">75%</div></div>
+                  <div style="font-weight:750;">Protection in place</div>
+                  <div id="ov-count" style="font-size:0.84rem; color:var(--muted); margin-top:4px;">3 of 4 modules active</div>
+                </div>
+                <div class="panel-card">
+                  <h4 style="margin-bottom:8px;">⚠️ Still Off / Unconfigured</h4>
+                  <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Click any item below to enable or assign it:</p>
+                  <div id="ov-missing-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: AUTO GUARDS -->
+            <div id="sec-guards" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3>
+                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p>
+                <div class="mod-row">
+                  <div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.85rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div>
+                  <label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label>
+                </div>
+                <div class="mod-row">
+                  <div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.85rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div>
+                  <label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: JOIN SCREENING -->
+            <div id="sec-welcome" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3>
+                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; risk scores.</p>
+                <div class="mod-row">
+                  <div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.85rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div>
+                  <label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label>
+                </div>
+                <div class="mod-row">
+                  <div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.85rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div>
+                  <label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: CHANNELS -->
+            <div id="sec-channels" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3>
+                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Pick channels directly from your server.</p>
+                <div class="mod-row">
+                  <div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.85rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div>
+                  <select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
+                </div>
+                <div class="mod-row">
+                  <div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.85rem;">Where safe join welcome cards are posted.</div></div>
+                  <select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: ROLES -->
+            <div id="sec-roles" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">🧑‍⚖️ Staff &amp; Gate Roles</h3>
+                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p>
+                <div class="mod-row">
+                  <div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.85rem;">Assigned automatically to flagged members on join.</div></div>
+                  <select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
+                </div>
+                <div class="mod-row">
+                  <div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.85rem;">Granted when a user passes verification or is approved.</div></div>
+                  <select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
+                </div>
+                <div class="mod-row">
+                  <div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.85rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div>
+                  <select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: OWNER BLACKLIST DB -->
+            <div id="sec-ownerbl" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">Private owner-only view synced live with your Neon database &amp; bot.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                  <select id="bl-platform" class="mod-select" style="min-width:130px;">
+                    <option value="discord">Discord</option>
+                    <option value="roblox">Roblox</option>
+                    <option value="steam">Steam</option>
+                    <option value="fivem">FiveM</option>
+                    <option value="valorant">Valorant</option>
+                  </select>
+                  <input type="text" id="bl-target" class="mod-input" style="min-width:180px;" placeholder="User / Platform ID" />
+                  <input type="number" id="bl-score" class="mod-input" style="min-width:90px; max-width:100px;" value="95" min="1" max="100" />
+                  <input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:180px;" placeholder="Reason / Evidence" />
+                  <button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button>
+                </div>
+                <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
+              </div>
+            </div>
           </div>
-          <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
         </div>
       </div>
     </div>
-  </section>
+  </main>
 
   <footer>
-    <div class="container footer-inner">
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait.</div>
-      <div style="display:flex; gap:18px;">
-        <a href="#" onclick="openSupport(event)">Appeal &amp; Support Server</a>
-      </div>
+      <div><a href="#" onclick="openSupport(event)">Appeal &amp; Support Server ↗</a></div>
     </div>
   </footer>
   <script>
@@ -344,8 +449,17 @@
     const API_BASE = ["https://", "baitbreaker-api.", "onrender", ".com"].join("");
 
     let currentToken = null;
-    let currentUser = null;
-    let activeGuildId = null;
+    let activeGuild = null;
+    let nextMissingSec = "channels";
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".top-tab").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".page-view").forEach(function(p) {
+        p.classList.toggle("active", p.id === "tab-" + tabId);
+      });
+    }
 
     function inviteBot(guildId) {
       let url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID + "&permissions=8&scope=bot%20applications.commands";
@@ -354,8 +468,7 @@
     }
 
     function installUserApp() {
-      const url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID + "&integration_type=1&scope=applications.commands";
-      window.open(url, "_blank", "noopener");
+      window.open(DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID + "&integration_type=1&scope=applications.commands", "_blank", "noopener");
     }
 
     function openSupport(e) {
@@ -369,35 +482,27 @@
     }
 
     function loginWithDiscord() {
-      const url = DISCORD_BASE + "/oauth2/authorize" +
-        "?client_id=" + CLIENT_ID +
+      const url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID +
         "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
-        "&response_type=token" +
-        "&scope=" + encodeURIComponent("identify guilds");
+        "&response_type=token&scope=" + encodeURIComponent("identify guilds");
       window.location.assign(url);
-    }
-
-    function handleDashboardBtn() {
-      if (!currentToken) {
-        loginWithDiscord();
-      } else {
-        document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
-      }
     }
 
     function logoutDiscord() {
       localStorage.removeItem("bb_token");
-      localStorage.removeItem("bb_discord_token");
       window.location.hash = "";
       window.location.reload();
     }
 
     async function initAuth() {
       const hash = new URLSearchParams(window.location.hash.slice(1));
-      let token = hash.get("access_token") || localStorage.getItem("bb_token") || localStorage.getItem("bb_discord_token");
+      let token = hash.get("access_token") || localStorage.getItem("bb_token");
       if (hash.get("access_token")) {
         localStorage.setItem("bb_token", token);
         history.replaceState(null, "", window.location.pathname + "#dashboard");
+        switchTab("dashboard");
+      } else if (window.location.hash === "#dashboard") {
+        switchTab("dashboard");
       }
       if (!token) return;
       currentToken = token;
@@ -408,173 +513,198 @@
           fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } }),
           fetch(API_BASE + "/api/bot-guilds", { headers: { Authorization: "Bearer " + token } }).catch(() => null)
         ]);
-
         if (!uRes.ok || !gRes.ok) return logoutDiscord();
 
-        currentUser = await uRes.json();
+        const user = await uRes.json();
         const guilds = await gRes.json();
         const botData = botRes && botRes.ok ? await botRes.json() : { guild_ids: [] };
-        const botGuildSet = new Set(botData.guild_ids || []);
+        const botSet = new Set(botData.guild_ids || []);
 
-        const avatarUrl = currentUser.avatar
-          ? DISCORD_CDN + "/avatars/" + currentUser.id + "/" + currentUser.avatar + ".png"
+        const av = user.avatar
+          ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"
           : DISCORD_CDN + "/embed/avatars/0.png";
-
         document.getElementById("nav-auth").innerHTML =
-          '<div class="user-chip"><img src="' + avatarUrl + '" alt="" /><span>' + (currentUser.global_name || currentUser.username) + '</span></div>';
+          '<div class="user-chip"><img src="' + av + '" alt="" /><span>' + (user.global_name || user.username) + '</span></div>';
 
         const adminGuilds = guilds.filter(function(g) {
-          return (BigInt(g.permissions) & 0x20n) === 0x20n || (BigInt(g.permissions) & 0x8n) === 0x8n || g.owner;
+          return g.owner || (BigInt(g.permissions) & 0x20n) === 0x20n || (BigInt(g.permissions) & 0x8n) === 0x8n;
+        }).sort(function(a, b) {
+          return (botSet.has(b.id) ? 1 : 0) - (botSet.has(a.id) ? 1 : 0);
         });
 
-        renderServerGrid(adminGuilds, botGuildSet);
+        renderServersGrid(adminGuilds, botSet);
         document.getElementById("dash-locked").style.display = "none";
         document.getElementById("dash-unlocked").style.display = "block";
         checkOwnerAccess();
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) { console.error(e); }
     }
-
-    function renderServerGrid(adminGuilds, botGuildSet) {
-      const grid = document.getElementById("server-grid");
-      if (!adminGuilds.length) {
-        grid.innerHTML = '<p style="color:var(--muted);">No servers found where you have Manage Server or Administrator permissions.</p>';
-        return;
-      }
-
-      grid.innerHTML = adminGuilds.map(function(g) {
-        const inServer = botGuildSet.has(g.id);
-        const iconHtml = g.icon
-          ? '<img src="' + DISCORD_CDN + '/icons/' + g.id + '/' + g.icon + '.png" alt="" />'
-          : g.name.slice(0, 2).toUpperCase();
+    function renderServersGrid(guilds, botSet) {
+      const grid = document.getElementById("servers-grid");
+      grid.innerHTML = guilds.map(function(g) {
+        const inBot = botSet.has(g.id);
+        const iconUrl = g.icon ? DISCORD_CDN + "/icons/" + g.id + "/" + g.icon + ".png" : "";
+        const iconHtml = iconUrl ? '<img src="' + iconUrl + '" alt="" />' : g.name.slice(0, 2).toUpperCase();
+        const roleHtml = g.owner ? '<span class="role-tag role-owner">👑 Owner</span>' : '<span class="role-tag role-mgr">🛠️ Manager</span>';
         const safeName = g.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-
-        return '<div class="guild-card">' +
-          '<div class="guild-top">' +
-            '<div class="guild-icon">' + iconHtml + '</div>' +
-            '<div style="min-width:0;">' +
-              '<div class="guild-name" title="' + safeName + '">' + g.name + '</div>' +
-              (inServer
-                ? '<div class="badge-in">● Bot in Server</div>'
-                : '<div class="badge-out">○ Bot Not Added</div>') +
-            '</div>' +
-          '</div>' +
-          (inServer
-            ? '<button class="btn btn-primary btn-sm" onclick="openGuildConfig(\'' + g.id + '\', \'' + safeName + '\')">⚙️ Configure Modules</button>'
-            : '<button class="btn btn-ghost btn-sm" onclick="inviteBot(\'' + g.id + '\')">➕ Invite BaitBreaker</button>') +
+        return '<div class="srv-card ' + (inBot ? 'active-bot' : '') + '">' +
+          '<div class="srv-head"><div class="srv-icon">' + iconHtml + '</div><div style="min-width:0;">' +
+          '<div class="srv-title" title="' + safeName + '">' + g.name + '</div>' + roleHtml + '</div></div>' +
+          (inBot
+            ? '<button class="btn btn-danger btn-sm" onclick="openWorkspace(\'' + g.id + '\', \'' + safeName + '\', \'' + iconUrl + '\')">Manage →</button>'
+            : '<button class="btn btn-ghost btn-sm" onclick="inviteBot(\'' + g.id + '\')">+ Add BaitBreaker</button>') +
         '</div>';
       }).join("");
     }
 
     function backToServers() {
-      activeGuildId = null;
-      document.getElementById("guild-editor-view").style.display = "none";
-      document.getElementById("server-grid-view").style.display = "block";
+      activeGuild = null;
+      document.getElementById("view-workspace").style.display = "none";
+      document.getElementById("view-servers").style.display = "block";
     }
 
-    async function openGuildConfig(gid, name) {
-      activeGuildId = gid;
-      document.getElementById("editing-server-name").textContent = name;
-      document.getElementById("server-grid-view").style.display = "none";
-      document.getElementById("guild-editor-view").style.display = "block";
-      document.getElementById("save-status").textContent = "⏳ Loading settings from database...";
+    function openSection(secId, btn) {
+      document.querySelectorAll(".sb-item").forEach(function(i) { i.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".ws-sec").forEach(function(s) { s.style.display = s.id === "sec-" + secId ? "block" : "none"; });
+    }
+
+    function filterSidebar(q) {
+      q = q.toLowerCase();
+      document.querySelectorAll(".sb-item").forEach(function(i) {
+        i.style.display = i.textContent.toLowerCase().includes(q) ? "flex" : "none";
+      });
+    }
+
+    async function openWorkspace(gid, name, iconUrl) {
+      activeGuild = gid;
+      document.getElementById("sb-name").textContent = name;
+      document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + iconUrl + '" alt="" />' : name.slice(0, 2).toUpperCase();
+      document.getElementById("view-servers").style.display = "none";
+      document.getElementById("view-workspace").style.display = "block";
+      document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
+      openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
 
       try {
-        const res = await fetch(API_BASE + "/api/config/" + gid, {
-          headers: { Authorization: "Bearer " + currentToken }
-        });
-        const cfg = res.ok ? await res.json() : {};
-        document.getElementById("mod-autokick").checked = cfg.autokick !== undefined ? cfg.autokick : true;
-        document.getElementById("mod-ocr").checked = cfg.ocr !== undefined ? cfg.ocr : true;
-        document.getElementById("mod-raid").checked = cfg.raid !== undefined ? cfg.raid : true;
-        document.getElementById("mod-alerts").checked = cfg.alerts !== undefined ? cfg.alerts : true;
-        document.getElementById("mod-platforms").checked = cfg.platforms !== undefined ? cfg.platforms : true;
-        document.getElementById("cfg-channel").value = cfg.channel || "";
-        document.getElementById("cfg-role").value = cfg.role || "";
-        document.getElementById("save-status").textContent = "";
-      } catch (e) {
-        document.getElementById("save-status").textContent = "⚠️ Could not reach API (waking up Render free tier—try again in 10s).";
+        const [metaRes, cfgRes] = await Promise.all([
+          fetch(API_BASE + "/api/guild-meta/" + gid, { headers: { Authorization: "Bearer " + currentToken } }),
+          fetch(API_BASE + "/api/config/" + gid, { headers: { Authorization: "Bearer " + currentToken } })
+        ]);
+        const meta = metaRes.ok ? await metaRes.json() : { channels: [], roles: [] };
+        const cfg = cfgRes.ok ? await cfgRes.json() : {};
+
+        fillSelect("cfg-review-chan", meta.channels, "#", cfg.review_chan_id);
+        fillSelect("cfg-welcome-chan", meta.channels, "#", cfg.welcome_chan_id);
+        fillSelect("cfg-quarantine-role", meta.roles, "@", cfg.quarantine_role_id);
+        fillSelect("cfg-verified-role", meta.roles, "@", cfg.verified_role_id);
+        fillSelect("cfg-reviewer-role", meta.roles, "@", cfg.reviewer_role_ids);
+
+        document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
+        document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
+        document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
+        document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
+        document.getElementById("save-msg").textContent = "";
+        refreshOverview();
+      } catch (e) { document.getElementById("save-msg").textContent = "⚠️ Could not reach API."; }
+    }
+
+    function fillSelect(elId, items, prefix, selectedVal) {
+      const el = document.getElementById(elId);
+      el.innerHTML = '<option value="">None selected</option>' + items.map(function(i) {
+        return '<option value="' + i.id + '"' + (String(selectedVal) === String(i.id) ? ' selected' : '') + '>' + prefix + i.name + '</option>';
+      }).join("");
+    }
+    function refreshOverview() {
+      const checks = [
+        { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
+        { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
+        { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
+        { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
+        { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" }
+      ];
+      const active = checks.filter(function(c) { return c.ok; }).length;
+      const missing = checks.filter(function(c) { return !c.ok; });
+      const pct = Math.round((active / checks.length) * 100);
+
+      document.getElementById("ov-ring").style.setProperty("--pct", pct);
+      document.getElementById("ov-pct").textContent = pct + "%";
+      document.getElementById("ov-count").textContent = active + " of " + checks.length + " protections active";
+      document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok) ? "dot-on" : "dot-off";
+      document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
+      document.getElementById("dot-channels").className = checks[3].ok ? "dot-on" : "dot-off";
+      document.getElementById("dot-roles").className = checks[4].ok ? "dot-on" : "dot-off";
+
+      const banner = document.getElementById("ov-banner");
+      const list = document.getElementById("ov-missing-list");
+      if (!missing.length) {
+        banner.classList.add("all-good");
+        document.getElementById("ov-banner-title").textContent = "✅ ALL CORE PROTECTIONS ACTIVE";
+        document.getElementById("ov-banner-sub").textContent = "BaitBreaker is fully configured for this server.";
+        document.getElementById("ov-banner-btn").style.display = "none";
+        list.innerHTML = '<div style="color:#34d399;">Nothing missing — every guard and channel is configured!</div>';
+      } else {
+        banner.classList.remove("all-good");
+        nextMissingSec = missing[0].sec;
+        document.getElementById("ov-banner-title").textContent = missing.length + " PROTECTION" + (missing.length > 1 ? "S" : "") + " STILL MISSING";
+        document.getElementById("ov-banner-sub").textContent = "Next recommended step: configure " + missing[0].label + ".";
+        document.getElementById("ov-banner-btn").style.display = "inline-flex";
+        list.innerHTML = missing.map(function(m) {
+          return '<button class="btn btn-ghost btn-sm" style="justify-content:space-between;" onclick="openSection(\'' + m.sec + '\', document.querySelector(\'.sb-item[data-sec=' + m.sec + ']\'))"><span>⚠️ ' + m.label + '</span><span>Fix →</span></button>';
+        }).join("");
       }
     }
 
-    async function saveGuildConfig() {
-      if (!activeGuildId) return;
-      const statusEl = document.getElementById("save-status");
-      statusEl.textContent = "⏳ Saving to database...";
+    function fixNextMissing() {
+      openSection(nextMissingSec, document.querySelector('.sb-item[data-sec="' + nextMissingSec + '"]'));
+    }
 
-      const cfg = {
-        autokick: document.getElementById("mod-autokick").checked,
-        ocr: document.getElementById("mod-ocr").checked,
-        raid: document.getElementById("mod-raid").checked,
-        alerts: document.getElementById("mod-alerts").checked,
-        platforms: document.getElementById("mod-platforms").checked,
-        channel: document.getElementById("cfg-channel").value.trim(),
-        role: document.getElementById("cfg-role").value.trim()
+    async function saveServerConfig() {
+      if (!activeGuild) return;
+      const msg = document.getElementById("save-msg");
+      msg.textContent = "⏳ Saving to Neon database...";
+      const payload = {
+        auto_link: document.getElementById("cfg-autolink").checked,
+        auto_nsfw: document.getElementById("cfg-autonsfw").checked,
+        welcome_screen: document.getElementById("cfg-welcomescreen").checked,
+        welcome_msg: document.getElementById("cfg-welcomemsg").checked,
+        review_chan_id: document.getElementById("cfg-review-chan").value,
+        welcome_chan_id: document.getElementById("cfg-welcome-chan").value,
+        quarantine_role_id: document.getElementById("cfg-quarantine-role").value,
+        verified_role_id: document.getElementById("cfg-verified-role").value,
+        reviewer_role_ids: document.getElementById("cfg-reviewer-role").value
       };
-
-      try {
-        const res = await fetch(API_BASE + "/api/config/" + activeGuildId, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + currentToken
-          },
-          body: JSON.stringify(cfg)
-        });
-        if (!res.ok) throw new Error("Save failed");
-        statusEl.textContent = "✅ Saved live to BaitBreaker database!";
-      } catch (e) {
-        statusEl.textContent = "❌ Failed to save. Check that baitbreaker-api is Live on Render.";
-      }
+      const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify(payload)
+      });
+      msg.textContent = res.ok ? "✅ Saved live to BaitBreaker!" : "❌ Save failed.";
+      refreshOverview();
     }
 
     async function checkOwnerAccess() {
-      try {
-        const res = await fetch(API_BASE + "/api/blacklist", {
-          headers: { Authorization: "Bearer " + currentToken }
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        document.getElementById("owner-blacklist-panel").style.display = "block";
-        renderBlacklistRows(rows);
-      } catch (e) {}
-    }
-
-    function renderBlacklistRows(rows) {
-      const box = document.getElementById("bl-list");
-      if (!rows.length) {
-        box.innerHTML = '<div style="color:var(--muted);">No blacklist entries yet.</div>';
-        return;
-      }
-      box.innerHTML = rows.map(function(r) {
-        return '<div class="bl-row">' +
-          '<div><strong style="text-transform:uppercase; color:#fca5a5;">[' + r.platform + ']</strong> <code class="code-pill">' + r.target_id + '</code> — ' + (r.reason || 'No reason') + '</div>' +
-          '<div style="color:#f87171; font-weight:700;">Score: ' + r.score + '/100</div>' +
-        '</div>';
-      }).join("");
+      const res = await fetch(API_BASE + "/api/blacklist", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+      if (!res || !res.ok) return;
+      const rows = await res.json();
+      document.getElementById("sb-owner-wrap").style.display = "block";
+      document.getElementById("bl-list").innerHTML = rows.length ? rows.map(function(r) {
+        return '<div style="display:flex;justify-content:space-between;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;"><span><strong style="color:#fca5a5;">[' + r.platform.toUpperCase() + ']</strong> <code class="code-pill">' + r.target_id + '</code> — ' + (r.reason || 'No reason') + '</span><strong style="color:#f87171;">' + r.score + '/100</strong></div>';
+      }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';
     }
 
     async function addBlacklistEntry() {
-      const platform = document.getElementById("bl-platform").value;
       const target_id = document.getElementById("bl-target").value.trim();
-      const score = parseInt(document.getElementById("bl-score").value, 10) || 95;
-      const reason = document.getElementById("bl-reason").value.trim();
       if (!target_id) return;
-
       const res = await fetch(API_BASE + "/api/blacklist", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + currentToken
-        },
-        body: JSON.stringify({ platform: platform, target_id: target_id, score: score, reason: reason })
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          platform: document.getElementById("bl-platform").value,
+          target_id: target_id,
+          score: parseInt(document.getElementById("bl-score").value, 10) || 95,
+          reason: document.getElementById("bl-reason").value.trim()
+        })
       });
-      if (res.ok) {
-        document.getElementById("bl-target").value = "";
-        document.getElementById("bl-reason").value = "";
-        checkOwnerAccess();
-      }
+      if (res.ok) { document.getElementById("bl-target").value = ""; document.getElementById("bl-reason").value = ""; checkOwnerAccess(); }
     }
 
     initAuth();

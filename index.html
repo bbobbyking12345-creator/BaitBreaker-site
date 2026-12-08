@@ -279,6 +279,19 @@
       <div class="marquee-wrap" id="pub-marquee-wrap" style="display:none;">
         <div class="marquee-track" id="pub-marquee-track"></div>
       </div>
+      
+      <!-- PUBLIC ID & SCAM CHECKER -->
+      <div class="panel-card" style="max-width:920px; margin:24px auto 0; border-color:rgba(88,101,242,0.4);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-weight:850; font-size:1.05rem;">🔍 INSTANT SCAM &amp; BLACKLIST CHECKER</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Verify Discord, Roblox, or Steam IDs before trading</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="pub-check-input" class="mod-input" style="flex:1; min-width:220px;" placeholder="Paste Discord ID, Roblox ID, or Steam ID..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
+          <button class="btn btn-primary" onclick="runPublicCheck()">🔍 Check ID</button>
+        </div>
+        <div id="pub-check-result" style="margin-top:12px;"></div>
+      </div>
 
       <!-- LIVE THREAT INTELLIGENCE FEED -->
       <div class="threat-box">
@@ -959,6 +972,40 @@
           }).join("");
         }
       } catch (e) { console.error(e); }
+    }
+    async function runPublicCheck() {
+      const input = document.getElementById("pub-check-input");
+      const out = document.getElementById("pub-check-result");
+      const id = input.value.trim();
+      if (!id) {
+        out.innerHTML = '<div style="color:#fbbf24;font-size:0.86rem;font-weight:700;">⚠️ Please enter a Discord, Roblox, or Steam ID first.</div>';
+        return;
+      }
+      out.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">⏳ Searching BaitBreaker Global Threat Database...</div>';
+      try {
+        const res = await fetch(API_BASE + "/api/check/" + encodeURIComponent(id));
+        if (!res.ok) throw new Error("Lookup failed");
+        const data = await res.json();
+        if (data.flagged) {
+          out.innerHTML =
+            '<div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);border-radius:12px;padding:14px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
+                '<strong style="color:#f87171;font-size:0.98rem;">🚨 HIGH RISK — BLACKLISTED (' + data.platform + ')</strong>' +
+                '<span style="background:#ef4444;color:#fff;font-weight:800;font-size:0.78rem;padding:3px 9px;border-radius:6px;">Threat Score: ' + data.score + '/100</span>' +
+              '</div>' +
+              '<div style="font-size:0.86rem;color:#fecaca;margin-bottom:4px;"><strong>ID:</strong> <code class="code-pill">' + data.target_id + '</code></div>' +
+              '<div style="font-size:0.86rem;color:#fff;"><strong>Reason:</strong> ' + data.reason + '</div>' +
+            '</div>';
+        } else {
+          out.innerHTML =
+            '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);border-radius:12px;padding:13px;">' +
+              '<strong style="color:#34d399;font-size:0.95rem;">✅ NO THREATS FOUND</strong>' +
+              '<div style="font-size:0.84rem;color:var(--muted);margin-top:3px;">ID <code class="code-pill">' + data.target_id + '</code> is not currently listed in BaitBreaker\'s global blacklist. Always stay cautious when trading!</div>' +
+            '</div>';
+        }
+      } catch (e) {
+        out.innerHTML = '<div style="color:#f87171;font-size:0.86rem;">❌ Could not reach lookup API right now.</div>';
+      }
     }
     loadPublicStats();
 

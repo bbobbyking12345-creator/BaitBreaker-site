@@ -366,6 +366,7 @@
             <div id="sb-owner-wrap" style="display:none;">
               <div class="sb-cat">Owner Admin</div>
               <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
+              <button class="sb-item" data-sec="ownerembed" onclick="openSection('ownerembed', this)"><span>📢 Custom Embed Sender</span></button>
             </div>
           </aside>
           <!-- Main Content Area -->
@@ -481,6 +482,41 @@
                 <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
               </div>
             </div>
+            <!-- SECTION: OWNER CUSTOM EMBED SENDER -->
+            <div id="sec-ownerembed" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">📢 Owner Custom Embed Announcer</h3>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">Private owner-only tool to publish status updates &amp; announcements directly to any channel.</p>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                  <input type="text" id="emb-chan" class="mod-input" placeholder="Target Channel ID (e.g. 157635...)" />
+                  <select id="emb-ping" class="mod-select">
+                    <option value="">No Ping</option>
+                    <option value="@everyone">@everyone</option>
+                    <option value="@here">@here</option>
+                  </select>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 140px; gap:10px; margin-bottom:10px;">
+                  <input type="text" id="emb-title" class="mod-input" placeholder="Embed Title (e.g. 🚀 BaitBreaker v2.4 Update)" />
+                  <select id="emb-color" class="mod-select" style="min-width:120px;">
+                    <option value="#ef4444">🔴 Red (Alert)</option>
+                    <option value="#10b981">🟢 Green (Online)</option>
+                    <option value="#f59e0b">🟡 Amber (Notice)</option>
+                    <option value="#5865f2">🔵 Blurple (Update)</option>
+                  </select>
+                </div>
+
+                <textarea id="emb-desc" class="mod-input" rows="5" style="width:100%; resize:vertical; font-family:inherit; margin-bottom:10px;" placeholder="Write your update message here (supports Discord **bold**, bullet points, links)..."></textarea>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                  <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
+                  <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
+                  <button class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send Embed</button>
+                </div>
+                <div id="emb-status" style="margin-top:10px; font-size:0.86rem; font-weight:600;"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -544,6 +580,42 @@
       localStorage.removeItem("bb_token");
       window.location.hash = "";
       window.location.reload();
+    }
+    async function sendOwnerEmbed() {
+      const status = document.getElementById("emb-status");
+      const channel_id = document.getElementById("emb-chan").value.trim();
+      const title = document.getElementById("emb-title").value.trim();
+      const description = document.getElementById("emb-desc").value.trim();
+      if (!channel_id || !title || !description) {
+        status.style.color = "#fbbf24";
+        status.textContent = "⚠️ Channel ID, Title, and Message are required.";
+        return;
+      }
+      status.style.color = "#94a3b8";
+      status.textContent = "⏳ Sending embed to Discord...";
+      const res = await fetch(API_BASE + "/api/owner/announce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          channel_id: channel_id,
+          ping: document.getElementById("emb-ping").value,
+          title: title,
+          color: document.getElementById("emb-color").value,
+          description: description,
+          footer: document.getElementById("emb-footer").value.trim(),
+          image_url: document.getElementById("emb-img").value.trim()
+        })
+      });
+      if (res.ok) {
+        status.style.color = "#34d399";
+        status.textContent = "✅ Embed sent to Discord!";
+        document.getElementById("emb-title").value = "";
+        document.getElementById("emb-desc").value = "";
+      } else {
+        const err = await res.json().catch(() => ({}));
+        status.style.color = "#f87171";
+        status.textContent = "❌ " + (err.detail || "Failed to send embed.");
+      }
     }
 
     async function initAuth() {

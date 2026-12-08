@@ -413,6 +413,15 @@
       </div>
     </div>
   </main>
+  <!-- TAB 4: DASHBOARD -->
+  <main id="tab-dashboard" class="page-view">
+    <div class="container">
+      <!-- Locked State -->
+      <div id="dash-locked" class="panel-card" style="max-width:520px; margin:40px auto; text-align:center; padding:42px 24px;">
+        <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
+        <p style="color:var(--muted); margin-bottom:20px;">Sign in with Discord to view your servers and manage BaitBreaker's protection modules.</p>
+        <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
+      </div>
     <!-- TAB: THREAT REVIEWER & BLACKLIST ADMIN PANEL -->
     <main id="tab-reviewer" class="page-view">
       <div class="container">
@@ -443,16 +452,6 @@
         </div>
       </div>
     </main>
-  <!-- TAB 4: DASHBOARD -->
-  <main id="tab-dashboard" class="page-view">
-    <div class="container">
-      <!-- Locked State -->
-      <div id="dash-locked" class="panel-card" style="max-width:520px; margin:40px auto; text-align:center; padding:42px 24px;">
-        <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
-        <p style="color:var(--muted); margin-bottom:20px;">Sign in with Discord to view your servers and manage BaitBreaker's protection modules.</p>
-        <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
-      </div>
-
       <!-- Unlocked State -->
       <div id="dash-unlocked" style="display:none;">
         <!-- My Servers View -->
@@ -495,7 +494,6 @@
             <div id="sb-owner-wrap" style="display:none;">
               <div class="sb-cat">Owner Admin</div>
               <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
-              <button class="sb-item" data-sec="ownerembed" onclick="openSection('ownerembed', this)"><span>📢 Custom Embed Sender</span></button>
             </div>
           </aside>
           <!-- Main Content Area -->
@@ -612,10 +610,6 @@
               </div>
             </div>
           <!-- OWNER-ONLY CUSTOM EMBED ANNOUNCER (Hidden from Threat Reviewers) -->
-          <div id="rev-owner-embed-box" style="display:none; background:#080b11; border:1px solid rgba(88,101,242,0.4); border-radius:14px; padding:16px; margin-bottom:18px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="margin:0; font-size:1rem;">📢 Owner Custom Embed Announcer</h3>
-              <span style="background:rgba(88,101,242,0.18); color:#a5b4fc; font-size:0.74rem; font-weight:800; padding:3px 9px; border-radius:999px;">🔒 Owner Only</span>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">

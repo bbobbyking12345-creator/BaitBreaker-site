@@ -884,8 +884,25 @@
       const rows = await res.json();
       document.getElementById("sb-owner-wrap").style.display = "block";
       document.getElementById("bl-list").innerHTML = rows.length ? rows.map(function(r) {
-        return '<div style="display:flex;justify-content:space-between;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;"><span><strong style="color:#fca5a5;">[' + r.platform.toUpperCase() + ']</strong> <code class="code-pill">' + r.target_id + '</code> — ' + (r.reason || 'No reason') + '</span><strong style="color:#f87171;">' + r.score + '/100</strong></div>';
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;">' +
+          '<span><strong style="color:#fca5a5;">[' + r.platform.toUpperCase() + ']</strong> <code class="code-pill">' + r.target_id + '</code> — ' + (r.reason || 'No reason') + '</span>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
+            '<strong style="color:#f87171;">' + r.score + '/100</strong>' +
+            '<button class="btn btn-ghost btn-sm" style="padding:4px 9px;color:#f87171;" onclick="deleteBlacklistEntry(' + r.id + ')">🗑️</button>' +
+          '</div>' +
+        '</div>';
       }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';
+    }
+
+    async function deleteBlacklistEntry(id) {
+      const res = await fetch(API_BASE + "/api/blacklist/" + id, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + currentToken }
+      });
+      if (res.ok) {
+        checkOwnerAccess();
+        loadPublicStats();
+      }
     }
 
     async function addBlacklistEntry() {

@@ -915,7 +915,11 @@
 
         if (data.servers && data.servers.length) {
           const pillsHtml = data.servers.map(function(s) {
-            const img = s.icon ? '<img src="' + s.icon + '" alt="" />' : '<div class="srv-pill-fb">' + s.name.slice(0, 2).toUpperCase() + '</div>';
+            const initials = s.name.slice(0, 2).toUpperCase();
+            const img = s.icon
+              ? '<img src="' + s.icon + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />'
+              : '<div class="srv-pill-fb">' + initials + '</div>';
+
             return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + s.name + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
           }).join("");
           document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;

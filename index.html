@@ -239,7 +239,9 @@
         <button class="top-tab" data-tab="legal" onclick="switchTab('legal')">Terms &amp; Policies</button>
         <button class="top-tab" onclick="openSupport(event)">Support ↗</button>
       </div>
-      <div id="nav-auth">
+        <div id="nav-auth" style="position:relative;">
+          <button class="btn btn-primary btn-sm" onclick="loginWithDiscord()">Login with Discord</button>
+        </div>
         <button class="btn btn-primary btn-sm" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
     </div>
@@ -411,6 +413,36 @@
       </div>
     </div>
   </main>
+    <!-- TAB: THREAT REVIEWER & BLACKLIST ADMIN PANEL -->
+    <main id="tab-reviewer" class="page-view">
+      <div class="container">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0 0 4px;">🛡️ Threat Reviewer &amp; Blacklist Directory</h2>
+              <p style="margin:0; color:var(--muted); font-size:0.88rem;">Manage global blacklists, inspect linked Roblox/Steam/Valorant accounts, and unblacklist IDs in real time.</p>
+            </div>
+            <span style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:800;">● Threat Reviewer Access</span>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#080b11; padding:12px; border-radius:12px; border:1px solid var(--border);">
+            <select id="rev-platform" class="mod-select">
+              <option value="discord">Discord ID</option>
+              <option value="roblox">Roblox ID</option>
+              <option value="steam">Steam ID</option>
+              <option value="valorant">Valorant Riot ID</option>
+            </select>
+            <input type="text" id="rev-target" class="mod-input" style="flex:1; min-width:170px;" placeholder="Target User / Account ID..." />
+            <input type="number" id="rev-score" class="mod-input" style="width:95px;" value="95" min="1" max="100" title="Threat Score" />
+            <input type="text" id="rev-reason" class="mod-input" style="flex:2; min-width:200px;" placeholder="Scam / threat reason..." />
+            <button class="btn btn-danger btn-sm" onclick="reviewerAddBlacklist()">🚨 Blacklist ID</button>
+          </div>
+
+          <input type="text" id="rev-search" class="mod-input" style="width:100%; margin-bottom:14px;" placeholder="🔎 Search by Discord username, ID, Roblox ID, Steam, Valorant, or reason..." oninput="renderReviewerList()" />
+          <div id="rev-cards-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:12px;"></div>
+        </div>
+      </div>
+    </main>
   <!-- TAB 4: DASHBOARD -->
   <main id="tab-dashboard" class="page-view">
     <div class="container">
@@ -891,7 +923,57 @@
       refreshOverview();
     }
 
+    let reviewerEntries = [];
+
+    function toggleProfileMenu(forceState) {
+      const dd = document.getElementById("profile-dropdown");
+      if (!dd) return;
+      dd.style.display = (typeof forceState === "boolean")
+        ? (forceState ? "block" : "none")
+        : (dd.style.display === "block" ? "none" : "block");
+    }
+
+    document.addEventListener("click", function(e) {
+      const navAuth = document.getElementById("nav-auth");
+      if (navAuth && !navAuth.contains(e.target)) toggleProfileMenu(false);
+    });
+
+    function openReviewerTab() {
+      toggleProfileMenu(false);
+      document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".top-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-reviewer").classList.add("active");
+      loadReviewerDirectory();
+    }
+
+    function attachProfileDropdown() {
+      const navAuth = document.getElementById("nav-auth");
+      if (!navAuth || document.getElementById("profile-dropdown")) return;
+      navAuth.style.cursor = "pointer";
+      navAuth.onclick = function(e) {
+        if (!e.target.closest("#profile-dropdown")) toggleProfileMenu();
+      };
+      const dd = document.createElement("div");
+      dd.id = "profile-dropdown";
+      dd.style.cssText = "display:none; position:absolute; right:0; top:46px; min-width:225px; background:#0d121d; border:1px solid var(--border); border-radius:12px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.7); z-index:999;";
+      dd.innerHTML =
+        '<button type="button" style="width:100%; text-align:left; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab()">🛡️ Threat Reviewer Panel</button>' +
+        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'dashboard\'); toggleProfileMenu(false);">⚙️ Server Dashboard</button>' +
+        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#f87171; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="logoutDiscord()">🚪 Logout</button>';
+      navAuth.appendChild(dd);
+    }
+
     async function checkOwnerAccess() {
+      const revRes = await fetch(API_BASE + "/api/reviewer/blacklist", {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+
+      if (revRes && revRes.ok) {
+        reviewerEntries = await revRes.json();
+        attachProfileDropdown();
+        renderReviewerList();
+      }
+
       const res = await fetch(API_BASE + "/api/blacklist", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
       if (!res || !res.ok) return;
       const rows = await res.json();
@@ -905,6 +987,103 @@
           '</div>' +
         '</div>';
       }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';
+    }
+
+    async function loadReviewerDirectory() {
+      const grid = document.getElementById("rev-cards-grid");
+      grid.innerHTML = '<div style="color:var(--muted);">⏳ Loading blacklisted profiles &amp; linked accounts...</div>';
+      const res = await fetch(API_BASE + "/api/reviewer/blacklist", {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        grid.innerHTML = '<div style="color:#f87171;">❌ Access denied or failed to load directory.</div>';
+        return;
+      }
+      reviewerEntries = await res.json();
+      renderReviewerList();
+    }
+
+    function renderReviewerList() {
+      const grid = document.getElementById("rev-cards-grid");
+      const q = (document.getElementById("rev-search")?.value || "").toLowerCase().trim();
+      const filtered = reviewerEntries.filter(function(item) {
+        return !q || JSON.stringify(item).toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="color:var(--muted);">No matching blacklisted users found.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(function(u) {
+        const initials = (u.name || "BB").slice(0, 2).toUpperCase();
+        const pfp = u.avatar
+          ? '<img src="' + u.avatar + '" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #ef4444;" onerror="this.outerHTML=\'<div class=srv-pill-fb style=width:44px;height:44px;>' + initials + '</div>\'" />'
+          : '<div class="srv-pill-fb" style="width:44px;height:44px;border:2px solid #ef4444;">' + initials + '</div>';
+
+        let linksHtml = "";
+        if (u.roblox_id || u.roblox_name) {
+          linksHtml += '<span style="background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">🎮 Roblox: ' + (u.roblox_name || u.roblox_id) + '</span>';
+        }
+        if (u.steam) {
+          linksHtml += '<span style="background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);color:#cbd5e1;padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">🚂 Steam: ' + u.steam + '</span>';
+        }
+        if (u.valorant) {
+          linksHtml += '<span style="background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.35);color:#fda4af;padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">🎯 Valorant: ' + u.valorant + '</span>';
+        }
+        if (!linksHtml) {
+          linksHtml = '<span style="color:var(--muted);font-size:0.75rem;">No linked game accounts</span>';
+        }
+
+        return '<div style="background:#080b11;border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+              pfp +
+              '<div style="min-width:0;">' +
+                '<div style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + u.name + '</div>' +
+                '<code class="code-pill" style="font-size:0.75rem;">' + u.target_id + '</code>' +
+              '</div>' +
+            '</div>' +
+            '<span style="background:rgba(239,68,68,0.18);color:#f87171;font-weight:800;font-size:0.78rem;padding:4px 8px;border-radius:8px;flex-shrink:0;">' + u.score + '/100</span>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + linksHtml + '</div>' +
+          '<div style="font-size:0.84rem;color:#e2e8f0;background:#0d121d;padding:8px 10px;border-radius:8px;">' + u.reason + '</div>' +
+          '<div style="display:flex;justify-content:flex-end;">' +
+            '<button class="btn btn-ghost btn-sm" style="color:#34d399;border-color:rgba(52,211,153,0.35);" onclick="reviewerUnblacklist(\'' + u.target_id + '\')">✅ Unblacklist</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    async function reviewerAddBlacklist() {
+      const target_id = document.getElementById("rev-target").value.trim();
+      if (!target_id) return;
+      const res = await fetch(API_BASE + "/api/blacklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          platform: document.getElementById("rev-platform").value,
+          target_id: target_id,
+          score: parseInt(document.getElementById("rev-score").value, 10) || 95,
+          reason: document.getElementById("rev-reason").value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById("rev-target").value = "";
+        document.getElementById("rev-reason").value = "";
+        await loadReviewerDirectory();
+        loadPublicStats();
+      }
+    }
+
+    async function reviewerUnblacklist(targetId) {
+      const res = await fetch(API_BASE + "/api/reviewer/unblacklist/" + encodeURIComponent(targetId), {
+        method: "POST",
+        headers: { Authorization: "Bearer " + currentToken }
+      });
+      if (res.ok) {
+        await loadReviewerDirectory();
+        checkOwnerAccess();
+        loadPublicStats();
+      }
     }
 
     async function deleteBlacklistEntry(id) {

@@ -171,6 +171,58 @@
     @media (max-width: 860px) {
       .dash-workspace, .showcase-grid { grid-template-columns: 1fr; }
     }
+    /* Live Stats Bar & Infinite Server Marquee */
+    .live-stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      max-width: 820px; margin: 28px auto 0;
+    }
+    .stat-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; text-align: center;
+    }
+    .stat-num { font-size: 1.75rem; font-weight: 850; color: #fff; line-height: 1.1; }
+    .stat-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+    .marquee-wrap {
+      overflow: hidden; position: relative; width: 100%; margin: 26px 0 8px;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .marquee-track {
+      display: flex; gap: 14px; width: max-content;
+      animation: bbMarquee 32s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    .srv-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+    }
+    .srv-pill img, .srv-pill-fb {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      background: #1e2638; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800;
+    }
+    @keyframes bbMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Live Threat Feed */
+    .threat-box {
+      max-width: 920px; margin: 24px auto 0; background: var(--bg-card);
+      border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 18px; padding: 22px;
+    }
+    .threat-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .threat-badge {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5; font-size: 0.8rem; font-weight: 800; padding: 5px 11px; border-radius: 8px;
+    }
+    .threat-feed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .threat-item {
+      background: #090d16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; font-size: 0.85rem;
+    }
+
   </style>
 </head>
 <body>
@@ -206,6 +258,38 @@
           <button class="btn btn-danger" onclick="installUserApp()">💬 Install for DMs</button>
           <button class="btn btn-ghost" onclick="switchTab('dashboard')">⚙️ Open Dashboard</button>
         </div>
+      </div>
+      <!-- LIVE STATS COUNTER -->
+      <div class="live-stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="pub-servers">—</div>
+          <div class="stat-lbl">🛡️ Servers Protected</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="pub-members">—</div>
+          <div class="stat-lbl">👥 Members Covered</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="pub-blacklisted" style="color:#f87171;">—</div>
+          <div class="stat-lbl">🚨 Threats Blacklisted</div>
+        </div>
+      </div>
+
+      <!-- SCROLLING COVERED SERVERS MARQUEE -->
+      <div class="marquee-wrap" id="pub-marquee-wrap" style="display:none;">
+        <div class="marquee-track" id="pub-marquee-track"></div>
+      </div>
+
+      <!-- LIVE THREAT INTELLIGENCE FEED -->
+      <div class="threat-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div style="font-weight:850; font-size:1.05rem;">🚨 LIVE GLOBAL BLACKLIST FEED</div>
+          <div style="font-size:0.78rem; color:#34d399; font-weight:700;">● Synced Live with Neon Threat DB</div>
+        </div>
+        <div class="threat-badges" id="pub-threat-badges">
+          <span class="threat-badge">⏳ Loading live threat intelligence...</span>
+        </div>
+        <div class="threat-feed-list" id="pub-threat-list"></div>
       </div>
 
       <div class="showcase-grid">
@@ -819,6 +903,43 @@
       });
       if (res.ok) { document.getElementById("bl-target").value = ""; document.getElementById("bl-reason").value = ""; checkOwnerAccess(); }
     }
+    async function loadPublicStats() {
+      try {
+        const res = await fetch(API_BASE + "/api/public-stats");
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById("pub-servers").textContent = (data.server_count || 0).toLocaleString();
+        document.getElementById("pub-members").textContent = (data.total_members || 0).toLocaleString();
+        document.getElementById("pub-blacklisted").textContent = (data.total_blacklisted || 0).toLocaleString();
+
+        if (data.servers && data.servers.length) {
+          const pillsHtml = data.servers.map(function(s) {
+            const img = s.icon ? '<img src="' + s.icon + '" alt="" />' : '<div class="srv-pill-fb">' + s.name.slice(0, 2).toUpperCase() + '</div>';
+            return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + s.name + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
+          }).join("");
+          document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;
+          document.getElementById("pub-marquee-wrap").style.display = "block";
+        }
+
+        const badgesEl = document.getElementById("pub-threat-badges");
+        if (data.threat_summary && data.threat_summary.length) {
+          badgesEl.innerHTML = data.threat_summary.map(function(t) {
+            return '<span class="threat-badge">🚨 BLACKLISTED: ' + t.count + ' ' + t.platform + ' SCAMMERS</span>';
+          }).join("");
+        } else {
+          badgesEl.innerHTML = '<span class="threat-badge">🛡️ 0 ACTIVE THREATS</span>';
+        }
+
+        const listEl = document.getElementById("pub-threat-list");
+        if (data.recent_threats && data.recent_threats.length) {
+          listEl.innerHTML = data.recent_threats.map(function(r) {
+            return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + r.platform + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + r.reason + '</div></div>';
+          }).join("");
+        }
+      } catch (e) { console.error(e); }
+    }
+    loadPublicStats();
 
     initAuth();
   </script>

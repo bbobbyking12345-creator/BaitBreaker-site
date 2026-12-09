@@ -759,17 +759,35 @@
       currentToken = token;
 
       try {
-        const [uRes, gRes, botRes] = await Promise.all([
+        const gridEl = document.getElementById("guild-grid");
+        if (gridEl) {
+          gridEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--muted); font-weight:650;">⏳ Connecting to BaitBreaker API &amp; loading your servers...</div>';
+        }
+
+        const [uRes, gRes] = await Promise.all([
           fetch(DISCORD_BASE + "/api/v10/users/@me", { headers: { Authorization: "Bearer " + token } }),
-          fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } }),
-          fetch(API_BASE + "/api/bot-guilds", { headers: { Authorization: "Bearer " + token } }).catch(() => null)
+          fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } })
         ]);
         if (!uRes.ok || !gRes.ok) return logoutDiscord();
 
         const user = await uRes.json();
         const guilds = await gRes.json();
-        const botData = botRes && botRes.ok ? await botRes.json() : { guild_ids: [] };
-        const botSet = new Set(botData.guild_ids || []);
+
+        let botIds = [];
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const botRes = await fetch(API_BASE + "/api/bot-guilds", {
+            headers: { Authorization: "Bearer " + token }
+          }).catch(() => null);
+          if (botRes && botRes.ok) {
+            const botData = await botRes.json().catch(() => ({}));
+            if (Array.isArray(botData.guild_ids) && botData.guild_ids.length > 0) {
+              botIds = botData.guild_ids;
+              break;
+            }
+          }
+          await new Promise(r => setTimeout(r, 2500));
+        }
+        const botSet = new Set(botIds);
 
         const av = user.avatar
           ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"

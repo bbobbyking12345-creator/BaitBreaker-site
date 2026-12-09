@@ -520,6 +520,7 @@
             <div class="sb-cat">Protection Guards</div>
             <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
             <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
+            <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
 
             <div class="sb-cat">Channels &amp; Roles</div>
             <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
@@ -569,7 +570,28 @@
                 </div>
               </div>
             </div>
-
+            <!-- SECTION: HONEYPOT BAIT CHANNEL -->
+            <div id="sec-bait" class="ws-sec" style="display:none;">
+              <div class="panel-card">
+                <h3 style="margin-bottom:4px;">🪤 Honeypot Bait Channel Trap</h3>
+                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code> or <code class="code-pill">#staff-drop</code>) that normal members ignore. Any non-staff account that messages in it is automatically punished.</p>
+                <div class="mod-row">
+                  <div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.85rem;">Automatically deletes messages and punishes compromised/scam accounts that post in the trap channel.</div></div>
+                  <label class="switch"><input type="checkbox" id="cfg-bait-enabled" onchange="refreshOverview()" /><span class="slider"></span></label>
+                </div>
+                <div class="mod-row">
+                  <div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.85rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div>
+                  <select id="cfg-bait-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
+                </div>
+                <div class="mod-row">
+                  <div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.85rem;">Action taken immediately when someone posts in the trap channel.</div></div>
+                  <select id="cfg-bait-action" class="mod-select">
+                    <option value="quarantine">🔒 Quarantine + Alert Staff</option>
+                    <option value="ban">🔨 Instant Ban + Purge Messages</option>
+                  </select>
+                </div>
+              </div>
+            </div>
             <!-- SECTION: JOIN SCREENING -->
             <div id="sec-welcome" class="ws-sec" style="display:none;">
               <div class="panel-card">
@@ -862,11 +884,15 @@
         const cfg = cfgRes.ok ? await cfgRes.json() : {};
 
         fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
-        fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
+        fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);   
+        fillSelect("cfg-bait-chan", meta.channels || [], "#", cfg.bait_chan_id);      
         fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
         fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
         fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
-
+        
+        
+        document.getElementById("cfg-bait-enabled").checked = Boolean(cfg.bait_enabled);
+        document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";  
         document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
         document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
         document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
@@ -903,6 +929,10 @@
       document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
       document.getElementById("dot-channels").className = checks[3].ok ? "dot-on" : "dot-off";
       document.getElementById("dot-roles").className = checks[4].ok ? "dot-on" : "dot-off";
+      const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
+      const dotBait = document.getElementById("dot-bait");
+      if (dotBait) dotBait.className = baitReady ? "dot-on" : "dot-off";
+      
 
       document.getElementById("ov-matrix").innerHTML = checks.map(function(c) {
         return '<div class="matrix-tile">' +
@@ -929,6 +959,10 @@
         quarantine_role_id: document.getElementById("cfg-quarantine-role").value,
         verified_role_id: document.getElementById("cfg-verified-role").value,
         reviewer_role_ids: document.getElementById("cfg-reviewer-role").value
+        bait_enabled: document.getElementById("cfg-bait-enabled").checked,
+        bait_chan_id: document.getElementById("cfg-bait-chan").value,
+        bait_action: document.getElementById("cfg-bait-action").value
+        
       };
       const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
         method: "POST",

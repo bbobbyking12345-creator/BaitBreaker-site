@@ -424,7 +424,40 @@
             </div>
             <span style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:800;">● Threat Reviewer Access</span>
           </div>
+          <div id="rev-owner-embed-box" style="display:none; background:#080b11; border:1px solid rgba(88,101,242,0.4); border-radius:14px; padding:16px; margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h3 style="margin:0; font-size:1rem;">📢 Owner Custom Embed Announcer</h3>
+              <span style="background:rgba(88,101,242,0.18); color:#a5b4fc; font-size:0.74rem; font-weight:800; padding:3px 9px; border-radius:999px;">🔒 Owner Only</span>
+            </div>
 
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <input type="text" id="emb-chan" class="mod-input" placeholder="Target Channel ID (e.g. 157635...)" />
+              <select id="emb-ping" class="mod-select">
+                <option value="">No Ping</option>
+                <option value="@everyone">@everyone</option>
+                <option value="@here">@here</option>
+              </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 140px; gap:10px; margin-bottom:10px;">
+              <input type="text" id="emb-title" class="mod-input" placeholder="Embed Title (e.g. 🚀 BaitBreaker v2.4 Update)" />
+              <select id="emb-color" class="mod-select" style="min-width:120px;">
+                <option value="#ef4444">🔴 Red (Alert)</option>
+                <option value="#10b981">🟢 Green (Online)</option>
+                <option value="#f59e0b">🟡 Amber (Notice)</option>
+                <option value="#5865f2">🔵 Blurple (Update)</option>
+              </select>
+            </div>
+
+            <textarea id="emb-desc" class="mod-input" rows="4" style="width:100%; resize:vertical; font-family:inherit; margin-bottom:10px;" placeholder="Write your update message here (supports Discord **bold**, bullet points, links)..."></textarea>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
+              <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
+              <button class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send Embed</button>
+            </div>
+            <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
+          </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#080b11; padding:12px; border-radius:12px; border:1px solid var(--border);">
             <select id="rev-platform" class="mod-select">
               <option value="discord">Discord ID</option>
@@ -495,7 +528,6 @@
             <div id="sb-owner-wrap" style="display:none;">
               <div class="sb-cat">Owner Admin</div>
               <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
-              <button class="sb-item" data-sec="ownerembed" onclick="openSection('ownerembed', this)"><span>📢 Custom Embed Sender</span></button>
             </div>
           </aside>
           <!-- Main Content Area -->
@@ -612,40 +644,7 @@
               </div>
             </div>
           <!-- OWNER-ONLY CUSTOM EMBED ANNOUNCER (Hidden from Threat Reviewers) -->
-          <div id="rev-owner-embed-box" style="display:none; background:#080b11; border:1px solid rgba(88,101,242,0.4); border-radius:14px; padding:16px; margin-bottom:18px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="margin:0; font-size:1rem;">📢 Owner Custom Embed Announcer</h3>
-              <span style="background:rgba(88,101,242,0.18); color:#a5b4fc; font-size:0.74rem; font-weight:800; padding:3px 9px; border-radius:999px;">🔒 Owner Only</span>
-            </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-              <input type="text" id="emb-chan" class="mod-input" placeholder="Target Channel ID (e.g. 157635...)" />
-              <select id="emb-ping" class="mod-select">
-                <option value="">No Ping</option>
-                <option value="@everyone">@everyone</option>
-                <option value="@here">@here</option>
-              </select>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 140px; gap:10px; margin-bottom:10px;">
-              <input type="text" id="emb-title" class="mod-input" placeholder="Embed Title (e.g. 🚀 BaitBreaker v2.4 Update)" />
-              <select id="emb-color" class="mod-select" style="min-width:120px;">
-                <option value="#ef4444">🔴 Red (Alert)</option>
-                <option value="#10b981">🟢 Green (Online)</option>
-                <option value="#f59e0b">🟡 Amber (Notice)</option>
-                <option value="#5865f2">🔵 Blurple (Update)</option>
-              </select>
-            </div>
-
-            <textarea id="emb-desc" class="mod-input" rows="4" style="width:100%; resize:vertical; font-family:inherit; margin-bottom:10px;" placeholder="Write your update message here (supports Discord **bold**, bullet points, links)..."></textarea>
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
-              <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
-              <button class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send Embed</button>
-            </div>
-            <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
-          </div>
         </div>
       </div>
     </div>

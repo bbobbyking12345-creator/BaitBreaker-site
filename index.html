@@ -958,10 +958,10 @@
         welcome_chan_id: document.getElementById("cfg-welcome-chan").value,
         quarantine_role_id: document.getElementById("cfg-quarantine-role").value,
         verified_role_id: document.getElementById("cfg-verified-role").value,
-        reviewer_role_ids: document.getElementById("cfg-reviewer-role").value
+        reviewer_role_ids: document.getElementById("cfg-reviewer-role").value,
         bait_enabled: document.getElementById("cfg-bait-enabled").checked,
         bait_chan_id: document.getElementById("cfg-bait-chan").value,
-        bait_action: document.getElementById("cfg-bait-action").value
+        bait_action: document.getElementById("cfg-bait-action").value,
         
       };
       const res = await fetch(API_BASE + "/api/config/" + activeGuild, {

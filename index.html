@@ -23,6 +23,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
@@ -37,124 +38,158 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 0 22px; width: 100%; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; width: 100%; }
 
-    /* Top Nav & Tabs */
+    /* Top Nav & Mobile Menu */
     nav {
       position: sticky; top: 0; z-index: 60;
       backdrop-filter: blur(14px);
-      background: rgba(7, 9, 14, 0.9);
+      background: rgba(7, 9, 14, 0.92);
       border-bottom: 1px solid var(--border);
     }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 850; font-size: 1.18rem; cursor: pointer; }
-    .brand-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
-    .top-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 850; font-size: 1.14rem; cursor: pointer; flex-shrink: 0; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+    .top-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
     .top-tab {
       background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 8px 14px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+      padding: 8px 12px; border-radius: 9px; font-size: 0.87rem; font-weight: 600;
       cursor: pointer; transition: 0.16s ease; white-space: nowrap;
     }
     .top-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
     .top-tab.active { color: #fff; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); }
-
-    /* Buttons & Badges */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 10px; font-weight: 650; font-size: 0.92rem;
-      transition: 0.16s ease; cursor: pointer; border: 1px solid transparent;
+    .top-tab.tab-rev-pill { border-color: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mobile-menu-btn {
+      display: none; background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text); padding: 7px 11px; border-radius: 9px; font-weight: 700;
+      font-size: 0.9rem; cursor: pointer;
     }
+    .mobile-nav-drawer {
+      display: none; flex-direction: column; gap: 6px; padding: 12px 20px 16px;
+      border-top: 1px solid var(--border); background: rgba(12, 16, 24, 0.98);
+    }
+    .mobile-nav-drawer.open { display: flex; }
+    .mobile-nav-drawer .top-tab { text-align: left; width: 100%; padding: 10px 12px; }
+
+    /* Buttons, Inputs, Badges */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 17px; border-radius: 10px; font-weight: 650; font-size: 0.9rem;
+      transition: 0.16s ease; cursor: pointer; border: 1px solid transparent;
+      min-height: 40px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--blurple); color: #fff; }
     .btn-primary:hover { filter: brightness(1.1); }
     .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 6px 20px var(--red-glow); }
     .btn-danger:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-success { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+    .btn-success:hover { background: rgba(16, 185, 129, 0.28); }
+    .btn-warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; }
     .btn-ghost { background: var(--bg-card); border-color: var(--border); color: var(--text); }
     .btn-ghost:hover { background: var(--bg-card-hover); border-color: #334155; }
-    .btn-sm { padding: 7px 13px; font-size: 0.84rem; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; min-height: 34px; }
 
     .user-chip {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--bg-card); border: 1px solid var(--border);
-      padding: 5px 12px 5px 6px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      padding: 4px 11px 4px 5px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      max-width: 170px;
     }
-    .user-chip img { width: 26px; height: 26px; border-radius: 50%; }
+    .user-chip img { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; }
+    .user-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .mod-select, .mod-input, .mod-textarea {
+      background: #080b11; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; min-width: 180px;
+      font-family: inherit;
+    }
+    .mod-select:focus, .mod-input:focus, .mod-textarea:focus { outline: none; border-color: #5865f2; }
+    .mod-textarea { width: 100%; resize: vertical; min-height: 90px; }
 
     /* Page Views */
-    .page-view { display: none; padding: 36px 0 64px; flex: 1; }
+    .page-view { display: none; padding: 30px 0 60px; flex: 1; }
     .page-view.active { display: block; }
 
     /* Hero & Showcase */
-    .hero { text-align: center; padding: 24px 0 44px; }
-    .hero-banner { max-width: 520px; width: 100%; border-radius: 16px; border: 1px solid var(--border); margin: 0 auto 22px; display: block; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.32); color: #fca5a5; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
-    .hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 850; line-height: 1.12; letter-spacing: -0.03em; max-width: 800px; margin: 0 auto 14px; }
+    .hero { text-align: center; padding: 18px 0 36px; }
+    .hero-banner { max-width: 520px; width: 100%; border-radius: 16px; border: 1px solid var(--border); margin: 0 auto 20px; display: block; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.32); color: #fca5a5; font-size: 0.82rem; font-weight: 600; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(1.75rem, 4.6vw, 3.1rem); font-weight: 850; line-height: 1.14; letter-spacing: -0.03em; max-width: 820px; margin: 0 auto 14px; }
     .hero h1 span { background: linear-gradient(90deg, #f87171, #ef4444, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); font-size: 1.04rem; max-width: 640px; margin: 0 auto 26px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .hero p { color: var(--muted); font-size: 1rem; max-width: 640px; margin: 0 auto 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
     .showcase-grid {
-      display: grid; grid-template-columns: 310px 1fr; gap: 28px; align-items: center;
-      max-width: 920px; margin: 28px auto 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 26px;
+      display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: center;
+      max-width: 920px; margin: 26px auto 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
     }
-    .phone-video { width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; border: 1px solid #2b354b; overflow: hidden; position: relative; display: block; }
+    .phone-video { width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 14px; border: 1px solid #2b354b; overflow: hidden; position: relative; display: block; }
     .step-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
     .step-num { min-width: 28px; height: 28px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-weight: 700; font-size: 0.84rem; display: grid; place-items: center; }
 
-    /* Server Grid (Protector-inspired) */
-    .servers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 22px; }
-    .srv-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
-      transition: 0.18s ease;
+    /* Live Stats Bar & Marquee */
+    .live-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 820px; margin: 24px auto 0; }
+    .stat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; text-align: center; }
+    .stat-num { font-size: 1.7rem; font-weight: 850; color: #fff; line-height: 1.1; }
+    .stat-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 5px; }
+
+    .marquee-wrap {
+      overflow: hidden; position: relative; width: 100%; margin: 24px 0 8px;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
+    .marquee-track { display: flex; gap: 14px; width: max-content; animation: bbMarquee 32s linear infinite; }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    .srv-pill { display: inline-flex; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+    .srv-pill img, .srv-pill-fb { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #1e2638; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800; }
+    @keyframes bbMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .threat-box { max-width: 920px; margin: 22px auto 0; background: var(--bg-card); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 18px; padding: 20px; }
+    .threat-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .threat-badge { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 0.78rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; }
+    .threat-feed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .threat-item { background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.85rem; overflow-wrap: anywhere; }
+
+    /* Server Grid & Workspace */
+    .servers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 15px; margin-top: 20px; }
+    .srv-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 17px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: 0.18s ease; }
     .srv-card:hover { border-color: #334155; transform: translateY(-2px); }
     .srv-card.active-bot { border-color: rgba(239, 68, 68, 0.42); background: linear-gradient(180deg, rgba(239,68,68,0.06), var(--bg-card)); }
     .srv-head { display: flex; align-items: center; gap: 12px; }
-    .srv-icon { width: 48px; height: 48px; border-radius: 12px; background: #1c2436; display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    .srv-icon { width: 46px; height: 46px; border-radius: 12px; background: #1c2436; display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
     .srv-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .srv-title { font-weight: 750; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .srv-title { font-weight: 750; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .role-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
     .role-owner { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
     .role-mgr { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    /* Sidebar + Main Workspace (Fixed 2-Column Layout, No Overlap) */
-    .dash-workspace {
-      display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-    .dash-sidebar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
+    .dash-workspace { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .dash-sidebar { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .sb-mobile-toggle { display: none; width: 100%; margin-bottom: 12px; justify-content: space-between; }
     .sb-server { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .sb-server img, .sb-fallback { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; background: #1e2638; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
-    .sb-search { width: 100%; background: #080b11; border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 14px; }
+    .sb-search { width: 100%; background: #080b11; border: 1px solid var(--border); color: var(--text); padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 12px; }
     .sb-cat { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 6px 6px; }
     .sb-item {
       width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 9px 11px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      padding: 9px 11px; border-radius: 9px; font-size: 0.87rem; font-weight: 600; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between; transition: 0.14s ease; margin-bottom: 3px;
     }
     .sb-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
     .sb-item.active { background: rgba(239, 68, 68, 0.16); color: #fff; border-color: rgba(239, 68, 68, 0.35); }
-    .dot-on { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-    .dot-off { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+    .dot-on { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .dot-off { width: 8px; height: 8px; border-radius: 50%; background: #475569; flex-shrink: 0; }
 
-    /* BaitBreaker Shield Health Bar & Matrix (Original Design) */
-    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     .shield-bar-track { width: 100%; height: 12px; background: #080b11; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
     .shield-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); border-radius: 999px; transition: width 0.3s ease; }
-    .status-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .status-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
     .matrix-tile { background: #090d16; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
 
-    .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--border); }
     .mod-row:last-child { border-bottom: none; }
-    .mod-select, .mod-input { background: #080b11; border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; min-width: 220px; }
-
     .switch { position: relative; display: inline-block; width: 46px; height: 25px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background: #1e2638; border-radius: 999px; transition: .2s; }
@@ -162,67 +197,115 @@
     input:checked + .slider { background: var(--green); }
     input:checked + .slider:before { transform: translateX(21px); }
 
-    .code-pill { background: #1e222d; padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #e2e8f0; }
-    .legal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+    .code-pill { background: #1e222d; padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 0.81rem; color: #e2e8f0; word-break: break-all; }
+    .legal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 16px; }
     .legal-card h3 { margin-bottom: 8px; color: #fca5a5; }
-    .legal-card p, .legal-card li { color: var(--muted); font-size: 0.94rem; margin-bottom: 8px; }
+    .legal-card p, .legal-card li { color: var(--muted); font-size: 0.93rem; margin-bottom: 8px; }
 
-    footer { border-top: 1px solid var(--border); padding: 26px 0; color: var(--muted); font-size: 0.86rem; }
+    /* Status & Source Pills */
+    .st-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+    .st-queued { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .st-seen { background: rgba(88, 101, 242, 0.18); color: #a5b4fc; border: 1px solid rgba(88, 101, 242, 0.4); }
+    .st-awaiting_evidence { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
+    .st-approved { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .st-dismissed { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .plat-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0; }
+
+    /* Forms, Dropzone, Grids */
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-lbl { display: block; font-size: 0.8rem; font-weight: 750; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .upload-box {
+      border: 1.5px dashed #334155; background: #080b11; border-radius: 12px;
+      padding: 16px; text-align: center; cursor: pointer; transition: 0.15s ease;
+    }
+    .upload-box:hover { border-color: #5865f2; background: #0b101b; }
+    .file-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px; background: #141c2c;
+      border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 0.78rem;
+    }
+
+    /* Reviewer Sub-Nav & Analytics */
+    .rev-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .rev-subtab {
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 15px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .rev-subtab.active { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); color: #fff; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-card { background: #080b11; border: 1px solid var(--border); border-radius: 12px; padding: 13px 10px; text-align: center; }
+    .kpi-val { font-size: 1.45rem; font-weight: 850; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+    .analytics-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .ticket-card {
+      background: #080b11; border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px;
+      cursor: pointer; transition: 0.15s ease; display: flex; flex-direction: column; gap: 8px;
+    }
+    .ticket-card:hover { border-color: #475569; background: #0c111b; }
+    .ticket-card.is-queued { border-left: 4px solid var(--amber); }
+
+    /* Modals & Split Detail View */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 120;
+      background: rgba(3, 5, 10, 0.82); backdrop-filter: blur(6px);
+      padding: 20px; overflow-y: auto; align-items: flex-start; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-shell {
+      width: 100%; max-width: 1080px; background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; margin: 12px auto; box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .detail-2col { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 18px; align-items: start; }
+
+    .chat-box { background: #070a10; border: 1px solid var(--border); border-radius: 12px; padding: 14px; max-height: 410px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .chat-msg { padding: 10px 12px; border-radius: 10px; font-size: 0.87rem; border: 1px solid var(--border); overflow-wrap: anywhere; }
+    .chat-msg.role-reviewer { background: rgba(88, 101, 242, 0.12); border-color: rgba(88, 101, 242, 0.35); }
+    .chat-msg.role-reporter { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.25); }
+    .chat-msg.role-system { background: rgba(148, 163, 184, 0.08); font-size: 0.8rem; color: var(--muted); }
+
+    .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+    .ev-item { background: #080b11; border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 0.78rem; overflow-wrap: anywhere; }
+    .ev-thumb { width: 100%; height: 115px; object-fit: cover; border-radius: 7px; cursor: zoom-in; display: block; margin-bottom: 6px; background: #141c2c; }
+
+    .lightbox-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, 0.92); align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-backdrop img { max-width: 100%; max-height: 90vh; border-radius: 10px; border: 1px solid #334155; }
+
+    footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: 0.85rem; }
+
+    /* FULL MOBILE & TABLET RESPONSIVENESS */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .detail-2col, .analytics-2col { grid-template-columns: 1fr; }
+    }
     @media (max-width: 860px) {
-      .dash-workspace, .showcase-grid { grid-template-columns: 1fr; }
+      .top-tabs { display: none; }
+      .mobile-menu-btn { display: inline-flex; align-items: center; gap: 5px; }
+      .dash-workspace, .showcase-grid, .form-grid-2 { grid-template-columns: 1fr; }
+      .sb-mobile-toggle { display: inline-flex; }
+      .dash-sidebar-body { display: none; }
+      .dash-sidebar-body.open { display: block; }
     }
-    /* Live Stats Bar & Infinite Server Marquee */
-    .live-stats-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-      max-width: 820px; margin: 28px auto 0;
+    @media (max-width: 600px) {
+      .container { padding: 0 14px; }
+      .page-view { padding: 20px 0 44px; }
+      .panel-card, .legal-card, .threat-box, .showcase-grid { padding: 15px; border-radius: 14px; }
+      .live-stats-grid { grid-template-columns: 1fr; gap: 10px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .mod-row { flex-direction: column; align-items: stretch; gap: 10px; }
+      .mod-select, .mod-input { width: 100%; min-width: 0; }
+      .hero-actions .btn { width: 100%; }
+      .modal-backdrop { padding: 8px; }
+      .modal-shell { padding: 14px; border-radius: 14px; }
+      .user-chip { max-width: 120px; }
     }
-    .stat-box {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; text-align: center;
-    }
-    .stat-num { font-size: 1.75rem; font-weight: 850; color: #fff; line-height: 1.1; }
-    .stat-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
-
-    .marquee-wrap {
-      overflow: hidden; position: relative; width: 100%; margin: 26px 0 8px;
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    }
-    .marquee-track {
-      display: flex; gap: 14px; width: max-content;
-      animation: bbMarquee 32s linear infinite;
-    }
-    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
-    .srv-pill {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 999px; white-space: nowrap;
-    }
-    .srv-pill img, .srv-pill-fb {
-      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
-      background: #1e2638; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800;
-    }
-    @keyframes bbMarquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    /* Live Threat Feed */
-    .threat-box {
-      max-width: 920px; margin: 24px auto 0; background: var(--bg-card);
-      border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 18px; padding: 22px;
-    }
-    .threat-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .threat-badge {
-      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5; font-size: 0.8rem; font-weight: 800; padding: 5px 11px; border-radius: 8px;
-    }
-    .threat-feed-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-    .threat-item {
-      background: #090d16; border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 13px; font-size: 0.85rem;
-    }
-
   </style>
 </head>
 <body>
@@ -232,16 +315,35 @@
         <img src="logo.png" alt="BaitBreaker" class="brand-logo" onerror="this.style.display='none'" />
         <span>BaitBreaker</span>
       </div>
-      <div class="top-tabs">
+
+      <div class="top-tabs" id="desktop-tabs">
         <button class="top-tab active" data-tab="home" onclick="switchTab('home')">Showcase</button>
-        <button class="top-tab" data-tab="guide" onclick="switchTab('guide')">Setup Guide</button>
+        <button class="top-tab" data-tab="report" onclick="switchTab('report')">Report Scammer</button>
+        <button class="top-tab" data-tab="mytickets" onclick="switchTab('mytickets')">My Tickets</button>
         <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="top-tab" data-tab="guide" onclick="switchTab('guide')">Setup Guide</button>
         <button class="top-tab" data-tab="legal" onclick="switchTab('legal')">Terms &amp; Policies</button>
+        <button class="top-tab tab-rev-pill" id="nav-rev-btn" data-tab="reviewer" style="display:none;" onclick="openReviewerTab('analytics')">🛡️ Threat Team</button>
         <button class="top-tab" onclick="openSupport(event)">Support ↗</button>
       </div>
+
+      <div class="nav-right">
         <div id="nav-auth" style="position:relative;">
-          <button class="btn btn-primary btn-sm" onclick="loginWithDiscord()">Login with Discord</button>
+          <button class="btn btn-primary btn-sm" onclick="loginWithDiscord()">Login</button>
         </div>
+        <button class="mobile-menu-btn" onclick="toggleMobileNav()">☰ Menu</button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+      <button class="top-tab active" data-tab="home" onclick="switchTab('home'); closeMobileNav()">🏠 Showcase</button>
+      <button class="top-tab" data-tab="report" onclick="switchTab('report'); closeMobileNav()">🚨 Report a Scammer</button>
+      <button class="top-tab" data-tab="mytickets" onclick="switchTab('mytickets'); closeMobileNav()">🎫 My Tickets</button>
+      <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard'); closeMobileNav()">⚙️ Server Dashboard</button>
+      <button class="top-tab" data-tab="guide" onclick="switchTab('guide'); closeMobileNav()">📖 Setup Guide</button>
+      <button class="top-tab" data-tab="legal" onclick="switchTab('legal'); closeMobileNav()">📄 Terms &amp; Policies</button>
+      <button class="top-tab tab-rev-pill" id="mob-rev-btn" data-tab="reviewer" style="display:none;" onclick="openReviewerTab('analytics'); closeMobileNav()">🛡️ Threat Team Panel</button>
+      <button class="top-tab" onclick="openSupport(event); closeMobileNav()">💬 Support Server ↗</button>
     </div>
   </nav>
 
@@ -252,13 +354,15 @@
         <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
         <div class="pill">🚨 Snap the hook before you take the bait.</div>
         <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-        <p>Scan suspicious messages and images, check Discord, Roblox, Steam, FiveM, and Valorant accounts, and automatically block blacklisted scammers from joining your server.</p>
+        <p>Scan suspicious messages and images, check Discord, Roblox, Steam, FiveM, and Valorant accounts, submit verified scammer tickets, and automatically protect your server.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
-          <button class="btn btn-danger" onclick="installUserApp()">💬 Install for DMs</button>
+          <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
+          <button class="btn btn-ghost" onclick="installUserApp()">💬 Install for DMs</button>
           <button class="btn btn-ghost" onclick="switchTab('dashboard')">⚙️ Open Dashboard</button>
         </div>
       </div>
+
       <!-- LIVE STATS COUNTER -->
       <div class="live-stats-grid">
         <div class="stat-box">
@@ -279,15 +383,15 @@
       <div class="marquee-wrap" id="pub-marquee-wrap" style="display:none;">
         <div class="marquee-track" id="pub-marquee-track"></div>
       </div>
-      
+
       <!-- PUBLIC ID & SCAM CHECKER -->
-      <div class="panel-card" style="max-width:920px; margin:24px auto 0; border-color:rgba(88,101,242,0.4);">
+      <div class="panel-card" style="max-width:920px; margin:22px auto 0; border-color:rgba(88,101,242,0.4);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div style="font-weight:850; font-size:1.05rem;">🔍 INSTANT SCAM &amp; BLACKLIST CHECKER</div>
-          <div style="font-size:0.78rem; color:var(--muted);">Verify Discord, Roblox, or Steam IDs before trading</div>
+          <div style="font-weight:850; font-size:1.03rem;">🔍 INSTANT SCAM &amp; BLACKLIST CHECKER</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Verify Discord, Roblox, Steam, FiveM, or Valorant IDs before trading</div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="pub-check-input" class="mod-input" style="flex:1; min-width:220px;" placeholder="Paste Discord ID, Roblox ID, or Steam ID..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
+          <input type="text" id="pub-check-input" class="mod-input" style="flex:1; min-width:200px;" placeholder="Paste Discord ID, Roblox ID, Steam ID, FiveM, or Riot Name#TAG..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
           <button class="btn btn-primary" onclick="runPublicCheck()">🔍 Check ID</button>
         </div>
         <div id="pub-check-result" style="margin-top:12px;"></div>
@@ -296,8 +400,8 @@
       <!-- LIVE THREAT INTELLIGENCE FEED -->
       <div class="threat-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div style="font-weight:850; font-size:1.05rem;">🚨 LIVE GLOBAL BLACKLIST FEED</div>
-          <div style="font-size:0.78rem; color:#34d399; font-weight:700;">● Synced Live with Neon Threat DB</div>
+          <div style="font-weight:850; font-size:1.03rem;">🚨 LIVE GLOBAL BLACKLIST FEED</div>
+          <div style="font-size:0.78rem; color:#34d399; font-weight:700;">● Synced Live with Threat DB</div>
         </div>
         <div class="threat-badges" id="pub-threat-badges">
           <span class="threat-badge">⏳ Loading live threat intelligence...</span>
@@ -314,32 +418,148 @@
           </div>
         </a>
         <div>
-          <h3 style="font-size:1.3rem; margin-bottom:14px;">From Scam DM to Global Blacklist in Seconds</h3>
-          <div class="step-item"><div class="step-num">1</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> to scan text and screenshot OCR.</div></div>
-          <div class="step-item"><div class="step-num">2</div><div><strong>Instant Threat Scoring:</strong> Flags known scam patterns and assigns a <code class="code-pill">0–100</code> threat score.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>Reviewer Escalation:</strong> Threat Reviewers grade severity and sync directly to the global blacklist.</div></div>
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Scam DM to Verified Ticket &amp; Global Blacklist</h3>
+          <div class="step-item"><div class="step-num">1</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> or use our Website Report Form.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div><strong>Central Ticket Queue:</strong> Every submission creates a tracked <code class="code-pill">#BB-00001</code> ticket with protected screenshot evidence.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>Live Reviewer Chat &amp; Approval:</strong> Threat Reviewers verify evidence, chat with reporters, and approve cross-platform blacklists.</div></div>
           <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Kick:</strong> Flagged joins trigger instant quarantine and staff review alerts.</div></div>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- TAB 2: SETUP GUIDE -->
+  <!-- TAB 2: PUBLIC SCAMMER REPORT FORM -->
+  <main id="tab-report" class="page-view">
+    <div class="container" style="max-width:860px;">
+      <div style="margin-bottom:18px;">
+        <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">PROTECTED SUBMISSION</div>
+        <h2 style="font-size:1.75rem; font-weight:850;">🚨 Report a Scammer</h2>
+        <p style="color:var(--muted); font-size:0.92rem;">All reports create a private tracked ticket (<code class="code-pill">#BB-xxxxx</code>). Only you and authorised Threat Reviewers can view uploaded evidence.</p>
+      </div>
+
+      <div id="report-locked" class="panel-card" style="text-align:center; padding:36px 20px;">
+        <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
+        <p style="color:var(--muted); margin-bottom:18px;">Sign in with Discord so we can verify your report, notify you on updates, and let you reply in ticket chat.</p>
+        <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
+      </div>
+
+      <form id="report-form-card" class="panel-card" style="display:none;" onsubmit="submitWebsiteReport(event)">
+        <div class="form-grid-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-lbl" for="rep-platform">Platform *</label>
+            <select id="rep-platform" class="mod-select" style="width:100%;" required>
+              <option value="discord">Discord</option>
+              <option value="roblox">Roblox</option>
+              <option value="steam">Steam</option>
+              <option value="fivem">FiveM / CFX</option>
+              <option value="valorant">Valorant</option>
+              <option value="other">Other Platform</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="rep-target-id">Suspect User ID / Account ID *</label>
+            <input type="text" id="rep-target-id" class="mod-input" style="width:100%;" placeholder="e.g. 928841219730182184, Roblox ID, SteamID64..." required />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-lbl" for="rep-target-name">Suspect Username / Display Name</label>
+            <input type="text" id="rep-target-name" class="mod-input" style="width:100%;" placeholder="e.g. @username or Name#TAG" />
+          </div>
+          <div>
+            <label class="field-lbl" for="rep-category">Scam / Threat Category *</label>
+            <select id="rep-category" class="mod-select" style="width:100%;" onchange="toggleCustomCategory(this.value)" required>
+              <option value="Discord Account / Token Stealer">💬 Discord Account / Token Stealer</option>
+              <option value="Roblox Account / Beam Stealer">🧱 Roblox Account / Beam Stealer</option>
+              <option value="Steam Account Stealer">🎮 Steam Account Stealer</option>
+              <option value="FiveM / CFX Cheater or Scammer">🏎️ FiveM / CFX Cheater or Scammer</option>
+              <option value="Valorant Cheater / Account Scammer">🎯 Valorant Cheater / Account Scammer</option>
+              <option value="Bank / Crypto / Financial Stealer">💳 Bank / Crypto / Financial Stealer</option>
+              <option value="Known Goods / Middleman Scammer">📦 Known Goods / Middleman Scammer</option>
+              <option value="Fake Nitro / Giveaway Phishing">🎁 Fake Nitro / Giveaway Phishing</option>
+              <option value="Malware / Fake Game (.exe) Sender">☣️ Malware / Fake Game (.exe) Sender</option>
+              <option value="Fake Staff / Impersonation Scam">🎭 Fake Staff / Impersonation Scam</option>
+              <option value="Server Raider / Mass-DM Raid Threat">💥 Server Raider / Mass-DM Raid Threat</option>
+              <option value="__custom__">✏️ Other (Specify Below)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="rep-custom-cat-wrap" style="display:none; margin-bottom:14px;">
+          <label class="field-lbl" for="rep-custom-cat">Custom Category / Reason *</label>
+          <input type="text" id="rep-custom-cat" class="mod-input" style="width:100%;" placeholder="Briefly state the scam or threat type..." maxlength="180" />
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-lbl" for="rep-explanation">What Happened? (Detailed Explanation) *</label>
+          <textarea id="rep-explanation" class="mod-textarea" placeholder="Explain clearly what happened, dates/amounts, how they contacted you, or any linked accounts they used..." required></textarea>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-lbl" for="rep-links">Supporting Links (Optional, one per line)</label>
+          <textarea id="rep-links" class="mod-textarea" style="min-height:66px;" placeholder="https://... (phishing links, profile URLs, clip links)"></textarea>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="field-lbl">Screenshot Proof (Max 5 images, 5 MB each — Encrypted/Private to Threat Team)</label>
+          <div class="upload-box" onclick="document.getElementById('rep-files').click()">
+            <div style="font-weight:700; font-size:0.9rem;">📸 Click to attach screenshots</div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">PNG, JPG, WEBP, or GIF</div>
+            <input type="file" id="rep-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onReportFilesSelected(this)" />
+          </div>
+          <div id="rep-file-chips" class="file-chips"></div>
+        </div>
+
+        <div id="rep-submit-status" style="margin-bottom:12px; font-size:0.88rem; font-weight:650;"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" id="rep-submit-btn" class="btn btn-danger">📨 Submit Report Ticket</button>
+          <button type="button" class="btn btn-ghost" onclick="switchTab('mytickets')">🎫 View My Tickets</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- TAB 3: MY TICKETS -->
+  <main id="tab-mytickets" class="page-view">
+    <div class="container" style="max-width:980px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">REPORTER PORTAL</div>
+          <h2 style="font-size:1.75rem; font-weight:850;">🎫 My Tickets</h2>
+          <p style="color:var(--muted); font-size:0.9rem;">Track your submitted reports, read Threat Reviewer replies, and upload additional screenshots.</p>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="switchTab('report')">+ New Scammer Report</button>
+      </div>
+
+      <div id="mytickets-locked" class="panel-card" style="text-align:center; padding:36px 20px;">
+        <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
+        <p style="color:var(--muted); margin-bottom:18px;">Sign in with Discord to view and reply to your submitted report tickets.</p>
+        <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
+      </div>
+
+      <div id="mytickets-unlocked" style="display:none;">
+        <div id="mytickets-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 4: SETUP GUIDE -->
   <main id="tab-guide" class="page-view">
     <div class="container" style="max-width:860px;">
-      <h2 style="font-size:1.8rem; margin-bottom:8px;">Quick Setup Guide</h2>
-      <p style="color:var(--muted); margin-bottom:22px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
+      <h2 style="font-size:1.75rem; margin-bottom:8px;">Quick Setup Guide</h2>
+      <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
       <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions, and drag the <strong>BaitBreaker</strong> role above your Member, Verified, and Quarantine roles in <em>Server Settings → Roles</em>.</p></div>
       <div class="legal-card"><h3>2. Configure Channels &amp; Roles in the Dashboard</h3><p>Open the <strong>Dashboard</strong> tab, select your server, and choose your <strong>Staff Review Channel</strong>, <strong>Quarantine Role</strong>, and <strong>Threat Reviewer Role</strong> from the dropdown menus.</p></div>
       <div class="legal-card"><h3>3. Enable Auto-Guards</h3><p>Keep <strong>Auto-Link Guard</strong>, <strong>Auto-NSFW Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> toggled ON for 24/7 protection.</p></div>
     </div>
   </main>
 
-  <!-- TAB 3: TERMS & POLICIES -->
+  <!-- TAB 5: TERMS & POLICIES -->
   <main id="tab-legal" class="page-view">
     <div class="container" style="max-width:860px;">
-      <h2 style="font-size:1.8rem; margin-bottom:8px;">Terms, Privacy &amp; Code of Conduct</h2>
-      <p style="color:var(--muted); margin-bottom:22px;">Official BaitBreaker policies, data practices, and reporting standards.</p>
+      <h2 style="font-size:1.75rem; margin-bottom:8px;">Terms, Privacy &amp; Code of Conduct</h2>
+      <p style="color:var(--muted); margin-bottom:20px;">Official BaitBreaker policies, data practices, and reporting standards.</p>
 
       <div class="legal-card">
         <h3>📄 BaitBreaker — Terms of Service</h3>
@@ -411,95 +631,217 @@
       </div>
     </div>
   </main>
-    <!-- TAB: THREAT REVIEWER & BLACKLIST ADMIN PANEL -->
-    <main id="tab-reviewer" class="page-view">
-      <div class="container">
-        <div class="panel-card" style="margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <div>
-              <h2 style="margin:0 0 4px;">🛡️ Threat Reviewer &amp; Blacklist Directory</h2>
-              <p style="margin:0; color:var(--muted); font-size:0.88rem;">Manage global blacklists, inspect linked Roblox/Steam/Valorant accounts, and unblacklist IDs in real time.</p>
-            </div>
-            <span style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:800;">● Threat Reviewer Access</span>
+
+  <!-- TAB 6: THREAT REVIEWER & TEAM DASHBOARD -->
+  <main id="tab-reviewer" class="page-view">
+    <div class="container">
+      <div class="panel-card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">AUTHORISED TEAM WORKSPACE</div>
+            <h2 style="margin:2px 0 4px; font-size:1.55rem;">🛡️ Threat Reviewer Operations</h2>
+            <p style="margin:0; color:var(--muted); font-size:0.86rem;">Weekly analytics, central ticket inbox, live reporter chat, scammer profiles &amp; audit logs.</p>
           </div>
-          <div id="rev-owner-embed-box" style="display:none; background:#080b11; border:1px solid rgba(88,101,242,0.4); border-radius:14px; padding:16px; margin-bottom:18px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="margin:0; font-size:1rem;">📢 Owner Custom Embed Announcer</h3>
-              <span style="background:rgba(88,101,242,0.18); color:#a5b4fc; font-size:0.74rem; font-weight:800; padding:3px 9px; border-radius:999px;">🔒 Owner Only</span>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-              <input type="text" id="emb-chan" class="mod-input" placeholder="Target Channel ID (e.g. 157635...)" />
-              <select id="emb-ping" class="mod-select">
-                <option value="">No Ping</option>
-                <option value="@everyone">@everyone</option>
-                <option value="@here">@here</option>
-              </select>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 140px; gap:10px; margin-bottom:10px;">
-              <input type="text" id="emb-title" class="mod-input" placeholder="Embed Title (e.g. 🚀 BaitBreaker v2.4 Update)" />
-              <select id="emb-color" class="mod-select" style="min-width:120px;">
-                <option value="#ef4444">🔴 Red (Alert)</option>
-                <option value="#10b981">🟢 Green (Online)</option>
-                <option value="#f59e0b">🟡 Amber (Notice)</option>
-                <option value="#5865f2">🔵 Blurple (Update)</option>
-              </select>
-            </div>
-
-            <textarea id="emb-desc" class="mod-input" rows="4" style="width:100%; resize:vertical; font-family:inherit; margin-bottom:10px;" placeholder="Write your update message here (supports Discord **bold**, bullet points, links)..."></textarea>
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
-              <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
-              <button class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send Embed</button>
-            </div>
-            <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
-          </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; background:#080b11; padding:12px; border-radius:12px; border:1px solid var(--border);">
-            <select id="rev-platform" class="mod-select">
-              <option value="discord">Discord ID</option>
-              <option value="roblox">Roblox ID</option>
-              <option value="steam">Steam ID</option>
-              <option value="valorant">Valorant Riot ID</option>
-            </select>
-            <input type="text" id="rev-target" class="mod-input" style="flex:1; min-width:170px;" placeholder="Target User / Account ID..." />
-            <input type="number" id="rev-score" class="mod-input" style="width:95px;" value="95" min="1" max="100" title="Threat Score" />
-            <input type="text" id="rev-reason" class="mod-input" style="flex:2; min-width:200px;" placeholder="Scam / threat reason..." />
-            <button class="btn btn-danger btn-sm" onclick="reviewerAddBlacklist()">🚨 Blacklist ID</button>
-          </div>
-
-          <input type="text" id="rev-search" class="mod-input" style="width:100%; margin-bottom:14px;" placeholder="🔎 Search by Discord username, ID, Roblox ID, Steam, Valorant, or reason..." oninput="renderReviewerList()" />
-          <div id="rev-cards-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:12px;"></div>
+          <span class="st-badge st-approved" style="background:rgba(239,68,68,0.16); color:#fca5a5; border-color:rgba(239,68,68,0.4);">● Threat Reviewer Access</span>
         </div>
       </div>
-    </main>
-  <!-- TAB 4: DASHBOARD -->
+
+      <div class="rev-subtabs">
+        <button class="rev-subtab active" data-revsub="analytics" onclick="switchRevSub('analytics')">📊 Weekly Overview</button>
+        <button class="rev-subtab" data-revsub="inbox" onclick="switchRevSub('inbox')">📥 Ticket Inbox</button>
+        <button class="rev-subtab" data-revsub="profiles" onclick="switchRevSub('profiles')">🚨 Blacklist Directory</button>
+        <button class="rev-subtab" data-revsub="audit" onclick="switchRevSub('audit')">📜 Audit Logs</button>
+      </div>
+
+      <!-- SUB-VIEW 1: WEEKLY ANALYTICS -->
+      <section id="rev-sub-analytics" class="rev-subsec">
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <h3 style="margin-bottom:4px;">📅 Weekly Reporting Overview</h3>
+              <div id="an-period-lbl" style="font-size:0.84rem; color:var(--muted);">Loading period...</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="date" id="an-start" class="mod-input" style="min-width:140px;" />
+              <span style="color:var(--muted);">to</span>
+              <input type="date" id="an-end" class="mod-input" style="min-width:140px;" />
+              <button class="btn btn-primary btn-sm" onclick="loadReviewerAnalytics()">Filter</button>
+              <button class="btn btn-ghost btn-sm" onclick="setWeekPreset('this')">This Week</button>
+              <button class="btn btn-ghost btn-sm" onclick="setWeekPreset('last')">Last Week</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val" id="kpi-total">0</div><div class="kpi-lbl">Total Reports</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="kpi-queued" style="color:#fbbf24;">0</div><div class="kpi-lbl">Queued</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="kpi-seen" style="color:#a5b4fc;">0</div><div class="kpi-lbl">Seen</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="kpi-awaiting" style="color:#fdba74;">0</div><div class="kpi-lbl">Awaiting Proof</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="kpi-approved" style="color:#34d399;">0</div><div class="kpi-lbl">Approved</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="kpi-dismissed" style="color:#94a3b8;">0</div><div class="kpi-lbl">Dismissed</div></div>
+          </div>
+          <div id="an-merged-note" style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;"></div>
+
+          <div class="analytics-2col">
+            <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;">
+              <h4 style="margin-bottom:10px; font-size:0.95rem;">🏷️ Most Common Report Reasons</h4>
+              <div id="an-top-reasons" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+            <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;">
+              <h4 style="margin-bottom:10px; font-size:0.95rem;">📡 Report Sources</h4>
+              <div id="an-sources" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;">
+            <h4 style="margin-bottom:10px; font-size:0.95rem;">🧑‍⚖️ Reviewer Workload &amp; Performance</h4>
+            <div id="an-workload" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW 2: CENTRAL TICKET INBOX -->
+      <section id="rev-sub-inbox" class="rev-subsec" style="display:none;">
+        <div class="panel-card">
+          <div class="filter-bar">
+            <input type="text" id="inb-q" class="mod-input" style="flex:1; min-width:200px;" placeholder="🔎 Search #BB-xxxxx, target ID, name, reporter..." oninput="debouncedInbox()" />
+            <select id="inb-status" class="mod-select" onchange="loadReviewerInbox()">
+              <option value="">All Statuses</option>
+              <option value="queued">🟡 Queued</option>
+              <option value="seen">🔵 Seen</option>
+              <option value="awaiting_evidence">🟠 Awaiting Evidence</option>
+              <option value="approved">🟢 Approved</option>
+              <option value="dismissed">⚫ Dismissed</option>
+            </select>
+            <select id="inb-source" class="mod-select" onchange="loadReviewerInbox()">
+              <option value="">All Sources</option>
+              <option value="website">🌐 Website</option>
+              <option value="discord_report">📩 Discord /report</option>
+              <option value="autoscan">🤖 AutoScan</option>
+              <option value="scam_check_ctx">🔍 Scam Check</option>
+            </select>
+            <select id="inb-assigned" class="mod-select" onchange="loadReviewerInbox()">
+              <option value="">All Assignees</option>
+              <option value="unassigned">Unassigned Only</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="loadReviewerInbox()">↻ Refresh</button>
+          </div>
+          <div id="inb-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW 3: BLACKLIST DIRECTORY & OWNER ANNOUNCER -->
+      <section id="rev-sub-profiles" class="rev-subsec" style="display:none;">
+        <!-- OWNER-ONLY CUSTOM EMBED ANNOUNCER (Strictly hidden from non-owner Threat Reviewers) -->
+        <div id="rev-owner-embed-box" class="panel-card" style="display:none; border-color:rgba(88,101,242,0.45);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:1.05rem;">📢 Owner Custom Embed Announcer</h3>
+            <span class="plat-pill" style="background:rgba(88,101,242,0.18); color:#a5b4fc;">🔒 Owner Only</span>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <input type="text" id="emb-chan" class="mod-input" style="width:100%;" placeholder="Target Channel ID (e.g. 157635...)" />
+            <select id="emb-ping" class="mod-select" style="width:100%;">
+              <option value="">No Ping</option>
+              <option value="@everyone">@everyone</option>
+              <option value="@here">@here</option>
+            </select>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <input type="text" id="emb-title" class="mod-input" style="width:100%;" placeholder="Embed Title (e.g. 🚀 BaitBreaker Update)" />
+            <select id="emb-color" class="mod-select" style="width:100%;">
+              <option value="#ef4444">🔴 Red (Alert)</option>
+              <option value="#10b981">🟢 Green (Online)</option>
+              <option value="#f59e0b">🟡 Amber (Notice)</option>
+              <option value="#5865f2">🔵 Blurple (Update)</option>
+            </select>
+          </div>
+          <textarea id="emb-desc" class="mod-textarea" style="margin-bottom:10px;" placeholder="Write your update message here (supports Discord **bold**, bullet points, links)..."></textarea>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
+            <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
+            <button class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send Embed</button>
+          </div>
+          <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin-bottom:2px;">🚨 Blacklist Directory &amp; Scammer Profiles</h3>
+              <p style="color:var(--muted); font-size:0.85rem;">Click any blacklisted user to inspect evidence, linked accounts, audit history, and original ticket.</p>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="toggleManualBlacklistBox()">+ Manual Blacklist</button>
+          </div>
+
+          <div id="manual-bl-box" style="display:none; background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="font-weight:750; margin-bottom:10px; font-size:0.9rem;">Direct Reviewer Blacklist Entry</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="rev-platform" class="mod-select">
+                <option value="discord">Discord ID</option>
+                <option value="roblox">Roblox ID</option>
+                <option value="steam">Steam ID</option>
+                <option value="fivem">FiveM ID</option>
+                <option value="valorant">Valorant Riot ID</option>
+              </select>
+              <input type="text" id="rev-target" class="mod-input" style="flex:1;" placeholder="Target User / Account ID..." />
+              <input type="number" id="rev-score" class="mod-input" style="width:95px; min-width:85px;" value="95" min="1" max="100" />
+              <input type="text" id="rev-reason" class="mod-input" style="flex:2;" placeholder="Scam / threat reason..." />
+              <button class="btn btn-danger btn-sm" onclick="reviewerAddBlacklist()">🚨 Blacklist ID</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="rev-search" class="mod-input" style="flex:1;" placeholder="🔎 Search by Discord name/ID, Roblox, Steam, FiveM, Valorant, #BB-ticket, or reason..." oninput="debouncedProfiles()" />
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--muted); cursor:pointer;">
+              <input type="checkbox" id="rev-include-removed" onchange="loadReviewerProfiles()" /> Show Removed
+            </label>
+          </div>
+          <div id="rev-cards-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW 4: AUDIT LOGS -->
+      <section id="rev-sub-audit" class="rev-subsec" style="display:none;">
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="margin:0;">📜 System &amp; Reviewer Audit Log</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="aud-type" class="mod-select" onchange="loadAuditLogs()">
+                <option value="">All Entities</option>
+                <option value="ticket">Tickets</option>
+                <option value="profile">Scammer Profiles</option>
+              </select>
+              <input type="text" id="aud-id" class="mod-input" style="min-width:150px;" placeholder="Filter #BB-00001 or ID..." />
+              <button class="btn btn-ghost btn-sm" onclick="loadAuditLogs()">↻ Refresh</button>
+            </div>
+          </div>
+          <div id="aud-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 7: SERVER DASHBOARD -->
   <main id="tab-dashboard" class="page-view">
     <div class="container">
-      <!-- Locked State -->
-      <div id="dash-locked" class="panel-card" style="max-width:520px; margin:40px auto; text-align:center; padding:42px 24px;">
+      <div id="dash-locked" class="panel-card" style="max-width:520px; margin:36px auto; text-align:center; padding:38px 20px;">
         <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
-        <p style="color:var(--muted); margin-bottom:20px;">Sign in with Discord to view your servers and manage BaitBreaker's protection modules.</p>
+        <p style="color:var(--muted); margin-bottom:18px;">Sign in with Discord to view your servers and manage BaitBreaker's protection modules.</p>
         <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
 
-      <!-- Unlocked State -->
       <div id="dash-unlocked" style="display:none;">
-        <!-- My Servers View -->
         <div id="view-servers">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div>
               <div style="font-size:0.78rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">DASHBOARD</div>
-              <h2 style="font-size:1.85rem; font-weight:850;">MY SERVERS</h2>
-              <p style="color:var(--muted); font-size:0.92rem;">Servers you own or where you have Manage Server permissions.</p>
+              <h2 style="font-size:1.75rem; font-weight:850;">MY SERVERS</h2>
+              <p style="color:var(--muted); font-size:0.9rem;">Servers you own or where you have Manage Server permissions.</p>
             </div>
             <button class="btn btn-ghost btn-sm" onclick="logoutDiscord()">Logout</button>
           </div>
           <div class="servers-grid" id="servers-grid"></div>
         </div>
 
-        <!-- Server Sidebar + Module Panels -->
         <div id="view-workspace" class="dash-workspace" style="display:none;">
           <aside class="dash-sidebar">
             <div class="sb-server">
@@ -509,80 +851,82 @@
                 <div style="font-size:0.75rem; color:#34d399;">● BaitBreaker Active</div>
               </div>
             </div>
-            <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:10px;" onclick="backToServers()">← Switch Server</button>
-            <input type="text" id="sb-filter" class="sb-search" placeholder="Search a module..." oninput="filterSidebar(this.value)" />
+            <button class="btn btn-ghost btn-sm sb-mobile-toggle" onclick="toggleMobileSidebar()">
+              <span>☰ Server Modules</span><span id="sb-mob-arrow">▼</span>
+            </button>
+            <div class="dash-sidebar-body" id="dash-sidebar-body">
+              <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:10px;" onclick="backToServers()">← Switch Server</button>
+              <input type="text" id="sb-filter" class="sb-search" placeholder="Search a module..." oninput="filterSidebar(this.value)" />
 
-            <div class="sb-cat">General</div>
-            <button class="sb-item active" data-sec="overview" onclick="openSection('overview', this)"><span>📊 Overview</span></button>
+              <div class="sb-cat">General</div>
+              <button class="sb-item active" data-sec="overview" onclick="openSection('overview', this)"><span>📊 Overview</span></button>
 
-            <div class="sb-cat">Protection Guards</div>
-            <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
-            <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
-            <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
+              <div class="sb-cat">Protection Guards</div>
+              <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
 
-            <div class="sb-cat">Channels &amp; Roles</div>
-            <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
-            <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Staff &amp; Gate Roles</span><span id="dot-roles" class="dot-off"></span></button>
+              <div class="sb-cat">Channels &amp; Roles</div>
+              <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Staff &amp; Gate Roles</span><span id="dot-roles" class="dot-off"></span></button>
 
-            <div id="sb-owner-wrap" style="display:none;">
-              <div class="sb-cat">Owner Admin</div>
-              <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
+              <div id="sb-owner-wrap" style="display:none;">
+                <div class="sb-cat">Owner Admin</div>
+                <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
+              </div>
             </div>
           </aside>
-          <!-- Main Content Area -->
+
           <div>
-            <!-- Top Save Bar -->
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px;">
-              <div id="save-msg" style="font-size:0.88rem; color:#6ee7b7; font-weight:600;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:14px; gap:10px;">
+              <div id="save-msg" style="font-size:0.86rem; color:#6ee7b7; font-weight:600;"></div>
               <button class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button>
             </div>
 
-            <!-- SECTION: OVERVIEW (Original BaitBreaker Shield Meter) -->
             <div id="sec-overview" class="ws-sec">
               <div class="panel-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                   <div>
                     <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">BAITBREAKER SHIELD READINESS</div>
-                    <h3 id="ov-banner-title" style="font-size:1.3rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3>
+                    <h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3>
                   </div>
-                  <div style="font-size:1.35rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
+                  <div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
                 </div>
                 <div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div>
-                <div id="ov-count" style="font-size:0.86rem; color:var(--muted);">3 of 5 defense layers configured</div>
+                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 5 defense layers configured</div>
                 <div id="ov-matrix" class="status-matrix"></div>
               </div>
             </div>
 
-            <!-- SECTION: AUTO GUARDS -->
             <div id="sec-guards" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3>
-                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p>
                 <div class="mod-row">
-                  <div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.85rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div>
+                  <div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div>
                   <label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label>
                 </div>
                 <div class="mod-row">
-                  <div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.85rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div>
+                  <div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div>
                   <label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label>
                 </div>
               </div>
             </div>
-            <!-- SECTION: HONEYPOT BAIT CHANNEL -->
+
             <div id="sec-bait" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <h3 style="margin-bottom:4px;">🪤 Honeypot Bait Channel Trap</h3>
-                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code> or <code class="code-pill">#staff-drop</code>) that normal members ignore. Any non-staff account that messages in it is automatically punished.</p>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code>) that normal members ignore. Any non-staff account that messages in it is automatically punished.</p>
                 <div class="mod-row">
-                  <div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.85rem;">Automatically deletes messages and punishes compromised/scam accounts that post in the trap channel.</div></div>
+                  <div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes messages and punishes compromised/scam accounts that post in the trap channel.</div></div>
                   <label class="switch"><input type="checkbox" id="cfg-bait-enabled" onchange="refreshOverview()" /><span class="slider"></span></label>
                 </div>
                 <div class="mod-row">
-                  <div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.85rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div>
+                  <div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div>
                   <select id="cfg-bait-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
                 </div>
                 <div class="mod-row">
-                  <div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.85rem;">Action taken immediately when someone posts in the trap channel.</div></div>
+                  <div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.84rem;">Action taken immediately when someone posts in the trap channel.</div></div>
                   <select id="cfg-bait-action" class="mod-select">
                     <option value="quarantine">🔒 Quarantine + Alert Staff</option>
                     <option value="ban">🔨 Instant Ban + Purge Messages</option>
@@ -590,63 +934,60 @@
                 </div>
               </div>
             </div>
-            <!-- SECTION: JOIN SCREENING -->
+
             <div id="sec-welcome" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3>
-                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; risk scores.</p>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; risk scores.</p>
                 <div class="mod-row">
-                  <div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.85rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div>
+                  <div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.84rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div>
                   <label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label>
                 </div>
                 <div class="mod-row">
-                  <div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.85rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div>
+                  <div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.84rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div>
                   <label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label>
                 </div>
               </div>
             </div>
 
-            <!-- SECTION: CHANNELS -->
             <div id="sec-channels" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3>
-                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Pick channels directly from your server.</p>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p>
                 <div class="mod-row">
-                  <div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.85rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div>
+                  <div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div>
                   <select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
                 </div>
                 <div class="mod-row">
-                  <div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.85rem;">Where safe join welcome cards are posted.</div></div>
+                  <div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div>
                   <select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
                 </div>
               </div>
             </div>
 
-            <!-- SECTION: ROLES -->
             <div id="sec-roles" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <h3 style="margin-bottom:4px;">🧑‍⚖️ Staff &amp; Gate Roles</h3>
-                <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p>
+                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p>
                 <div class="mod-row">
-                  <div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.85rem;">Assigned automatically to flagged members on join.</div></div>
+                  <div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div>
                   <select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
                 </div>
                 <div class="mod-row">
-                  <div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.85rem;">Granted when a user passes verification or is approved.</div></div>
+                  <div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div>
                   <select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
                 </div>
                 <div class="mod-row">
-                  <div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.85rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div>
+                  <div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div>
                   <select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
                 </div>
               </div>
             </div>
 
-            <!-- SECTION: OWNER BLACKLIST DB -->
             <div id="sec-ownerbl" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3>
-                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">Private owner-only view synced live with your Neon database &amp; bot.</p>
+                <p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p>
                 <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
                   <select id="bl-platform" class="mod-select" style="min-width:130px;">
                     <option value="discord">Discord</option>
@@ -655,20 +996,156 @@
                     <option value="fivem">FiveM</option>
                     <option value="valorant">Valorant</option>
                   </select>
-                  <input type="text" id="bl-target" class="mod-input" style="min-width:180px;" placeholder="User / Platform ID" />
-                  <input type="number" id="bl-score" class="mod-input" style="min-width:90px; max-width:100px;" value="95" min="1" max="100" />
-                  <input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:180px;" placeholder="Reason / Evidence" />
+                  <input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" />
+                  <input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" />
+                  <input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" />
                   <button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button>
                 </div>
-                <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem;"></div>
+                <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div>
               </div>
             </div>
-          <!-- OWNER-ONLY CUSTOM EMBED ANNOUNCER (Hidden from Threat Reviewers) -->
-
+          </div>
         </div>
       </div>
     </div>
   </main>
+
+  <!-- TICKET DETAIL & LIVE CHAT MODAL -->
+  <div id="ticket-modal" class="modal-backdrop" onclick="if(event.target===this) closeTicketModal()">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span id="tm-number" style="font-weight:850; font-size:1.15rem; color:#fca5a5;">#BB-00000</span>
+            <span id="tm-status" class="st-badge st-queued">QUEUED</span>
+            <span id="tm-source" class="plat-pill">WEBSITE</span>
+          </div>
+          <div id="tm-title" style="font-weight:750; font-size:1rem;">Loading ticket...</div>
+          <div id="tm-meta" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeTicketModal()">✕ Close</button>
+      </div>
+
+      <div id="tm-body" class="detail-2col">
+        <!-- LEFT: DETAILS, EVIDENCE & CHAT -->
+        <div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Report Details</div>
+            <div id="tm-details" style="font-size:0.88rem; overflow-wrap:anywhere;"></div>
+            <div id="tm-scan-flags" style="margin-top:8px;"></div>
+          </div>
+
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase;">🔒 Protected Evidence</div>
+              <span style="font-size:0.74rem; color:#34d399;">Reporter &amp; Threat Team Only</span>
+            </div>
+            <div id="tm-evidence" class="ev-grid"></div>
+          </div>
+
+          <div style="font-size:0.8rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">💬 Ticket Chat</div>
+          <div id="tm-chat" class="chat-box"></div>
+
+          <form onsubmit="sendTicketReply(event)" style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <textarea id="tm-reply-body" class="mod-textarea" style="min-height:70px; margin-bottom:8px;" placeholder="Write a reply or request/provide more evidence..."></textarea>
+            <input type="text" id="tm-reply-links" class="mod-input" style="width:100%; margin-bottom:8px;" placeholder="Optional evidence link(s) separated by space/comma" />
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('tm-reply-files').click()">📸 Attach Images</button>
+                <input type="file" id="tm-reply-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onReplyFilesSelected(this)" />
+                <label id="tm-notify-wrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem; color:var(--muted); cursor:pointer;">
+                  <input type="checkbox" id="tm-reply-notify" checked /> DM Reporter
+                </label>
+              </div>
+              <button type="submit" id="tm-reply-btn" class="btn btn-primary btn-sm">Send Reply</button>
+            </div>
+            <div id="tm-reply-chips" class="file-chips"></div>
+          </form>
+        </div>
+
+        <!-- RIGHT: REVIEWER CONTROLS (ONLY SHOWN TO REVIEWERS) / REPORTER INFO -->
+        <div id="tm-right-col"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SCAMMER PROFILE MODAL -->
+  <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <div id="pm-avatar"></div>
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3 id="pm-name" style="margin:0; font-size:1.15rem;">Scammer Profile</h3>
+              <span id="pm-score" class="threat-badge">95/100</span>
+              <span id="pm-status" class="st-badge st-approved">ACTIVE</span>
+            </div>
+            <div id="pm-sub" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeProfileModal()">✕ Close</button>
+      </div>
+
+      <div class="detail-2col">
+        <div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📋 Blacklist Record &amp; Offenses</div>
+            <div id="pm-record" style="font-size:0.87rem; overflow-wrap:anywhere;"></div>
+          </div>
+
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔗 Linked Accounts on This Profile</div>
+            <div id="pm-accounts" style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;"></div>
+            <div style="border-top:1px solid var(--border); padding-top:10px;">
+              <div style="font-size:0.78rem; font-weight:750; color:#cbd5e1; margin-bottom:6px;">+ Attach Another Account (No Duplicate Profiles)</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="pm-add-plat" class="mod-select" style="min-width:120px; flex:1;">
+                  <option value="roblox">Roblox</option>
+                  <option value="steam">Steam</option>
+                  <option value="fivem">FiveM</option>
+                  <option value="valorant">Valorant</option>
+                  <option value="discord">Discord</option>
+                  <option value="other">Other</option>
+                </select>
+                <input type="text" id="pm-add-id" class="mod-input" style="flex:1.5;" placeholder="Account ID / Riot#TAG..." />
+                <input type="text" id="pm-add-name" class="mod-input" style="flex:1;" placeholder="Optional username" />
+                <button class="btn btn-primary btn-sm" onclick="addProfileLinkedAccount()">+ Attach</button>
+              </div>
+              <div id="pm-add-msg" style="font-size:0.8rem; margin-top:6px;"></div>
+            </div>
+          </div>
+
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔒 Attached Evidence</div>
+            <div id="pm-evidence" class="ev-grid" style="margin-bottom:12px;"></div>
+            <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="pm-ev-link" class="mod-input" style="flex:1;" placeholder="Add evidence link or note..." />
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('pm-ev-files').click()">📸 Images</button>
+              <input type="file" id="pm-ev-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="uploadProfileEvidence()" />
+              <button class="btn btn-primary btn-sm" onclick="uploadProfileEvidence()">Add Evidence</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">⚡ Profile Actions</div>
+            <div id="pm-actions" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📜 Audit &amp; Review History</div>
+            <div id="pm-audit" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX -->
+  <div id="img-lightbox" class="lightbox-backdrop" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="Evidence Preview" />
+  </div>
 
   <footer>
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
@@ -676,6 +1153,7 @@
       <div><a href="#" onclick="openSupport(event)">Appeal &amp; Support Server ↗</a></div>
     </div>
   </footer>
+
   <script>
     const CLIENT_ID = "1576352151888855050";
     const REDIRECT_URI = window.location.origin + "/";
@@ -684,8 +1162,72 @@
     const API_BASE = ["https://", "baitbreaker-api.", "onrender", ".com"].join("");
 
     let currentToken = null;
+    let currentUserMe = null;
     let activeGuild = null;
-    let nextMissingSec = "channels";
+    let reviewerTeam = [];
+    let activeTicketRef = null;
+    let activeTicketData = null;
+    let activeProfileId = null;
+    let reportSelectedFiles = [];
+    let replySelectedFiles = [];
+    let activeBlobUrls = [];
+    let inboxTimer = null;
+    let profilesTimer = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, function(c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function safeUrl(u) {
+      const s = String(u || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
+    }
+
+    function statusBadge(st) {
+      const labels = {
+        queued: "🟡 Queued",
+        seen: "🔵 Seen",
+        awaiting_evidence: "🟠 Awaiting Proof",
+        approved: "🟢 Approved",
+        dismissed: "⚫ Dismissed"
+      };
+      const cls = "st-" + (st || "queued");
+      return '<span class="st-badge ' + esc(cls) + '">' + (labels[st] || esc(st)) + '</span>';
+    }
+
+    function sourceLabel(src) {
+      const m = {
+        website: "🌐 Website",
+        discord_report: "📩 /report",
+        autoscan: "🤖 AutoScan",
+        scam_check_ctx: "🔍 Scam Check"
+      };
+      return m[src] || src || "website";
+    }
+
+    function revokeBlobUrls() {
+      activeBlobUrls.forEach(function(u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+      activeBlobUrls = [];
+    }
+
+    function toggleMobileNav() {
+      document.getElementById("mobile-nav-drawer").classList.toggle("open");
+    }
+    function closeMobileNav() {
+      document.getElementById("mobile-nav-drawer").classList.remove("open");
+    }
+    function toggleMobileSidebar() {
+      const body = document.getElementById("dash-sidebar-body");
+      const open = body.classList.toggle("open");
+      document.getElementById("sb-mob-arrow").textContent = open ? "▲" : "▼";
+    }
 
     function switchTab(tabId) {
       document.querySelectorAll(".top-tab").forEach(function(b) {
@@ -694,6 +1236,7 @@
       document.querySelectorAll(".page-view").forEach(function(p) {
         p.classList.toggle("active", p.id === "tab-" + tabId);
       });
+      if (tabId === "mytickets" && currentToken) loadMyTickets();
     }
 
     function inviteBot(guildId) {
@@ -717,6 +1260,9 @@
     }
 
     function loginWithDiscord() {
+      if (window.location.hash.startsWith("#ticket=")) {
+        sessionStorage.setItem("bb_pending_ticket", window.location.hash.slice(8));
+      }
       const url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID +
         "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
         "&response_type=token&scope=" + encodeURIComponent("identify guilds");
@@ -725,9 +1271,1248 @@
 
     function logoutDiscord() {
       localStorage.removeItem("bb_token");
+      sessionStorage.removeItem("bb_pending_ticket");
       window.location.hash = "";
       window.location.reload();
     }
+
+    function toggleProfileMenu(forceState) {
+      const dd = document.getElementById("profile-dropdown");
+      if (!dd) return;
+      dd.style.display = (typeof forceState === "boolean")
+        ? (forceState ? "block" : "none")
+        : (dd.style.display === "block" ? "none" : "block");
+    }
+
+    document.addEventListener("click", function(e) {
+      const navAuth = document.getElementById("nav-auth");
+      if (navAuth && !navAuth.contains(e.target)) toggleProfileMenu(false);
+    });
+
+    function attachProfileDropdown(isReviewer) {
+      const navAuth = document.getElementById("nav-auth");
+      if (!navAuth || document.getElementById("profile-dropdown")) return;
+      navAuth.style.cursor = "pointer";
+      navAuth.onclick = function(e) {
+        if (!e.target.closest("#profile-dropdown")) toggleProfileMenu();
+      };
+      const dd = document.createElement("div");
+      dd.id = "profile-dropdown";
+      dd.style.cssText = "display:none; position:absolute; right:0; top:46px; min-width:225px; background:#0d121d; border:1px solid var(--border); border-radius:12px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.75); z-index:999;";
+      dd.innerHTML =
+        (isReviewer ? '<button type="button" style="width:100%; text-align:left; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'analytics\'); toggleProfileMenu(false);">🛡️ Threat Team Panel</button>' : '') +
+        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'mytickets\'); toggleProfileMenu(false);">🎫 My Tickets</button>' +
+        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'dashboard\'); toggleProfileMenu(false);">⚙️ Server Dashboard</button>' +
+        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#f87171; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="logoutDiscord()">🚪 Logout</button>';
+      navAuth.appendChild(dd);
+    }
+
+    async function initAuth() {
+      const rawHash = window.location.hash || "";
+      const hashParams = new URLSearchParams(rawHash.slice(1));
+      let token = hashParams.get("access_token") || localStorage.getItem("bb_token");
+
+      let pendingTicket = sessionStorage.getItem("bb_pending_ticket") || "";
+      if (rawHash.startsWith("#ticket=")) {
+        pendingTicket = decodeURIComponent(rawHash.slice(8));
+      }
+
+      if (hashParams.get("access_token")) {
+        localStorage.setItem("bb_token", token);
+        history.replaceState(null, "", window.location.pathname + (pendingTicket ? "#ticket=" + encodeURIComponent(pendingTicket) : "#dashboard"));
+        if (!pendingTicket) switchTab("dashboard");
+      } else if (rawHash === "#dashboard") {
+        switchTab("dashboard");
+      } else if (rawHash === "#report") {
+        switchTab("report");
+      } else if (rawHash === "#mytickets") {
+        switchTab("mytickets");
+      }
+
+      if (!token) {
+        if (pendingTicket) {
+          sessionStorage.setItem("bb_pending_ticket", pendingTicket);
+          switchTab("mytickets");
+        }
+        return;
+      }
+      currentToken = token;
+
+      try {
+        const srvGrid = document.getElementById("servers-grid");
+        if (srvGrid) {
+          srvGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--muted); font-weight:650;">⏳ Connecting to BaitBreaker API &amp; loading your servers...</div>';
+        }
+
+        const [uRes, gRes, meRes] = await Promise.all([
+          fetch(DISCORD_BASE + "/api/v10/users/@me", { headers: { Authorization: "Bearer " + token } }),
+          fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } }),
+          fetch(API_BASE + "/api/me", { headers: { Authorization: "Bearer " + token } }).catch(() => null)
+        ]);
+        if (!uRes.ok || !gRes.ok) return logoutDiscord();
+
+        const user = await uRes.json();
+        const guilds = await gRes.json();
+        currentUserMe = (meRes && meRes.ok) ? await meRes.json() : { id: user.id, is_owner: false, is_reviewer: false };
+
+        let botIds = [];
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const botRes = await fetch(API_BASE + "/api/bot-guilds", {
+            headers: { Authorization: "Bearer " + token }
+          }).catch(() => null);
+          if (botRes && botRes.ok) {
+            const botData = await botRes.json().catch(() => ({}));
+            if (Array.isArray(botData.guild_ids) && botData.guild_ids.length > 0) {
+              botIds = botData.guild_ids;
+              break;
+            }
+          }
+          await new Promise(r => setTimeout(r, 1500));
+        }
+        const botSet = new Set(botIds);
+
+        const av = user.avatar
+          ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"
+          : DISCORD_CDN + "/embed/avatars/0.png";
+        document.getElementById("nav-auth").innerHTML =
+          '<div class="user-chip"><img src="' + esc(av) + '" alt="" /><span>' + esc(user.global_name || user.username) + '</span></div>';
+
+        const isRev = Boolean(currentUserMe && (currentUserMe.is_reviewer || currentUserMe.is_owner));
+        attachProfileDropdown(isRev);
+        if (isRev) {
+          document.getElementById("nav-rev-btn").style.display = "inline-block";
+          document.getElementById("mob-rev-btn").style.display = "block";
+        }
+
+        // Unlock Report Form & My Tickets
+        document.getElementById("report-locked").style.display = "none";
+        document.getElementById("report-form-card").style.display = "block";
+        document.getElementById("mytickets-locked").style.display = "none";
+        document.getElementById("mytickets-unlocked").style.display = "block";
+
+        const adminGuilds = guilds.filter(function(g) {
+          return g.owner || (BigInt(g.permissions) & 0x20n) === 0x20n || (BigInt(g.permissions) & 0x8n) === 0x8n;
+        }).sort(function(a, b) {
+          return (botSet.has(b.id) ? 1 : 0) - (botSet.has(a.id) ? 1 : 0);
+        });
+
+        renderServersGrid(adminGuilds, botSet);
+        document.getElementById("dash-locked").style.display = "none";
+        document.getElementById("dash-unlocked").style.display = "block";
+
+        await checkOwnerAccess();
+
+        if (pendingTicket) {
+          sessionStorage.removeItem("bb_pending_ticket");
+          if (isRev) {
+            openReviewerTab("inbox");
+          } else {
+            switchTab("mytickets");
+          }
+          openTicketModal(pendingTicket);
+        } else if (document.getElementById("tab-mytickets").classList.contains("active")) {
+          loadMyTickets();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    window.addEventListener("hashchange", function() {
+      const h = window.location.hash || "";
+      if (h.startsWith("#ticket=") && currentToken) {
+        openTicketModal(decodeURIComponent(h.slice(8)));
+      }
+    });
+
+    // =========================================================================
+    // SERVER DASHBOARD
+    // =========================================================================
+    function renderServersGrid(guilds, botSet) {
+      const grid = document.getElementById("servers-grid");
+      grid.innerHTML = guilds.map(function(g) {
+        const inBot = botSet.has(g.id);
+        const iconUrl = g.icon ? DISCORD_CDN + "/icons/" + g.id + "/" + g.icon + ".png" : "";
+        const iconHtml = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(g.name.slice(0, 2).toUpperCase());
+        const roleHtml = g.owner ? '<span class="role-tag role-owner">👑 Owner</span>' : '<span class="role-tag role-mgr">🛠️ Manager</span>';
+        const safeName = g.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        return '<div class="srv-card ' + (inBot ? 'active-bot' : '') + '">' +
+          '<div class="srv-head"><div class="srv-icon">' + iconHtml + '</div><div style="min-width:0;">' +
+          '<div class="srv-title" title="' + esc(g.name) + '">' + esc(g.name) + '</div>' + roleHtml + '</div></div>' +
+          (inBot
+            ? '<button class="btn btn-danger btn-sm" onclick="openWorkspace(\'' + esc(g.id) + '\', \'' + safeName + '\', \'' + esc(iconUrl) + '\')">Manage →</button>'
+            : '<button class="btn btn-ghost btn-sm" onclick="inviteBot(\'' + esc(g.id) + '\')">+ Add BaitBreaker</button>') +
+        '</div>';
+      }).join("");
+    }
+
+    function backToServers() {
+      activeGuild = null;
+      document.getElementById("view-workspace").style.display = "none";
+      document.getElementById("view-servers").style.display = "block";
+    }
+
+    function openSection(secId, btn) {
+      document.querySelectorAll(".sb-item").forEach(function(i) { i.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".ws-sec").forEach(function(s) { s.style.display = s.id === "sec-" + secId ? "block" : "none"; });
+      if (window.innerWidth <= 860) {
+        document.getElementById("dash-sidebar-body").classList.remove("open");
+        document.getElementById("sb-mob-arrow").textContent = "▼";
+      }
+    }
+
+    function filterSidebar(q) {
+      q = q.toLowerCase();
+      document.querySelectorAll(".sb-item").forEach(function(i) {
+        i.style.display = i.textContent.toLowerCase().includes(q) ? "flex" : "none";
+      });
+    }
+
+    async function openWorkspace(gid, name, iconUrl) {
+      activeGuild = gid;
+      document.getElementById("sb-name").textContent = name;
+      document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
+      document.getElementById("view-servers").style.display = "none";
+      document.getElementById("view-workspace").style.display = "block";
+      document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
+      openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
+
+      try {
+        const [metaRes, cfgRes] = await Promise.all([
+          fetch(API_BASE + "/api/guild-meta/" + gid, { headers: { Authorization: "Bearer " + currentToken } }),
+          fetch(API_BASE + "/api/config/" + gid, { headers: { Authorization: "Bearer " + currentToken } })
+        ]);
+        const meta = metaRes.ok ? await metaRes.json() : { channels: [], roles: [] };
+        const cfg = cfgRes.ok ? await cfgRes.json() : {};
+
+        fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
+        fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
+        fillSelect("cfg-bait-chan", meta.channels || [], "#", cfg.bait_chan_id);
+        fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
+        fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
+        fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
+
+        document.getElementById("cfg-bait-enabled").checked = Boolean(cfg.bait_enabled);
+        document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";
+        document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
+        document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
+        document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
+        document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
+        document.getElementById("save-msg").textContent = metaRes.ok ? "" : "⚠️ Could not load server channels/roles.";
+        refreshOverview();
+      } catch (e) {
+        document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
+      }
+    }
+
+    function fillSelect(elId, items, prefix, selectedVal) {
+      const el = document.getElementById(elId);
+      el.innerHTML = '<option value="">None selected</option>' + items.map(function(i) {
+        return '<option value="' + esc(i.id) + '"' + (String(selectedVal) === String(i.id) ? ' selected' : '') + '>' + esc(prefix + i.name) + '</option>';
+      }).join("");
+    }
+
+    function refreshOverview() {
+      const checks = [
+        { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
+        { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
+        { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
+        { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
+        { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" }
+      ];
+      const active = checks.filter(function(c) { return c.ok; }).length;
+      const pct = Math.round((active / checks.length) * 100);
+
+      document.getElementById("ov-bar").style.width = pct + "%";
+      document.getElementById("ov-pct").textContent = pct + "%";
+      document.getElementById("ov-count").textContent = active + " of " + checks.length + " defense layers configured";
+      document.getElementById("ov-banner-title").textContent = active === checks.length ? "All Core Defenses Active" : (checks.length - active) + " Defense Layer(s) Need Setup";
+
+      document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok) ? "dot-on" : "dot-off";
+      document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
+      document.getElementById("dot-channels").className = checks[3].ok ? "dot-on" : "dot-off";
+      document.getElementById("dot-roles").className = checks[4].ok ? "dot-on" : "dot-off";
+      const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
+      document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
+
+      document.getElementById("ov-matrix").innerHTML = checks.map(function(c) {
+        return '<div class="matrix-tile">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:0.78rem;font-weight:700;color:' + (c.ok ? '#34d399' : '#fbbf24') + ';">' + (c.ok ? '● ACTIVE' : '○ NEEDS SETUP') + '</span>' +
+          '</div>' +
+          '<div style="font-weight:700;font-size:0.92rem;">' + esc(c.label) + '</div>' +
+          '<button class="btn btn-ghost btn-sm" onclick="openSection(\'' + c.sec + '\', document.querySelector(\'.sb-item[data-sec=' + c.sec + ']\'))">' + (c.ok ? 'Configure' : 'Set Up →') + '</button>' +
+        '</div>';
+      }).join("");
+    }
+
+    async function saveServerConfig() {
+      if (!activeGuild) return;
+      const msg = document.getElementById("save-msg");
+      msg.textContent = "⏳ Saving to Neon database...";
+      const payload = {
+        auto_link: document.getElementById("cfg-autolink").checked,
+        auto_nsfw: document.getElementById("cfg-autonsfw").checked,
+        welcome_screen: document.getElementById("cfg-welcomescreen").checked,
+        welcome_msg: document.getElementById("cfg-welcomemsg").checked,
+        review_chan_id: document.getElementById("cfg-review-chan").value,
+        welcome_chan_id: document.getElementById("cfg-welcome-chan").value,
+        quarantine_role_id: document.getElementById("cfg-quarantine-role").value,
+        verified_role_id: document.getElementById("cfg-verified-role").value,
+        reviewer_role_ids: document.getElementById("cfg-reviewer-role").value,
+        bait_enabled: document.getElementById("cfg-bait-enabled").checked,
+        bait_chan_id: document.getElementById("cfg-bait-chan").value,
+        bait_action: document.getElementById("cfg-bait-action").value
+      };
+      const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify(payload)
+      });
+      msg.textContent = res.ok ? "✅ Saved live to BaitBreaker!" : "❌ Save failed.";
+      refreshOverview();
+    }
+
+    // =========================================================================
+    // PUBLIC REPORT FORM & MY TICKETS
+    // =========================================================================
+    function toggleCustomCategory(val) {
+      document.getElementById("rep-custom-cat-wrap").style.display = val === "__custom__" ? "block" : "none";
+    }
+
+    function onReportFilesSelected(input) {
+      const picked = Array.from(input.files || []);
+      reportSelectedFiles = reportSelectedFiles.concat(picked).slice(0, 5);
+      input.value = "";
+      renderReportChips();
+    }
+
+    function removeReportFile(idx) {
+      reportSelectedFiles.splice(idx, 1);
+      renderReportChips();
+    }
+
+    function renderReportChips() {
+      document.getElementById("rep-file-chips").innerHTML = reportSelectedFiles.map(function(f, idx) {
+        return '<div class="file-chip"><span>🖼️ ' + esc(f.name) + ' (' + Math.round(f.size / 1024) + ' KB)</span>' +
+          '<button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:800;" onclick="removeReportFile(' + idx + ')">✕</button></div>';
+      }).join("");
+    }
+
+    async function submitWebsiteReport(e) {
+      e.preventDefault();
+      if (!currentToken) return loginWithDiscord();
+
+      const btn = document.getElementById("rep-submit-btn");
+      const statusEl = document.getElementById("rep-submit-status");
+      const catSel = document.getElementById("rep-category").value;
+      const category = catSel === "__custom__" ? document.getElementById("rep-custom-cat").value.trim() : catSel;
+      if (!category) {
+        statusEl.style.color = "#fbbf24";
+        statusEl.textContent = "⚠️ Please specify your custom report category.";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("platform", document.getElementById("rep-platform").value);
+      fd.append("target_id", document.getElementById("rep-target-id").value.trim());
+      fd.append("target_name", document.getElementById("rep-target-name").value.trim());
+      fd.append("category", category);
+      fd.append("explanation", document.getElementById("rep-explanation").value.trim());
+      fd.append("evidence_links", document.getElementById("rep-links").value.trim());
+      reportSelectedFiles.forEach(function(f) { fd.append("files", f); });
+
+      btn.disabled = true;
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = "⏳ Submitting protected report ticket...";
+
+      try {
+        const res = await fetch(API_BASE + "/api/tickets", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + currentToken },
+          body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = "❌ " + (data.detail || "Failed to submit report.");
+        } else {
+          statusEl.style.color = "#34d399";
+          statusEl.innerHTML = '✅ Ticket <strong>' + esc(data.ticket_number) + '</strong> submitted &amp; queued! ' +
+            '<button type="button" class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="openTicketModal(\'' + esc(data.ticket_number) + '\')">Open Ticket Chat →</button>';
+          document.getElementById("rep-target-id").value = "";
+          document.getElementById("rep-target-name").value = "";
+          document.getElementById("rep-custom-cat").value = "";
+          document.getElementById("rep-explanation").value = "";
+          document.getElementById("rep-links").value = "";
+          reportSelectedFiles = [];
+          renderReportChips();
+        }
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "❌ Network error submitting report.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadMyTickets() {
+      const box = document.getElementById("mytickets-list");
+      box.innerHTML = '<div class="panel-card" style="color:var(--muted);">⏳ Loading your tickets...</div>';
+      try {
+        const res = await fetch(API_BASE + "/api/tickets/mine", {
+          headers: { Authorization: "Bearer " + currentToken }
+        });
+        if (!res.ok) {
+          box.innerHTML = '<div class="panel-card" style="color:#f87171;">❌ Could not load your tickets.</div>';
+          return;
+        }
+        const rows = await res.json();
+        if (!rows.length) {
+          box.innerHTML = '<div class="panel-card" style="text-align:center; color:var(--muted);">You have not submitted any report tickets yet.</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function(t) {
+          return '<div class="ticket-card" onclick="openTicketModal(\'' + esc(t.ticket_number) + '\')">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                '<strong style="color:#fca5a5;">' + esc(t.ticket_number) + '</strong>' +
+                statusBadge(t.status) +
+                '<span class="plat-pill">' + esc(t.platform.toUpperCase()) + '</span>' +
+              '</div>' +
+              '<span style="font-size:0.78rem; color:var(--muted);">' + esc(fmtDate(t.created_at)) + '</span>' +
+            '</div>' +
+            '<div style="font-weight:750; font-size:0.95rem;">' + esc(t.category) + ' — <span style="color:#cbd5e1;">' + esc(t.target_name || t.target_id) + '</span> <code class="code-pill">' + esc(t.target_id) + '</code></div>' +
+            '<div style="display:flex; gap:12px; flex-wrap:wrap; font-size:0.8rem; color:var(--muted);">' +
+              '<span>📸 Evidence: ' + t.evidence_count + '</span>' +
+              '<span>💬 Messages: ' + t.message_count + '</span>' +
+              '<span>🧑‍⚖️ Reviewer: ' + esc(t.assigned_reviewer_name || "Unassigned") + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      } catch (e) {
+        box.innerHTML = '<div class="panel-card" style="color:#f87171;">❌ Network error loading tickets.</div>';
+      }
+    }
+
+    // =========================================================================
+    // TICKET DETAIL MODAL, PROTECTED EVIDENCE & LIVE CHAT
+    // =========================================================================
+    function onReplyFilesSelected(input) {
+      const picked = Array.from(input.files || []);
+      replySelectedFiles = replySelectedFiles.concat(picked).slice(0, 5);
+      input.value = "";
+      renderReplyChips();
+    }
+
+    function removeReplyFile(idx) {
+      replySelectedFiles.splice(idx, 1);
+      renderReplyChips();
+    }
+
+    function renderReplyChips() {
+      document.getElementById("tm-reply-chips").innerHTML = replySelectedFiles.map(function(f, idx) {
+        return '<div class="file-chip"><span>🖼️ ' + esc(f.name) + '</span>' +
+          '<button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:800;" onclick="removeReplyFile(' + idx + ')">✕</button></div>';
+      }).join("");
+    }
+
+    async function loadProtectedEvidenceImages(containerEl, endpointPrefix, items) {
+      for (const item of items) {
+        if (!item.has_file) continue;
+        const imgEl = containerEl.querySelector('[data-ev-img="' + item.id + '"]');
+        if (!imgEl) continue;
+        try {
+          const res = await fetch(API_BASE + endpointPrefix + item.id, {
+            headers: { Authorization: "Bearer " + currentToken }
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const objUrl = URL.createObjectURL(blob);
+            activeBlobUrls.push(objUrl);
+            imgEl.src = objUrl;
+            imgEl.onclick = function() { openLightbox(objUrl); };
+          } else {
+            imgEl.alt = "Access denied";
+          }
+        } catch (e) {
+          imgEl.alt = "Failed to load";
+        }
+      }
+    }
+
+    function renderEvidenceCards(items) {
+      if (!items || !items.length) return '<div style="color:var(--muted); font-size:0.84rem;">No evidence attached yet.</div>';
+      return items.map(function(e) {
+        if (e.evidence_type === "image") {
+          return '<div class="ev-item">' +
+            '<img class="ev-thumb" data-ev-img="' + e.id + '" alt="Loading protected screenshot..." />' +
+            '<div style="color:var(--muted);">' + esc(e.filename || "screenshot.png") + '</div>' +
+          '</div>';
+        }
+        if (e.evidence_type === "link") {
+          const href = safeUrl(e.url);
+          return '<div class="ev-item"><div style="font-weight:700;color:#93c5fd;margin-bottom:3px;">🔗 Link</div>' +
+            (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">' + esc(e.url) + '</a>' : esc(e.url)) +
+          '</div>';
+        }
+        return '<div class="ev-item"><div style="font-weight:700;color:#fbbf24;margin-bottom:3px;">📝 ' + esc(e.evidence_type.toUpperCase()) + '</div>' +
+          '<div style="white-space:pre-wrap;">' + esc(e.content) + '</div></div>';
+      }).join("");
+    }
+
+    function openLightbox(url) {
+      document.getElementById("lightbox-img").src = url;
+      document.getElementById("img-lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("img-lightbox").classList.remove("open");
+      document.getElementById("lightbox-img").src = "";
+    }
+
+    function closeTicketModal() {
+      document.getElementById("ticket-modal").classList.remove("open");
+      revokeBlobUrls();
+      activeTicketRef = null;
+      activeTicketData = null;
+      replySelectedFiles = [];
+      renderReplyChips();
+    }
+
+    async function openTicketModal(ticketRef) {
+      if (!currentToken) return loginWithDiscord();
+      revokeBlobUrls();
+      activeTicketRef = ticketRef;
+      const modal = document.getElementById("ticket-modal");
+      modal.classList.add("open");
+      document.getElementById("tm-number").textContent = ticketRef.startsWith("#") ? ticketRef : ("#" + ticketRef);
+      document.getElementById("tm-title").textContent = "Loading ticket details...";
+      document.getElementById("tm-chat").innerHTML = '<div style="color:var(--muted);">⏳ Loading chat...</div>';
+
+      try {
+        const cleanRef = String(ticketRef).replace(/^#/, "");
+        const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef), {
+          headers: { Authorization: "Bearer " + currentToken }
+        });
+        const t = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          document.getElementById("tm-title").textContent = "❌ " + (t.detail || "Could not load ticket.");
+          return;
+        }
+        activeTicketData = t;
+        renderTicketModal(t);
+        if (t.viewer_is_reviewer && document.getElementById("tab-reviewer").classList.contains("active")) {
+          loadReviewerInbox();
+        }
+      } catch (e) {
+        document.getElementById("tm-title").textContent = "❌ Network error loading ticket.";
+      }
+    }
+
+    function renderTicketModal(t) {
+      document.getElementById("tm-number").textContent = t.ticket_number;
+      document.getElementById("tm-status").outerHTML = '<span id="tm-status">' + statusBadge(t.status) + '</span>';
+      document.getElementById("tm-source").textContent = sourceLabel(t.source);
+      document.getElementById("tm-title").textContent = t.category + " — " + (t.target_name || t.target_id);
+      document.getElementById("tm-meta").innerHTML =
+        'Platform: <code class="code-pill">' + esc(t.platform.toUpperCase()) + '</code> • Target: <code class="code-pill">' + esc(t.target_id) + '</code> • ' +
+        'Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong> • Created: ' + esc(fmtDate(t.created_at));
+
+      let detailsHtml = '<div><strong>Explanation:</strong></div><div style="white-space:pre-wrap;color:#cbd5e1;margin-top:4px;">' + esc(t.explanation || "No explanation provided.") + '</div>';
+      if (t.origin_guild_name) {
+        detailsHtml += '<div style="margin-top:8px;font-size:0.82rem;color:var(--muted);">Origin Server: <strong>' + esc(t.origin_guild_name) + '</strong> (' + esc(t.origin_guild_id) + ')</div>';
+      }
+      if (t.auto_risk_score > 0) {
+        detailsHtml += '<div style="margin-top:6px;"><span class="threat-badge">AutoScan Risk: ' + t.auto_risk_score + '/100</span></div>';
+      }
+      document.getElementById("tm-details").innerHTML = detailsHtml;
+
+      const flagsEl = document.getElementById("tm-scan-flags");
+      if (t.scan_flags && t.scan_flags.length) {
+        flagsEl.innerHTML = '<div style="font-size:0.78rem;color:#fca5a5;margin-top:6px;"><strong>AutoScan Flags:</strong><ul style="padding-left:18px;margin-top:3px;">' +
+          t.scan_flags.map(function(f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></div>';
+      } else {
+        flagsEl.innerHTML = "";
+      }
+
+      const evBox = document.getElementById("tm-evidence");
+      evBox.innerHTML = renderEvidenceCards(t.evidence);
+      loadProtectedEvidenceImages(evBox, "/api/evidence/", t.evidence);
+
+      const chatBox = document.getElementById("tm-chat");
+      chatBox.innerHTML = (t.messages && t.messages.length) ? t.messages.map(function(m) {
+        return '<div class="chat-msg role-' + esc(m.sender_role) + '">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);">' +
+            '<strong>' + esc(m.sender_name || m.sender_id) + ' (' + esc(m.sender_role.toUpperCase()) + ')</strong>' +
+            '<span>' + esc(fmtDate(m.created_at)) + '</span>' +
+          '</div>' +
+          '<div style="white-space:pre-wrap;">' + esc(m.body) + '</div>' +
+        '</div>';
+      }).join("") : '<div style="color:var(--muted);">No messages yet.</div>';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      document.getElementById("tm-notify-wrap").style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
+
+      // Right Column: Reviewer Tools or Reporter Summary
+      const right = document.getElementById("tm-right-col");
+      if (!t.viewer_is_reviewer) {
+        right.innerHTML =
+          '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:15px;">' +
+            '<h4 style="margin-bottom:8px;">📋 Ticket Summary</h4>' +
+            '<div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;">' +
+              '<div><strong>Ticket #:</strong> <code class="code-pill">' + esc(t.ticket_number) + '</code></div>' +
+              '<div><strong>Status:</strong> ' + statusBadge(t.status) + '</div>' +
+              '<div><strong>Assigned Reviewer:</strong> ' + esc(t.assigned_reviewer_name || "Awaiting assignment") + '</div>' +
+              (t.resolved_by_name ? '<div><strong>Reviewed By:</strong> ' + esc(t.resolved_by_name) + '</div>' : '') +
+              '<div style="margin-top:6px;padding:10px;border-radius:8px;background:#0d121d;font-size:0.82rem;">' +
+                '🔒 Your screenshots and evidence are private and visible only to you and BaitBreaker Threat Reviewers. Use the chat on the left to reply or upload additional proof.' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      // Build Reviewer Team Options
+      const teamOpts = '<option value="">Unassigned</option>' + reviewerTeam.map(function(m) {
+        return '<option value="' + esc(m.id) + '" data-name="' + esc(m.name) + '"' + (String(t.assigned_reviewer_id) === String(m.id) ? ' selected' : '') + '>' + esc(m.name) + (m.is_owner ? ' 👑' : '') + '</option>';
+      }).join("");
+
+      // Duplicate Detection Section
+      let dupesHtml = "";
+      if (t.duplicates && ((t.duplicates.matching_tickets && t.duplicates.matching_tickets.length) || (t.duplicates.matching_profiles && t.duplicates.matching_profiles.length))) {
+        const mt = t.duplicates.matching_tickets || [];
+        const mp = t.duplicates.matching_profiles || [];
+        dupesHtml = '<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);border-radius:12px;padding:13px;margin-bottom:12px;">' +
+          '<div style="font-weight:800;color:#fbbf24;font-size:0.86rem;margin-bottom:6px;">⚠️ Duplicate Detection Alert</div>' +
+          mp.map(function(p) {
+            return '<div style="font-size:0.82rem;margin-bottom:5px;">Existing Profile <strong>#' + p.profile_id + '</strong> (' + esc(p.display_name) + ' — ' + esc(p.status) + ') ' +
+              '<button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;min-height:24px;font-size:0.74rem;" onclick="openScammerProfile(' + p.profile_id + ')">View Profile</button></div>';
+          }).join("") +
+          mt.map(function(dt) {
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.8rem;margin-top:5px;">' +
+              '<span>' + esc(dt.ticket_number) + ' (' + esc(dt.status) + ') by ' + esc(dt.reporter_name || "user") + '</span>' +
+              '<button type="button" class="btn btn-warn btn-sm" style="padding:2px 8px;min-height:24px;font-size:0.74rem;" onclick="mergeDuplicateTicket(\'' + esc(dt.ticket_number) + '\')">Merge Into This</button>' +
+            '</div>';
+          }).join("") +
+        '</div>';
+      }
+
+      const existingAttachId = (t.duplicates && t.duplicates.matching_profiles && t.duplicates.matching_profiles.length)
+        ? t.duplicates.matching_profiles[0].profile_id : "";
+
+      right.innerHTML =
+        dupesHtml +
+        '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">' +
+          '<div style="font-size:0.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">👤 Reviewer Assignment</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<select id="tm-assign-sel" class="mod-select" style="flex:1;">' + teamOpts + '</select>' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="assignTicketFromDetail()">Assign</button>' +
+          '</div>' +
+          (t.first_seen_by ? '<div style="font-size:0.76rem;color:var(--muted);margin-top:6px;">First seen by ' + esc(t.first_seen_by) + ' at ' + esc(fmtDate(t.first_seen_at)) + '</div>' : '') +
+        '</div>' +
+
+        '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">' +
+          '<div style="font-size:0.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">📌 Status Update</div>' +
+          '<select id="tm-status-sel" class="mod-select" style="width:100%;margin-bottom:8px;">' +
+            '<option value="seen"' + (t.status === 'seen' ? ' selected' : '') + '>🔵 Seen / Investigating</option>' +
+            '<option value="awaiting_evidence"' + (t.status === 'awaiting_evidence' ? ' selected' : '') + '>🟠 Awaiting Evidence</option>' +
+            '<option value="dismissed"' + (t.status === 'dismissed' ? ' selected' : '') + '>⚫ Dismiss Report</option>' +
+          '</select>' +
+          '<input type="text" id="tm-status-note" class="mod-input" style="width:100%;margin-bottom:8px;" placeholder="Optional note sent to reporter..." />' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;color:var(--muted);"><input type="checkbox" id="tm-status-dm" checked /> DM Reporter</label>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="updateTicketStatusFromDetail()">Update Status</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.35);border-radius:12px;padding:14px;margin-bottom:12px;">' +
+          '<div style="font-size:0.78rem;font-weight:800;color:#34d399;text-transform:uppercase;margin-bottom:8px;">✅ Approve &amp; Blacklist</div>' +
+          (t.linked_profile_id ? '<div style="margin-bottom:8px;"><button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="openScammerProfile(' + t.linked_profile_id + ')">Open Approved Scammer Profile #' + t.linked_profile_id + ' →</button></div>' : '') +
+          '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+            '<div style="flex:1;"><label class="field-lbl" style="font-size:0.7rem;">Threat Score (1-100)</label><input type="number" id="tm-app-score" class="mod-input" style="width:100%;min-width:0;" value="' + (t.auto_risk_score >= 50 ? t.auto_risk_score : 95) + '" min="1" max="100" /></div>' +
+            '<div style="flex:1;"><label class="field-lbl" style="font-size:0.7rem;">Attach Profile ID (Opt)</label><input type="number" id="tm-app-profile" class="mod-input" style="width:100%;min-width:0;" value="' + esc(existingAttachId) + '" placeholder="New profile" /></div>' +
+          '</div>' +
+          '<input type="text" id="tm-app-reason" class="mod-input" style="width:100%;margin-bottom:8px;" value="' + esc(t.category) + '" placeholder="Final blacklist reason..." />' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div style="display:flex;gap:10px;font-size:0.78rem;color:var(--muted);">' +
+              '<label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="tm-app-low" /> Low Blacklist</label>' +
+              '<label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="tm-app-dm" checked /> DM Reporter</label>' +
+            '</div>' +
+            '<button type="button" class="btn btn-success btn-sm" onclick="approveTicketFromDetail()">🔨 Approve &amp; Blacklist</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:12px;">' +
+          '<div style="font-size:0.76rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">📜 Ticket Audit Trail</div>' +
+          '<div style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:0.76rem;">' +
+            ((t.audit_history && t.audit_history.length) ? t.audit_history.map(function(a) {
+              return '<div style="padding:5px 7px;background:#0d121d;border-radius:6px;"><strong>' + esc(a.action) + '</strong> by ' + esc(a.actor_name) + ' <span style="color:var(--muted);">(' + esc(fmtDate(a.created_at)) + ')</span></div>';
+            }).join("") : '<div style="color:var(--muted);">No audit entries yet.</div>') +
+          '</div>' +
+        '</div>';
+    }
+
+    async function sendTicketReply(e) {
+      e.preventDefault();
+      if (!activeTicketRef) return;
+      const body = document.getElementById("tm-reply-body").value.trim();
+      const links = document.getElementById("tm-reply-links").value.trim();
+      if (!body && !links && !replySelectedFiles.length) return;
+
+      const btn = document.getElementById("tm-reply-btn");
+      btn.disabled = true;
+      const fd = new FormData();
+      fd.append("body", body);
+      fd.append("evidence_links", links);
+      fd.append("notify_reporter", document.getElementById("tm-reply-notify").checked ? "true" : "false");
+      replySelectedFiles.forEach(function(f) { fd.append("files", f); });
+
+      try {
+        const cleanRef = String(activeTicketRef).replace(/^#/, "");
+        const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef) + "/messages", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + currentToken },
+          body: fd
+        });
+        if (res.ok) {
+          document.getElementById("tm-reply-body").value = "";
+          document.getElementById("tm-reply-links").value = "";
+          replySelectedFiles = [];
+          renderReplyChips();
+          await openTicketModal(activeTicketRef);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || "Failed to send reply");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function assignTicketFromDetail() {
+      const sel = document.getElementById("tm-assign-sel");
+      const opt = sel.options[sel.selectedIndex];
+      const revId = sel.value;
+      const revName = opt ? (opt.dataset.name || "") : "";
+      const cleanRef = String(activeTicketRef).replace(/^#/, "");
+      const res = await fetch(API_BASE + "/api/reviewer/tickets/" + encodeURIComponent(cleanRef) + "/assign", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({ reviewer_id: revId, reviewer_name: revName })
+      });
+      if (res.ok) await openTicketModal(activeTicketRef);
+    }
+
+    async function updateTicketStatusFromDetail() {
+      const cleanRef = String(activeTicketRef).replace(/^#/, "");
+      const res = await fetch(API_BASE + "/api/reviewer/tickets/" + encodeURIComponent(cleanRef) + "/status", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          status: document.getElementById("tm-status-sel").value,
+          note: document.getElementById("tm-status-note").value.trim(),
+          notify_reporter: document.getElementById("tm-status-dm").checked
+        })
+      });
+      if (res.ok) await openTicketModal(activeTicketRef);
+    }
+
+    async function mergeDuplicateTicket(dupTicketNumber) {
+      if (!confirm("Merge duplicate ticket " + dupTicketNumber + " into " + activeTicketData.ticket_number + "?")) return;
+      const cleanRef = String(activeTicketRef).replace(/^#/, "");
+      const res = await fetch(API_BASE + "/api/reviewer/tickets/" + encodeURIComponent(cleanRef) + "/merge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({ duplicate_ticket_ref: dupTicketNumber })
+      });
+      if (res.ok) {
+        await openTicketModal(activeTicketRef);
+        loadReviewerInbox();
+      }
+    }
+
+    async function approveTicketFromDetail() {
+      const cleanRef = String(activeTicketRef).replace(/^#/, "");
+      const attachVal = document.getElementById("tm-app-profile").value.trim();
+      const res = await fetch(API_BASE + "/api/reviewer/tickets/" + encodeURIComponent(cleanRef) + "/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          threat_score: parseInt(document.getElementById("tm-app-score").value, 10) || 95,
+          reason: document.getElementById("tm-app-reason").value.trim(),
+          low_blacklist: document.getElementById("tm-app-low").checked,
+          attach_to_profile_id: attachVal ? parseInt(attachVal, 10) : null,
+          notify_reporter: document.getElementById("tm-app-dm").checked
+        })
+      });
+      if (res.ok) {
+        await openTicketModal(activeTicketRef);
+        loadReviewerInbox();
+        loadReviewerProfiles();
+        loadPublicStats();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "Failed to approve ticket.");
+      }
+    }
+
+    // =========================================================================
+    // THREAT REVIEWER TEAM WORKSPACE: ANALYTICS, INBOX, PROFILES, AUDIT LOGS
+    // =========================================================================
+    function openReviewerTab(sub) {
+      document.querySelectorAll(".page-view").forEach(function(v) { v.classList.remove("active"); });
+      document.querySelectorAll(".top-tab").forEach(function(t) { t.classList.toggle("active", t.dataset.tab === "reviewer"); });
+      document.getElementById("tab-reviewer").classList.add("active");
+      loadReviewerTeam();
+      switchRevSub(sub || "analytics");
+    }
+
+    function switchRevSub(sub) {
+      document.querySelectorAll(".rev-subtab").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.revsub === sub);
+      });
+      document.querySelectorAll(".rev-subsec").forEach(function(s) {
+        s.style.display = s.id === "rev-sub-" + sub ? "block" : "none";
+      });
+      if (sub === "analytics") loadReviewerAnalytics();
+      if (sub === "inbox") loadReviewerInbox();
+      if (sub === "profiles") loadReviewerProfiles();
+      if (sub === "audit") loadAuditLogs();
+    }
+
+    async function loadReviewerTeam() {
+      if (!currentToken) return;
+      const res = await fetch(API_BASE + "/api/reviewer/team", {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) return;
+      reviewerTeam = await res.json();
+      const sel = document.getElementById("inb-assigned");
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">All Assignees</option><option value="unassigned">Unassigned Only</option>' +
+          reviewerTeam.map(function(m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join("");
+        sel.value = cur;
+      }
+    }
+
+    function setWeekPreset(mode) {
+      const now = new Date();
+      const day = (now.getUTCDay() + 6) % 7; // Monday=0
+      const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day));
+      if (mode === "last") monday.setUTCDate(monday.getUTCDate() - 7);
+      const sunday = new Date(monday);
+      sunday.setUTCDate(sunday.getUTCDate() + 6);
+      document.getElementById("an-start").value = monday.toISOString().slice(0, 10);
+      document.getElementById("an-end").value = sunday.toISOString().slice(0, 10);
+      loadReviewerAnalytics();
+    }
+
+    async function loadReviewerAnalytics() {
+      const s = document.getElementById("an-start").value;
+      const e = document.getElementById("an-end").value;
+      let qs = "";
+      if (s && e) qs = "?start_date=" + encodeURIComponent(s) + "&end_date=" + encodeURIComponent(e);
+      const res = await fetch(API_BASE + "/api/reviewer/analytics" + qs, {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) return;
+      const d = await res.json();
+
+      document.getElementById("an-start").value = d.period_start;
+      document.getElementById("an-end").value = d.period_end;
+      document.getElementById("an-period-lbl").textContent = "Showing unique reports from " + d.period_start + " to " + d.period_end + " (each report counted once)";
+
+      const c = d.counts || {};
+      document.getElementById("kpi-total").textContent = c.total ?? 0;
+      document.getElementById("kpi-queued").textContent = c.queued ?? 0;
+      document.getElementById("kpi-seen").textContent = c.seen ?? 0;
+      document.getElementById("kpi-awaiting").textContent = c.awaiting_evidence ?? 0;
+      document.getElementById("kpi-approved").textContent = c.approved ?? 0;
+      document.getElementById("kpi-dismissed").textContent = c.dismissed ?? 0;
+      document.getElementById("an-merged-note").textContent = c.merged_duplicates ? ("Merged duplicate tickets excluded from unique count: " + c.merged_duplicates) : "";
+
+      const trEl = document.getElementById("an-top-reasons");
+      trEl.innerHTML = (d.top_reasons && d.top_reasons.length) ? d.top_reasons.map(function(r) {
+        const pct = c.total ? Math.round((r.count / c.total) * 100) : 0;
+        return '<div><div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:3px;"><span>' + esc(r.reason) + '</span><strong>' + r.count + ' (' + pct + '%)</strong></div>' +
+          '<div style="height:6px;background:#141c2c;border-radius:999px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:#ef4444;"></div></div></div>';
+      }).join("") : '<div style="color:var(--muted);font-size:0.84rem;">No reports in this period.</div>';
+
+      const srcEl = document.getElementById("an-sources");
+      srcEl.innerHTML = (d.source_breakdown && d.source_breakdown.length) ? d.source_breakdown.map(function(sItem) {
+        return '<div style="display:flex;justify-content:space-between;padding:7px 10px;background:#0d121d;border-radius:8px;font-size:0.85rem;"><span>' + esc(sourceLabel(sItem.source)) + '</span><strong>' + sItem.count + '</strong></div>';
+      }).join("") : '<div style="color:var(--muted);font-size:0.84rem;">No sources logged in this period.</div>';
+
+      const wkEl = document.getElementById("an-workload");
+      wkEl.innerHTML = (d.reviewer_workload && d.reviewer_workload.length) ? d.reviewer_workload.map(function(w) {
+        return '<div style="background:#0d121d;border:1px solid var(--border);border-radius:10px;padding:11px;font-size:0.82rem;">' +
+          '<div style="font-weight:800;font-size:0.9rem;margin-bottom:6px;">' + esc(w.reviewer_name) + '</div>' +
+          '<div>Open Assigned: <strong>' + w.open_assigned + '</strong></div>' +
+          '<div style="color:#34d399;">Approved: <strong>' + w.approved + '</strong></div>' +
+          '<div style="color:var(--muted);">Dismissed: <strong>' + w.dismissed + '</strong></div>' +
+          '<div style="color:#a5b4fc;">Messages Sent: <strong>' + w.messages_sent + '</strong></div>' +
+        '</div>';
+      }).join("") : '<div style="color:var(--muted);font-size:0.84rem;">No reviewer activity recorded in this period.</div>';
+    }
+
+    function debouncedInbox() {
+      clearTimeout(inboxTimer);
+      inboxTimer = setTimeout(loadReviewerInbox, 250);
+    }
+
+    async function loadReviewerInbox() {
+      const box = document.getElementById("inb-list");
+      const params = new URLSearchParams();
+      const q = document.getElementById("inb-q").value.trim();
+      const st = document.getElementById("inb-status").value;
+      const src = document.getElementById("inb-source").value;
+      const asg = document.getElementById("inb-assigned").value;
+      if (q) params.set("q", q);
+      if (st) params.set("status", st);
+      if (src) params.set("source", src);
+      if (asg) params.set("assigned_to", asg);
+
+      const res = await fetch(API_BASE + "/api/reviewer/tickets?" + params.toString(), {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        box.innerHTML = '<div style="color:#f87171;">❌ Failed to load ticket inbox.</div>';
+        return;
+      }
+      const rows = await res.json();
+      if (!rows.length) {
+        box.innerHTML = '<div style="color:var(--muted);">No tickets match your current filters.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(function(t) {
+        return '<div class="ticket-card ' + (t.status === 'queued' ? 'is-queued' : '') + '" onclick="openTicketModal(\'' + esc(t.ticket_number) + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<strong style="color:#fca5a5;">' + esc(t.ticket_number) + '</strong>' +
+              statusBadge(t.status) +
+              '<span class="plat-pill">' + esc(sourceLabel(t.source)) + '</span>' +
+              '<span class="plat-pill">' + esc(t.platform.toUpperCase()) + '</span>' +
+              (t.duplicate_count > 0 ? '<span class="st-badge st-awaiting_evidence">⚠️ ' + t.duplicate_count + ' Dupe(s)</span>' : '') +
+            '</div>' +
+            '<span style="font-size:0.78rem;color:var(--muted);">' + esc(fmtDate(t.created_at)) + '</span>' +
+          '</div>' +
+          '<div style="font-weight:750;font-size:0.94rem;">' + esc(t.category) + ' — ' + esc(t.target_name || t.target_id) + ' <code class="code-pill">' + esc(t.target_id) + '</code></div>' +
+          '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);">' +
+            '<span>Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong></span>' +
+            '<span>Assigned: <strong>' + esc(t.assigned_reviewer_name || "Unassigned") + '</strong></span>' +
+            '<span>📸 ' + t.evidence_count + '</span>' +
+            '<span>💬 ' + t.message_count + '</span>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    // =========================================================================
+    // UPGRADED BLACKLIST DIRECTORY & FULL SCAMMER PROFILES
+    // =========================================================================
+    function toggleManualBlacklistBox() {
+      const box = document.getElementById("manual-bl-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function debouncedProfiles() {
+      clearTimeout(profilesTimer);
+      profilesTimer = setTimeout(loadReviewerProfiles, 250);
+    }
+
+    async function loadReviewerProfiles() {
+      const grid = document.getElementById("rev-cards-grid");
+      grid.innerHTML = '<div style="color:var(--muted);">⏳ Loading blacklisted scammer profiles...</div>';
+      const q = document.getElementById("rev-search").value.trim();
+      const inc = document.getElementById("rev-include-removed").checked;
+      const res = await fetch(API_BASE + "/api/reviewer/profiles?q=" + encodeURIComponent(q) + "&include_removed=" + (inc ? "true" : "false"), {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        grid.innerHTML = '<div style="color:#f87171;">❌ Could not load blacklist directory.</div>';
+        return;
+      }
+      const list = await res.json();
+      if (!list.length) {
+        grid.innerHTML = '<div style="color:var(--muted);">No matching scammer profiles found.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(function(u) {
+        const initials = (u.display_name || "BB").slice(0, 2).toUpperCase();
+        const pfp = u.avatar_url
+          ? '<img src="' + esc(u.avatar_url) + '" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #ef4444;" />'
+          : '<div class="srv-pill-fb" style="width:42px;height:42px;border:2px solid #ef4444;">' + esc(initials) + '</div>';
+        const accBadges = (u.linked_accounts || []).map(function(a) {
+          return '<span class="plat-pill">' + esc(a.platform.toUpperCase()) + ': ' + esc(a.account_name || a.account_id) + '</span>';
+        }).join("");
+        return '<div style="background:#080b11;border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;cursor:pointer;" onclick="openScammerProfile(' + u.id + ')">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+              pfp +
+              '<div style="min-width:0;">' +
+                '<div style="font-weight:800;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.display_name) + '</div>' +
+                '<code class="code-pill" style="font-size:0.74rem;">' + esc(u.primary_key) + '</code>' +
+              '</div>' +
+            '</div>' +
+            '<span class="threat-badge">' + u.threat_score + '/100</span>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + (accBadges || '<span style="color:var(--muted);font-size:0.75rem;">No linked accounts</span>') + '</div>' +
+          '<div style="font-size:0.83rem;color:#e2e8f0;background:#0d121d;padding:8px 10px;border-radius:8px;overflow-wrap:anywhere;">' + esc(u.primary_reason) + '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);">' +
+            '<span>' + (u.source_ticket_number ? 'Ticket: ' + esc(u.source_ticket_number) : 'Legacy / Direct') + '</span>' +
+            '<span>Status: ' + esc(u.status.toUpperCase()) + ' • View Profile →</span>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profile-modal").classList.remove("open");
+      revokeBlobUrls();
+      activeProfileId = null;
+    }
+
+    async function openScammerProfile(profileRef) {
+      revokeBlobUrls();
+      const modal = document.getElementById("profile-modal");
+      modal.classList.add("open");
+      const res = await fetch(API_BASE + "/api/reviewer/profiles/" + encodeURIComponent(profileRef), {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        document.getElementById("pm-name").textContent = "Failed to load profile";
+        return;
+      }
+      const p = await res.json();
+      activeProfileId = p.id;
+
+      const initials = (p.display_name || "BB").slice(0, 2).toUpperCase();
+      document.getElementById("pm-avatar").innerHTML = p.avatar_url
+        ? '<img src="' + esc(p.avatar_url) + '" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #ef4444;" />'
+        : '<div class="srv-pill-fb" style="width:48px;height:48px;border:2px solid #ef4444;">' + esc(initials) + '</div>';
+      document.getElementById("pm-name").textContent = p.display_name + " (Profile #" + p.id + ")";
+      document.getElementById("pm-score").textContent = p.threat_score + "/100";
+      document.getElementById("pm-status").textContent = p.status.toUpperCase();
+      document.getElementById("pm-status").className = "st-badge " + (p.status === "active" ? "st-approved" : "st-dismissed");
+      document.getElementById("pm-sub").innerHTML = 'Primary Key: <code class="code-pill">' + esc(p.primary_key) + '</code> • Created: ' + esc(fmtDate(p.created_at));
+
+      document.getElementById("pm-record").innerHTML =
+        '<div style="margin-bottom:6px;"><strong>Primary Reason:</strong> ' + esc(p.primary_reason) + '</div>' +
+        '<div style="margin-bottom:6px;"><strong>Offenses Logged:</strong> ' + p.offense_count + 'x</div>' +
+        '<div style="margin-bottom:6px;"><strong>Approved By:</strong> ' + esc(p.approved_by_name || "Legacy / System") + '</div>' +
+        '<div style="margin-bottom:6px;"><strong>Original Reporter:</strong> ' + esc(p.original_reporter_name || p.original_reporter_id || "Legacy / System") + '</div>' +
+        '<div><strong>Original Report:</strong> ' +
+          (p.source_ticket_number ? '<button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;min-height:24px;" onclick="closeProfileModal(); openTicketModal(\'' + esc(p.source_ticket_number) + '\')">' + esc(p.source_ticket_number) + ' →</button>' : 'Direct / Legacy Entry') +
+        '</div>';
+
+      document.getElementById("pm-accounts").innerHTML = (p.linked_accounts && p.linked_accounts.length)
+        ? p.linked_accounts.map(function(a) {
+            const url = safeUrl(a.profile_url);
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#0d121d;border-radius:8px;font-size:0.83rem;">' +
+              '<div><strong style="color:#93c5fd;">[' + esc(a.platform.toUpperCase()) + ']</strong> <code class="code-pill">' + esc(a.account_id) + '</code> ' +
+              (a.account_name ? '<span>(' + esc(a.account_name) + ')</span>' : '') +
+              (url ? ' <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#60a5fa;">↗</a>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;min-height:24px;color:#f87171;" onclick="removeProfileLinkedAccount(' + p.id + ', ' + a.id + ')">✕</button>' +
+            '</div>';
+          }).join("")
+        : '<div style="color:var(--muted);font-size:0.82rem;">No linked accounts attached yet.</div>';
+
+      const evBox = document.getElementById("pm-evidence");
+      evBox.innerHTML = renderEvidenceCards(p.evidence);
+      loadProtectedEvidenceImages(evBox, "/api/profile-evidence/", p.evidence);
+
+      document.getElementById("pm-actions").innerHTML =
+        (p.status === "active"
+          ? '<button type="button" class="btn btn-success btn-sm" onclick="unblacklistFromProfile(\'' + esc(p.primary_key) + '\')">✅ Unblacklist Profile</button>'
+          : '<div style="color:var(--muted);font-size:0.83rem;">This profile is currently removed/unblacklisted.</div>');
+
+      document.getElementById("pm-audit").innerHTML = (p.audit_history && p.audit_history.length)
+        ? p.audit_history.map(function(a) {
+            return '<div style="padding:7px 9px;background:#0d121d;border-radius:8px;font-size:0.78rem;">' +
+              '<div><strong>' + esc(a.action) + '</strong> by ' + esc(a.actor_name) + '</div>' +
+              '<div style="color:var(--muted);font-size:0.72rem;">' + esc(a.entity_type) + ' ' + esc(a.entity_id) + ' • ' + esc(fmtDate(a.created_at)) + '</div>' +
+            '</div>';
+          }).join("")
+        : '<div style="color:var(--muted);font-size:0.82rem;">No audit events recorded.</div>';
+    }
+
+    async function addProfileLinkedAccount() {
+      if (!activeProfileId) return;
+      const msg = document.getElementById("pm-add-msg");
+      const res = await fetch(API_BASE + "/api/reviewer/profiles/" + activeProfileId + "/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          platform: document.getElementById("pm-add-plat").value,
+          account_id: document.getElementById("pm-add-id").value.trim(),
+          account_name: document.getElementById("pm-add-name").value.trim()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        msg.style.color = "#34d399";
+        msg.textContent = "✅ Account attached!";
+        document.getElementById("pm-add-id").value = "";
+        document.getElementById("pm-add-name").value = "";
+        await openScammerProfile(activeProfileId);
+        loadReviewerProfiles();
+      } else {
+        msg.style.color = "#f87171";
+        msg.textContent = "❌ " + (data.detail || "Could not attach account.");
+      }
+    }
+
+    async function removeProfileLinkedAccount(profileId, accId) {
+      if (!confirm("Remove this linked account from the profile?")) return;
+      const res = await fetch(API_BASE + "/api/reviewer/profiles/" + profileId + "/accounts/" + accId, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + currentToken }
+      });
+      if (res.ok) {
+        await openScammerProfile(profileId);
+        loadReviewerProfiles();
+      }
+    }
+
+    async function uploadProfileEvidence() {
+      if (!activeProfileId) return;
+      const linkOrNote = document.getElementById("pm-ev-link").value.trim();
+      const files = Array.from(document.getElementById("pm-ev-files").files || []);
+      if (!linkOrNote && !files.length) return;
+      const fd = new FormData();
+      if (/^https?:\/\//i.test(linkOrNote)) {
+        fd.append("evidence_links", linkOrNote);
+      } else if (linkOrNote) {
+        fd.append("note", linkOrNote);
+      }
+      files.forEach(function(f) { fd.append("files", f); });
+      const res = await fetch(API_BASE + "/api/reviewer/profiles/" + activeProfileId + "/evidence", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + currentToken },
+        body: fd
+      });
+      if (res.ok) {
+        document.getElementById("pm-ev-link").value = "";
+        document.getElementById("pm-ev-files").value = "";
+        await openScammerProfile(activeProfileId);
+      }
+    }
+
+    async function unblacklistFromProfile(primaryKey) {
+      if (!confirm("Unblacklist " + primaryKey + "?")) return;
+      const res = await fetch(API_BASE + "/api/reviewer/unblacklist/" + encodeURIComponent(primaryKey), {
+        method: "POST",
+        headers: { Authorization: "Bearer " + currentToken }
+      });
+      if (res.ok) {
+        closeProfileModal();
+        loadReviewerProfiles();
+        loadPublicStats();
+      }
+    }
+
+    async function reviewerAddBlacklist() {
+      const target_id = document.getElementById("rev-target").value.trim();
+      if (!target_id) return;
+      const res = await fetch(API_BASE + "/api/blacklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          platform: document.getElementById("rev-platform").value,
+          target_id: target_id,
+          score: parseInt(document.getElementById("rev-score").value, 10) || 95,
+          reason: document.getElementById("rev-reason").value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById("rev-target").value = "";
+        document.getElementById("rev-reason").value = "";
+        loadReviewerProfiles();
+        loadPublicStats();
+      }
+    }
+
+    async function loadAuditLogs() {
+      const box = document.getElementById("aud-list");
+      const et = document.getElementById("aud-type").value;
+      const eid = document.getElementById("aud-id").value.trim();
+      const params = new URLSearchParams();
+      if (et) params.set("entity_type", et);
+      if (eid) params.set("entity_id", eid);
+      const res = await fetch(API_BASE + "/api/reviewer/audit-logs?" + params.toString(), {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        box.innerHTML = '<div style="color:#f87171;">❌ Failed to load audit logs.</div>';
+        return;
+      }
+      const rows = await res.json();
+      box.innerHTML = rows.length ? rows.map(function(a) {
+        return '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;font-size:0.82rem;">' +
+          '<div><strong style="color:#fca5a5;">' + esc(a.action) + '</strong> on <code class="code-pill">' + esc(a.entity_type + ' ' + a.entity_id) + '</code> by <strong>' + esc(a.actor_name) + '</strong>' +
+          '<div style="color:var(--muted);font-size:0.75rem;">' + esc(JSON.stringify(a.details || {})) + '</div></div>' +
+          '<div style="color:var(--muted);font-size:0.76rem;">' + esc(fmtDate(a.created_at)) + '</div>' +
+        '</div>';
+      }).join("") : '<div style="color:var(--muted);">No audit entries found.</div>';
+    }
+
+    // =========================================================================
+    // OWNER TOOLS & PUBLIC STATS / CHECKER
+    // =========================================================================
+    async function checkOwnerAccess() {
+      const res = await fetch(API_BASE + "/api/blacklist", {
+        headers: { Authorization: "Bearer " + currentToken }
+      }).catch(() => null);
+      if (!res || !res.ok) return;
+      const rows = await res.json();
+      document.getElementById("sb-owner-wrap").style.display = "block";
+      document.getElementById("rev-owner-embed-box").style.display = "block";
+      document.getElementById("bl-list").innerHTML = rows.length ? rows.map(function(r) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;">' +
+          '<span><strong style="color:#fca5a5;">[' + esc(r.platform.toUpperCase()) + ']</strong> <code class="code-pill">' + esc(r.target_id) + '</code> — ' + esc(r.reason || 'No reason') + '</span>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
+            '<strong style="color:#f87171;">' + r.score + '/100</strong>' +
+            '<button class="btn btn-ghost btn-sm" style="padding:4px 9px;color:#f87171;" onclick="deleteBlacklistEntry(' + r.id + ')">🗑️</button>' +
+          '</div>' +
+        '</div>';
+      }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';
+    }
+
+    async function addBlacklistEntry() {
+      const target_id = document.getElementById("bl-target").value.trim();
+      if (!target_id) return;
+      const res = await fetch(API_BASE + "/api/blacklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+        body: JSON.stringify({
+          platform: document.getElementById("bl-platform").value,
+          target_id: target_id,
+          score: parseInt(document.getElementById("bl-score").value, 10) || 95,
+          reason: document.getElementById("bl-reason").value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById("bl-target").value = "";
+        document.getElementById("bl-reason").value = "";
+        checkOwnerAccess();
+        loadPublicStats();
+      }
+    }
+
+    async function deleteBlacklistEntry(id) {
+      const res = await fetch(API_BASE + "/api/blacklist/" + id, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + currentToken }
+      });
+      if (res.ok) {
+        checkOwnerAccess();
+        loadPublicStats();
+      }
+    }
+
     async function sendOwnerEmbed() {
       const status = document.getElementById("emb-status");
       const channel_id = document.getElementById("emb-chan").value.trim();
@@ -765,403 +2550,6 @@
       }
     }
 
-    async function initAuth() {
-      const hash = new URLSearchParams(window.location.hash.slice(1));
-      let token = hash.get("access_token") || localStorage.getItem("bb_token");
-      if (hash.get("access_token")) {
-        localStorage.setItem("bb_token", token);
-        history.replaceState(null, "", window.location.pathname + "#dashboard");
-        switchTab("dashboard");
-      } else if (window.location.hash === "#dashboard") {
-        switchTab("dashboard");
-      }
-      if (!token) return;
-      currentToken = token;
-
-      try {
-        const gridEl = document.getElementById("guild-grid");
-        if (gridEl) {
-          gridEl.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--muted); font-weight:650;">⏳ Connecting to BaitBreaker API &amp; loading your servers...</div>';
-        }
-
-        const [uRes, gRes] = await Promise.all([
-          fetch(DISCORD_BASE + "/api/v10/users/@me", { headers: { Authorization: "Bearer " + token } }),
-          fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } })
-        ]);
-        if (!uRes.ok || !gRes.ok) return logoutDiscord();
-
-        const user = await uRes.json();
-        const guilds = await gRes.json();
-
-        let botIds = [];
-        for (let attempt = 0; attempt < 5; attempt++) {
-          const botRes = await fetch(API_BASE + "/api/bot-guilds", {
-            headers: { Authorization: "Bearer " + token }
-          }).catch(() => null);
-          if (botRes && botRes.ok) {
-            const botData = await botRes.json().catch(() => ({}));
-            if (Array.isArray(botData.guild_ids) && botData.guild_ids.length > 0) {
-              botIds = botData.guild_ids;
-              break;
-            }
-          }
-          await new Promise(r => setTimeout(r, 2500));
-        }
-        const botSet = new Set(botIds);
-
-        const av = user.avatar
-          ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"
-          : DISCORD_CDN + "/embed/avatars/0.png";
-        document.getElementById("nav-auth").innerHTML =
-          '<div class="user-chip"><img src="' + av + '" alt="" /><span>' + (user.global_name || user.username) + '</span></div>';
-
-        const adminGuilds = guilds.filter(function(g) {
-          return g.owner || (BigInt(g.permissions) & 0x20n) === 0x20n || (BigInt(g.permissions) & 0x8n) === 0x8n;
-        }).sort(function(a, b) {
-          return (botSet.has(b.id) ? 1 : 0) - (botSet.has(a.id) ? 1 : 0);
-        });
-
-        renderServersGrid(adminGuilds, botSet);
-        document.getElementById("dash-locked").style.display = "none";
-        document.getElementById("dash-unlocked").style.display = "block";
-        checkOwnerAccess();
-      } catch (e) { console.error(e); }
-    }
-    function renderServersGrid(guilds, botSet) {
-      const grid = document.getElementById("servers-grid");
-      grid.innerHTML = guilds.map(function(g) {
-        const inBot = botSet.has(g.id);
-        const iconUrl = g.icon ? DISCORD_CDN + "/icons/" + g.id + "/" + g.icon + ".png" : "";
-        const iconHtml = iconUrl ? '<img src="' + iconUrl + '" alt="" />' : g.name.slice(0, 2).toUpperCase();
-        const roleHtml = g.owner ? '<span class="role-tag role-owner">👑 Owner</span>' : '<span class="role-tag role-mgr">🛠️ Manager</span>';
-        const safeName = g.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-        return '<div class="srv-card ' + (inBot ? 'active-bot' : '') + '">' +
-          '<div class="srv-head"><div class="srv-icon">' + iconHtml + '</div><div style="min-width:0;">' +
-          '<div class="srv-title" title="' + safeName + '">' + g.name + '</div>' + roleHtml + '</div></div>' +
-          (inBot
-            ? '<button class="btn btn-danger btn-sm" onclick="openWorkspace(\'' + g.id + '\', \'' + safeName + '\', \'' + iconUrl + '\')">Manage →</button>'
-            : '<button class="btn btn-ghost btn-sm" onclick="inviteBot(\'' + g.id + '\')">+ Add BaitBreaker</button>') +
-        '</div>';
-      }).join("");
-    }
-
-    function backToServers() {
-      activeGuild = null;
-      document.getElementById("view-workspace").style.display = "none";
-      document.getElementById("view-servers").style.display = "block";
-    }
-
-    function openSection(secId, btn) {
-      document.querySelectorAll(".sb-item").forEach(function(i) { i.classList.remove("active"); });
-      if (btn) btn.classList.add("active");
-      document.querySelectorAll(".ws-sec").forEach(function(s) { s.style.display = s.id === "sec-" + secId ? "block" : "none"; });
-    }
-
-    function filterSidebar(q) {
-      q = q.toLowerCase();
-      document.querySelectorAll(".sb-item").forEach(function(i) {
-        i.style.display = i.textContent.toLowerCase().includes(q) ? "flex" : "none";
-      });
-    }
-
-    async function openWorkspace(gid, name, iconUrl) {
-      activeGuild = gid;
-      document.getElementById("sb-name").textContent = name;
-      document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + iconUrl + '" alt="" />' : name.slice(0, 2).toUpperCase();
-      document.getElementById("view-servers").style.display = "none";
-      document.getElementById("view-workspace").style.display = "block";
-      document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
-      openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
-
-      try {
-        const [metaRes, cfgRes] = await Promise.all([
-          fetch(API_BASE + "/api/guild-meta/" + gid, { headers: { Authorization: "Bearer " + currentToken } }),
-          fetch(API_BASE + "/api/config/" + gid, { headers: { Authorization: "Bearer " + currentToken } })
-        ]);
-        const meta = metaRes.ok ? await metaRes.json() : { channels: [], roles: [] };
-        const cfg = cfgRes.ok ? await cfgRes.json() : {};
-
-        fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
-        fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);   
-        fillSelect("cfg-bait-chan", meta.channels || [], "#", cfg.bait_chan_id);      
-        fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
-        fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
-        fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
-        
-        
-        document.getElementById("cfg-bait-enabled").checked = Boolean(cfg.bait_enabled);
-        document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";  
-        document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
-        document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
-        document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
-        document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
-        document.getElementById("save-msg").textContent = metaRes.ok ? "" : "⚠️ Redeploy baitbreaker-api on Render to load channel/role dropdowns.";
-        refreshOverview();
-      } catch (e) { document.getElementById("save-msg").textContent = "⚠️ Could not reach API."; }
-    }
-
-    function fillSelect(elId, items, prefix, selectedVal) {
-      const el = document.getElementById(elId);
-      el.innerHTML = '<option value="">None selected</option>' + items.map(function(i) {
-        return '<option value="' + i.id + '"' + (String(selectedVal) === String(i.id) ? ' selected' : '') + '>' + prefix + i.name + '</option>';
-      }).join("");
-    }
-
-    function refreshOverview() {
-      const checks = [
-        { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
-        { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
-        { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
-        { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
-        { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" }
-      ];
-      const active = checks.filter(function(c) { return c.ok; }).length;
-      const pct = Math.round((active / checks.length) * 100);
-
-      document.getElementById("ov-bar").style.width = pct + "%";
-      document.getElementById("ov-pct").textContent = pct + "%";
-      document.getElementById("ov-count").textContent = active + " of " + checks.length + " defense layers configured";
-      document.getElementById("ov-banner-title").textContent = active === checks.length ? "All Core Defenses Active" : (checks.length - active) + " Defense Layer(s) Need Setup";
-
-      document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok) ? "dot-on" : "dot-off";
-      document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
-      document.getElementById("dot-channels").className = checks[3].ok ? "dot-on" : "dot-off";
-      document.getElementById("dot-roles").className = checks[4].ok ? "dot-on" : "dot-off";
-      const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
-      const dotBait = document.getElementById("dot-bait");
-      if (dotBait) dotBait.className = baitReady ? "dot-on" : "dot-off";
-      
-
-      document.getElementById("ov-matrix").innerHTML = checks.map(function(c) {
-        return '<div class="matrix-tile">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<span style="font-size:0.78rem;font-weight:700;color:' + (c.ok ? '#34d399' : '#fbbf24') + ';">' + (c.ok ? '● ACTIVE' : '○ NEEDS SETUP') + '</span>' +
-          '</div>' +
-          '<div style="font-weight:700;font-size:0.92rem;">' + c.label + '</div>' +
-          '<button class="btn btn-ghost btn-sm" onclick="openSection(\'' + c.sec + '\', document.querySelector(\'.sb-item[data-sec=' + c.sec + ']\'))">' + (c.ok ? 'Configure' : 'Set Up →') + '</button>' +
-        '</div>';
-      }).join("");
-    }
-
-    async function saveServerConfig() {
-      if (!activeGuild) return;
-      const msg = document.getElementById("save-msg");
-      msg.textContent = "⏳ Saving to Neon database...";
-      const payload = {
-        auto_link: document.getElementById("cfg-autolink").checked,
-        auto_nsfw: document.getElementById("cfg-autonsfw").checked,
-        welcome_screen: document.getElementById("cfg-welcomescreen").checked,
-        welcome_msg: document.getElementById("cfg-welcomemsg").checked,
-        review_chan_id: document.getElementById("cfg-review-chan").value,
-        welcome_chan_id: document.getElementById("cfg-welcome-chan").value,
-        quarantine_role_id: document.getElementById("cfg-quarantine-role").value,
-        verified_role_id: document.getElementById("cfg-verified-role").value,
-        reviewer_role_ids: document.getElementById("cfg-reviewer-role").value,
-        bait_enabled: document.getElementById("cfg-bait-enabled").checked,
-        bait_chan_id: document.getElementById("cfg-bait-chan").value,
-        bait_action: document.getElementById("cfg-bait-action").value,
-        
-      };
-      const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-        body: JSON.stringify(payload)
-      });
-      msg.textContent = res.ok ? "✅ Saved live to BaitBreaker!" : "❌ Save failed.";
-      refreshOverview();
-    }
-
-    let reviewerEntries = [];
-
-    function toggleProfileMenu(forceState) {
-      const dd = document.getElementById("profile-dropdown");
-      if (!dd) return;
-      dd.style.display = (typeof forceState === "boolean")
-        ? (forceState ? "block" : "none")
-        : (dd.style.display === "block" ? "none" : "block");
-    }
-
-    document.addEventListener("click", function(e) {
-      const navAuth = document.getElementById("nav-auth");
-      if (navAuth && !navAuth.contains(e.target)) toggleProfileMenu(false);
-    });
-
-    function openReviewerTab() {
-      toggleProfileMenu(false);
-      document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".top-tab").forEach(t => t.classList.remove("active"));
-      document.getElementById("tab-reviewer").classList.add("active");
-      loadReviewerDirectory();
-    }
-
-    function attachProfileDropdown() {
-      const navAuth = document.getElementById("nav-auth");
-      if (!navAuth || document.getElementById("profile-dropdown")) return;
-      navAuth.style.cursor = "pointer";
-      navAuth.onclick = function(e) {
-        if (!e.target.closest("#profile-dropdown")) toggleProfileMenu();
-      };
-      const dd = document.createElement("div");
-      dd.id = "profile-dropdown";
-      dd.style.cssText = "display:none; position:absolute; right:0; top:46px; min-width:225px; background:#0d121d; border:1px solid var(--border); border-radius:12px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.7); z-index:999;";
-      dd.innerHTML =
-        '<button type="button" style="width:100%; text-align:left; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab()">🛡️ Threat Reviewer Panel</button>' +
-        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'dashboard\'); toggleProfileMenu(false);">⚙️ Server Dashboard</button>' +
-        '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#f87171; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="logoutDiscord()">🚪 Logout</button>';
-      navAuth.appendChild(dd);
-    }
-
-    async function checkOwnerAccess() {
-      const revRes = await fetch(API_BASE + "/api/reviewer/blacklist", {
-        headers: { Authorization: "Bearer " + currentToken }
-      }).catch(() => null);
-
-      if (revRes && revRes.ok) {
-        reviewerEntries = await revRes.json();
-        attachProfileDropdown();
-        renderReviewerList();
-      }
-
-      const res = await fetch(API_BASE + "/api/blacklist", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
-      if (!res || !res.ok) return;
-      const rows = await res.json();
-      document.getElementById("sb-owner-wrap").style.display = "block";
-      const ownerEmb = document.getElementById("rev-owner-embed-box");
-      if (ownerEmb) ownerEmb.style.display = "block";
-      document.getElementById("bl-list").innerHTML = rows.length ? rows.map(function(r) {
-        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;">' +
-          '<span><strong style="color:#fca5a5;">[' + r.platform.toUpperCase() + ']</strong> <code class="code-pill">' + r.target_id + '</code> — ' + (r.reason || 'No reason') + '</span>' +
-          '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
-            '<strong style="color:#f87171;">' + r.score + '/100</strong>' +
-            '<button class="btn btn-ghost btn-sm" style="padding:4px 9px;color:#f87171;" onclick="deleteBlacklistEntry(' + r.id + ')">🗑️</button>' +
-          '</div>' +
-        '</div>';
-      }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';
-    }
-
-    async function loadReviewerDirectory() {
-      const grid = document.getElementById("rev-cards-grid");
-      grid.innerHTML = '<div style="color:var(--muted);">⏳ Loading blacklisted profiles &amp; linked accounts...</div>';
-      const res = await fetch(API_BASE + "/api/reviewer/blacklist", {
-        headers: { Authorization: "Bearer " + currentToken }
-      }).catch(() => null);
-      if (!res || !res.ok) {
-        grid.innerHTML = '<div style="color:#f87171;">❌ Access denied or failed to load directory.</div>';
-        return;
-      }
-      reviewerEntries = await res.json();
-      renderReviewerList();
-    }
-
-    function renderReviewerList() {
-      const grid = document.getElementById("rev-cards-grid");
-      const q = (document.getElementById("rev-search")?.value || "").toLowerCase().trim();
-      const filtered = reviewerEntries.filter(function(item) {
-        return !q || JSON.stringify(item).toLowerCase().includes(q);
-      });
-      if (!filtered.length) {
-        grid.innerHTML = '<div style="color:var(--muted);">No matching blacklisted users found.</div>';
-        return;
-      }
-      grid.innerHTML = filtered.map(function(u) {
-        const initials = (u.name || "BB").slice(0, 2).toUpperCase();
-        const pfp = u.avatar
-          ? '<img src="' + u.avatar + '" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #ef4444;" onerror="this.outerHTML=\'<div class=srv-pill-fb style=width:44px;height:44px;>' + initials + '</div>\'" />'
-          : '<div class="srv-pill-fb" style="width:44px;height:44px;border:2px solid #ef4444;">' + initials + '</div>';
-
-        let linksHtml = "";
-        if (u.roblox_id || u.roblox_name) {
-          linksHtml += '<span style="background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.35);color:#93c5fd;padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">🎮 Roblox: ' + (u.roblox_name || u.roblox_id) + '</span>';
-        }
-        if (u.steam) {
-          linksHtml += '<span style="background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);color:#cbd5e1;padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">🚂 Steam: ' + u.steam + '</span>';
-        }
-        if (u.valorant) {
-          linksHtml += '<span style="background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.35);color:#fda4af;padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">🎯 Valorant: ' + u.valorant + '</span>';
-        }
-        if (!linksHtml) {
-          linksHtml = '<span style="color:var(--muted);font-size:0.75rem;">No linked game accounts</span>';
-        }
-
-        return '<div style="background:#080b11;border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
-            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-              pfp +
-              '<div style="min-width:0;">' +
-                '<div style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + u.name + '</div>' +
-                '<code class="code-pill" style="font-size:0.75rem;">' + u.target_id + '</code>' +
-              '</div>' +
-            '</div>' +
-            '<span style="background:rgba(239,68,68,0.18);color:#f87171;font-weight:800;font-size:0.78rem;padding:4px 8px;border-radius:8px;flex-shrink:0;">' + u.score + '/100</span>' +
-          '</div>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + linksHtml + '</div>' +
-          '<div style="font-size:0.84rem;color:#e2e8f0;background:#0d121d;padding:8px 10px;border-radius:8px;">' + u.reason + '</div>' +
-          '<div style="display:flex;justify-content:flex-end;">' +
-            '<button class="btn btn-ghost btn-sm" style="color:#34d399;border-color:rgba(52,211,153,0.35);" onclick="reviewerUnblacklist(\'' + u.target_id + '\')">✅ Unblacklist</button>' +
-          '</div>' +
-        '</div>';
-      }).join("");
-    }
-
-    async function reviewerAddBlacklist() {
-      const target_id = document.getElementById("rev-target").value.trim();
-      if (!target_id) return;
-      const res = await fetch(API_BASE + "/api/blacklist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-        body: JSON.stringify({
-          platform: document.getElementById("rev-platform").value,
-          target_id: target_id,
-          score: parseInt(document.getElementById("rev-score").value, 10) || 95,
-          reason: document.getElementById("rev-reason").value.trim()
-        })
-      });
-      if (res.ok) {
-        document.getElementById("rev-target").value = "";
-        document.getElementById("rev-reason").value = "";
-        await loadReviewerDirectory();
-        loadPublicStats();
-      }
-    }
-
-    async function reviewerUnblacklist(targetId) {
-      const res = await fetch(API_BASE + "/api/reviewer/unblacklist/" + encodeURIComponent(targetId), {
-        method: "POST",
-        headers: { Authorization: "Bearer " + currentToken }
-      });
-      if (res.ok) {
-        await loadReviewerDirectory();
-        checkOwnerAccess();
-        loadPublicStats();
-      }
-    }
-
-    async function deleteBlacklistEntry(id) {
-      const res = await fetch(API_BASE + "/api/blacklist/" + id, {
-        method: "DELETE",
-        headers: { Authorization: "Bearer " + currentToken }
-      });
-      if (res.ok) {
-        checkOwnerAccess();
-        loadPublicStats();
-      }
-    }
-
-    async function addBlacklistEntry() {
-      const target_id = document.getElementById("bl-target").value.trim();
-      if (!target_id) return;
-      const res = await fetch(API_BASE + "/api/blacklist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-        body: JSON.stringify({
-          platform: document.getElementById("bl-platform").value,
-          target_id: target_id,
-          score: parseInt(document.getElementById("bl-score").value, 10) || 95,
-          reason: document.getElementById("bl-reason").value.trim()
-        })
-      });
-      if (res.ok) { document.getElementById("bl-target").value = ""; document.getElementById("bl-reason").value = ""; checkOwnerAccess(); }
-    }
     async function loadPublicStats() {
       try {
         const res = await fetch(API_BASE + "/api/public-stats");
@@ -1174,12 +2562,11 @@
 
         if (data.servers && data.servers.length) {
           const pillsHtml = data.servers.map(function(s) {
-            const initials = s.name.slice(0, 2).toUpperCase();
+            const initials = esc(s.name.slice(0, 2).toUpperCase());
             const img = s.icon
-              ? '<img src="' + s.icon + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />'
+              ? '<img src="' + esc(s.icon) + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />'
               : '<div class="srv-pill-fb">' + initials + '</div>';
-
-            return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + s.name + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
+            return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + esc(s.name) + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
           }).join("");
           document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;
           document.getElementById("pub-marquee-wrap").style.display = "block";
@@ -1188,7 +2575,7 @@
         const badgesEl = document.getElementById("pub-threat-badges");
         if (data.threat_summary && data.threat_summary.length) {
           badgesEl.innerHTML = data.threat_summary.map(function(t) {
-            return '<span class="threat-badge">🚨 BLACKLISTED: ' + t.count + ' ' + t.platform + ' SCAMMERS</span>';
+            return '<span class="threat-badge">🚨 BLACKLISTED: ' + t.count + ' ' + esc(t.platform) + ' SCAMMERS</span>';
           }).join("");
         } else {
           badgesEl.innerHTML = '<span class="threat-badge">🛡️ 0 ACTIVE THREATS</span>';
@@ -1197,17 +2584,18 @@
         const listEl = document.getElementById("pub-threat-list");
         if (data.recent_threats && data.recent_threats.length) {
           listEl.innerHTML = data.recent_threats.map(function(r) {
-            return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + r.platform + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + r.reason + '</div></div>';
+            return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + esc(r.platform) + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + esc(r.reason) + '</div></div>';
           }).join("");
         }
       } catch (e) { console.error(e); }
     }
+
     async function runPublicCheck() {
       const input = document.getElementById("pub-check-input");
       const out = document.getElementById("pub-check-result");
       const id = input.value.trim();
       if (!id) {
-        out.innerHTML = '<div style="color:#fbbf24;font-size:0.86rem;font-weight:700;">⚠️ Please enter a Discord, Roblox, or Steam ID first.</div>';
+        out.innerHTML = '<div style="color:#fbbf24;font-size:0.86rem;font-weight:700;">⚠️ Please enter an ID first.</div>';
         return;
       }
       out.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">⏳ Searching BaitBreaker Global Threat Database...</div>';
@@ -1216,29 +2604,34 @@
         if (!res.ok) throw new Error("Lookup failed");
         const data = await res.json();
         if (data.flagged) {
+          const linkedBadges = (data.linked_accounts || []).map(function(a) {
+            return '<span class="plat-pill">' + esc(a.platform) + ': ' + esc(a.account_name || a.account_id) + '</span>';
+          }).join(" ");
           out.innerHTML =
             '<div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);border-radius:12px;padding:14px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
-                '<strong style="color:#f87171;font-size:0.98rem;">🚨 HIGH RISK — BLACKLISTED (' + data.platform + ')</strong>' +
+                '<strong style="color:#f87171;font-size:0.96rem;">🚨 HIGH RISK — BLACKLISTED (' + esc(data.platform) + ')</strong>' +
                 '<span style="background:#ef4444;color:#fff;font-weight:800;font-size:0.78rem;padding:3px 9px;border-radius:6px;">Threat Score: ' + data.score + '/100</span>' +
               '</div>' +
-              '<div style="font-size:0.86rem;color:#fecaca;margin-bottom:4px;"><strong>ID:</strong> <code class="code-pill">' + data.target_id + '</code></div>' +
-              '<div style="font-size:0.86rem;color:#fff;"><strong>Reason:</strong> ' + data.reason + '</div>' +
+              '<div style="font-size:0.85rem;color:#fecaca;margin-bottom:4px;"><strong>ID:</strong> <code class="code-pill">' + esc(data.target_id) + '</code>' + (data.ticket_number ? ' • Report <code class="code-pill">' + esc(data.ticket_number) + '</code>' : '') + '</div>' +
+              '<div style="font-size:0.85rem;color:#fff;margin-bottom:6px;"><strong>Reason:</strong> ' + esc(data.reason) + '</div>' +
+              (linkedBadges ? '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + linkedBadges + '</div>' : '') +
             '</div>';
         } else {
           out.innerHTML =
             '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);border-radius:12px;padding:13px;">' +
               '<strong style="color:#34d399;font-size:0.95rem;">✅ NO THREATS FOUND</strong>' +
-              '<div style="font-size:0.84rem;color:var(--muted);margin-top:3px;">ID <code class="code-pill">' + data.target_id + '</code> is not currently listed in BaitBreaker\'s global blacklist. Always stay cautious when trading!</div>' +
+              '<div style="font-size:0.84rem;color:var(--muted);margin-top:3px;">ID <code class="code-pill">' + esc(data.target_id) + '</code> is not currently listed in BaitBreaker\'s global blacklist. Always stay cautious when trading!</div>' +
             '</div>';
         }
       } catch (e) {
         out.innerHTML = '<div style="color:#f87171;font-size:0.86rem;">❌ Could not reach lookup API right now.</div>';
       }
     }
-    loadPublicStats();
 
+    loadPublicStats();
     initAuth();
   </script>
 </body>
 </html>
+```

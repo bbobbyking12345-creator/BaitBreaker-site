@@ -1,5 +1,7 @@
 let inboxTimer = null;
 let profilesTimer = null;
+let selectedTicketIds = new Set();
+let allDomainsCache = [];
 
 // BaitNet Graph State
 let graphNodes = [];
@@ -173,7 +175,61 @@ async function approveTicketFromDetail() {
   }
 }
 
-// REVIEWER WORKSPACE TABS
+// INBOX & BULK DELETE
+function toggleSelectAllTickets(master) {
+  const checkboxes = document.querySelectorAll(".ticket-checkbox");
+  selectedTicketIds.clear();
+  checkboxes.forEach(function(cb) {
+    cb.checked = master.checked;
+    if (master.checked) selectedTicketIds.add(cb.dataset.ticketId);
+  });
+  updateSelectedTicketCount();
+}
+
+function onTicketCheckboxChange(cb) {
+  if (cb.checked) {
+    selectedTicketIds.add(cb.dataset.ticketId);
+  } else {
+    selectedTicketIds.delete(cb.dataset.ticketId);
+    document.getElementById("inb-select-all").checked = false;
+  }
+  updateSelectedTicketCount();
+}
+
+function updateSelectedTicketCount() {
+  const el = document.getElementById("inb-selected-count");
+  if (selectedTicketIds.size > 0) {
+    el.textContent = selectedTicketIds.size + " selected";
+  } else {
+    el.textContent = "";
+  }
+}
+
+async function bulkDeleteSelectedTickets() {
+  if (selectedTicketIds.size === 0) {
+    alert("Please select at least one ticket to delete.");
+    return;
+  }
+  if (!confirm("Are you sure you want to delete " + selectedTicketIds.size + " selected ticket(s)?")) return;
+
+  const ids = Array.from(selectedTicketIds);
+  let successCount = 0;
+  for (const id of ids) {
+    const res = await fetch(API_BASE + "/api/reviewer/tickets/" + encodeURIComponent(id) + "/status", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+      body: JSON.stringify({ status: "dismissed", note: "Bulk deleted by reviewer", notify_reporter: false })
+    }).catch(() => null);
+    if (res && res.ok) successCount++;
+  }
+  selectedTicketIds.clear();
+  document.getElementById("inb-select-all").checked = false;
+  updateSelectedTicketCount();
+  loadReviewerInbox();
+  alert("Successfully dismissed/deleted " + successCount + " ticket(s).");
+}
+
+// REVIEWER TABS
 function openReviewerTab(sub) {
   document.querySelectorAll(".page-view").forEach(function(v) { v.classList.remove("active"); });
   document.querySelectorAll(".top-tab").forEach(function(t) { t.classList.toggle("active", t.dataset.tab === "reviewer"); });
@@ -192,7 +248,7 @@ function switchRevSub(sub) {
   if (sub === "analytics") loadReviewerAnalytics();
   if (sub === "inbox") loadReviewerInbox();
   if (sub === "graph") requestAnimationFrame(function() { loadScamGraph(); });
-  if (sub === "profiles") loadReviewerProfiles();
+  if (sub === "profiles") { loadReviewerProfiles(); loadBlacklistedDomainsSidebar(); }
   if (sub === "audit") loadAuditLogs();
 }
 
@@ -302,48 +358,33 @@ async function loadReviewerInbox() {
     return;
   }
   box.innerHTML = rows.map(function(t) {
-    return '<div class="ticket-card ' + (t.status === 'queued' ? 'is-queued' : '') + '" onclick="openTicketModal(\'' + esc(t.ticket_number) + '\')">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<strong style="color:#fca5a5;">' + esc(t.ticket_number) + '</strong>' +
-          statusBadge(t.status) +
-          '<span class="plat-pill">' + esc(sourceLabel(t.source)) + '</span>' +
-          '<span class="plat-pill">' + esc(t.platform.toUpperCase()) + '</span>' +
-          (t.duplicate_count > 0 ? '<span class="st-badge st-awaiting_evidence">⚠️ ' + t.duplicate_count + ' Dupe(s)</span>' : '') +
+    const isChecked = selectedTicketIds.has(t.ticket_number);
+    return '<div class="ticket-card ' + (t.status === 'queued' ? 'is-queued' : '') + '" style="display:flex; flex-direction:row; align-items:center; gap:12px;">' +
+      '<input type="checkbox" class="ticket-checkbox" data-ticket-id="' + esc(t.ticket_number) + '" ' + (isChecked ? 'checked' : '') + ' onchange="onTicketCheckboxChange(this)" onclick="event.stopPropagation()" style="width:16px;height:16px;cursor:pointer;" />' +
+      '<div style="flex:1; display:flex; flex-direction:column; gap:6px;" onclick="openTicketModal(\'' + esc(t.ticket_number) + '\')">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<strong style="color:#fca5a5;">' + esc(t.ticket_number) + '</strong>' +
+            statusBadge(t.status) +
+            '<span class="plat-pill">' + esc(sourceLabel(t.source)) + '</span>' +
+            '<span class="plat-pill">' + esc(t.platform.toUpperCase()) + '</span>' +
+            (t.duplicate_count > 0 ? '<span class="st-badge st-awaiting_evidence">⚠️ ' + t.duplicate_count + ' Dupe(s)</span>' : '') +
+          '</div>' +
+          '<span style="font-size:0.78rem;color:var(--muted);">' + esc(fmtDate(t.created_at)) + '</span>' +
         '</div>' +
-        '<span style="font-size:0.78rem;color:var(--muted);">' + esc(fmtDate(t.created_at)) + '</span>' +
-      '</div>' +
-      '<div style="font-weight:750;font-size:0.94rem;">' + esc(t.category) + ' — ' + esc(t.target_name || t.target_id) + ' <code class="code-pill">' + esc(t.target_id) + '</code></div>' +
-      '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);">' +
-        '<span>Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong></span>' +
-        '<span>Assigned: <strong>' + esc(t.assigned_reviewer_name || "Unassigned") + '</strong></span>' +
-        '<span>📸 ' + t.evidence_count + '</span>' +
-        '<span>💬 ' + t.message_count + '</span>' +
+        '<div style="font-weight:750;font-size:0.94rem;">' + esc(t.category) + ' — ' + esc(t.target_name || t.target_id) + ' <code class="code-pill">' + esc(t.target_id) + '</code></div>' +
+        '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);">' +
+          '<span>Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong></span>' +
+          '<span>Assigned: <strong>' + esc(t.assigned_reviewer_name || "Unassigned") + '</strong></span>' +
+          '<span>📸 ' + t.evidence_count + '</span>' +
+          '<span>💬 ' + t.message_count + '</span>' +
+        '</div>' +
       '</div>' +
     '</div>';
   }).join("");
 }
 
-// =========================================================================
-// BAITNET INTERACTIVE SCAM GRAPH (CANVAS + TOUCH + SYNDICATE CLUSTERS)
-// =========================================================================
-function resizeBaitNetCanvas() {
-  const canvas = document.getElementById("baitnet-canvas");
-  if (!canvas || !canvas.parentElement) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.parentElement.clientWidth || 600;
-  const h = canvas.parentElement.clientHeight || 460;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  drawBaitNetGraph();
-}
-
-window.addEventListener("resize", function() {
-  if (document.getElementById("rev-sub-graph").style.display !== "none") {
-    resizeBaitNetCanvas();
-  }
-});
-
+// BAITNET SCAM GRAPH
 async function loadScamGraph(centerProfileId) {
   if (!currentToken) return;
   const q = document.getElementById("graph-search").value.trim();
@@ -515,6 +556,12 @@ function runGraphLayoutSteps(steps) {
 function drawBaitNetGraph() {
   const canvas = document.getElementById("baitnet-canvas");
   if (!canvas) return;
+
+  const activeFilters = {};
+  document.querySelectorAll(".g-filter").forEach(function(cb) {
+    activeFilters[cb.dataset.gtype] = cb.checked;
+  });
+
   const ctx = canvas.getContext("2d");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = canvas.width / dpr;
@@ -531,6 +578,7 @@ function drawBaitNetGraph() {
     const s = graphNodeMap[e.source];
     const t = graphNodeMap[e.target];
     if (!s || !t) continue;
+    if (activeFilters[s.type] === false || activeFilters[t.type] === false) continue;
     const dimmed = graphHighlightSet && !(graphHighlightSet.has(s.key) && graphHighlightSet.has(t.key));
     ctx.strokeStyle = dimmed ? "rgba(148,163,184,0.07)" : "rgba(148,163,184,0.32)";
     ctx.lineWidth = dimmed ? 1 : 1.4;
@@ -542,6 +590,7 @@ function drawBaitNetGraph() {
 
   for (let i = 0; i < graphNodes.length; i++) {
     const n = graphNodes[i];
+    if (activeFilters[n.type] === false) continue;
     const dimmed = graphHighlightSet && !graphHighlightSet.has(n.key);
     ctx.globalAlpha = dimmed ? 0.18 : 1;
     ctx.fillStyle = NODE_COLORS[n.type] || "#94a3b8";
@@ -576,8 +625,14 @@ function screenToGraph(clientX, clientY) {
 }
 
 function hitTestGraphNode(gx, gy) {
+  const activeFilters = {};
+  document.querySelectorAll(".g-filter").forEach(function(cb) {
+    activeFilters[cb.dataset.gtype] = cb.checked;
+  });
+
   for (let i = graphNodes.length - 1; i >= 0; i--) {
     const n = graphNodes[i];
+    if (activeFilters[n.type] === false) continue;
     const dx = gx - n.x;
     const dy = gy - n.y;
     if (dx * dx + dy * dy <= (n.r + 6) * (n.r + 6)) return n;
@@ -659,17 +714,40 @@ function bindBaitNetEvents() {
   }, { passive: false });
 }
 
-// =========================================================================
-// BLACKLIST DIRECTORY & FULL SCAMMER PROFILES
-// =========================================================================
-function toggleManualBlacklistBox() {
-  const box = document.getElementById("manual-bl-box");
-  box.style.display = box.style.display === "none" ? "block" : "none";
+// BLACKLIST DIRECTORY & WEBSITES SIDEBAR
+async function loadBlacklistedDomainsSidebar() {
+  const box = document.getElementById("bl-domains-sidebar");
+  box.innerHTML = '<div style="color:var(--muted); font-size:0.8rem;">Loading domains...</div>';
+  const res = await fetch(API_BASE + "/api/public-radar").catch(() => null);
+  if (!res || !res.ok) {
+    box.innerHTML = '<div style="color:#f87171; font-size:0.8rem;">Could not load domains.</div>';
+    return;
+  }
+  const data = await res.json();
+  allDomainsCache = data.top_domains || [];
+  renderBlacklistedDomainsSidebar(allDomainsCache);
 }
 
-function debouncedProfiles() {
-  clearTimeout(profilesTimer);
-  profilesTimer = setTimeout(loadReviewerProfiles, 250);
+function filterBlacklistedDomains(q) {
+  q = q.toLowerCase().trim();
+  const filtered = allDomainsCache.filter(function(d) {
+    return !q || d.domain.toLowerCase().includes(q);
+  });
+  renderBlacklistedDomainsSidebar(filtered);
+}
+
+function renderBlacklistedDomainsSidebar(list) {
+  const box = document.getElementById("bl-domains-sidebar");
+  if (!list.length) {
+    box.innerHTML = '<div style="color:var(--muted); font-size:0.8rem;">No matching domains found.</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(d) {
+    return '<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 8px; background:#0d121d; border-radius:6px;">' +
+      '<code class="code-pill" style="font-size:0.76rem;">' + esc(d.domain) + '</code>' +
+      '<span style="font-size:0.72rem; color:#fca5a5; font-weight:700;">' + d.linked_profiles + ' hit(s)</span>' +
+    '</div>';
+  }).join("");
 }
 
 async function loadReviewerProfiles() {
@@ -692,25 +770,25 @@ async function loadReviewerProfiles() {
   grid.innerHTML = list.map(function(u) {
     const initials = (u.display_name || "BB").slice(0, 2).toUpperCase();
     const pfp = u.avatar_url
-      ? '<img src="' + esc(u.avatar_url) + '" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #ef4444;" />'
-      : '<div class="srv-pill-fb" style="width:42px;height:42px;border:2px solid #ef4444;">' + esc(initials) + '</div>';
+      ? '<img src="' + esc(u.avatar_url) + '" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #ef4444;" />'
+      : '<div class="srv-pill-fb" style="width:40px;height:40px;border:2px solid #ef4444;">' + esc(initials) + '</div>';
     const accBadges = (u.linked_accounts || []).map(function(a) {
       return '<span class="plat-pill">' + esc(a.platform.toUpperCase()) + ': ' + esc(a.account_name || a.account_id) + '</span>';
     }).join("");
-    return '<div style="background:#080b11;border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;cursor:pointer;" onclick="openScammerProfile(' + u.id + ')">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
-        '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+    return '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;" onclick="openScammerProfile(' + u.id + ')">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<div style="display:flex;align-items:center;gap:8px;min-width:0;">' +
           pfp +
           '<div style="min-width:0;">' +
-            '<div style="font-weight:800;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.display_name) + '</div>' +
-            '<code class="code-pill" style="font-size:0.74rem;">' + esc(u.primary_key) + '</code>' +
+            '<div style="font-weight:800;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.display_name) + '</div>' +
+            '<code class="code-pill" style="font-size:0.72rem;">' + esc(u.primary_key) + '</code>' +
           '</div>' +
         '</div>' +
-        '<span class="threat-badge">' + u.threat_score + '/100</span>' +
+        '<span class="threat-badge" style="font-size:0.75rem;">' + u.threat_score + '/100</span>' +
       '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + (accBadges || '<span style="color:var(--muted);font-size:0.75rem;">No linked accounts</span>') + '</div>' +
-      '<div style="font-size:0.83rem;color:#e2e8f0;background:#0d121d;padding:8px 10px;border-radius:8px;overflow-wrap:anywhere;">' + esc(u.primary_reason) + '</div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + (accBadges || '<span style="color:var(--muted);font-size:0.72rem;">No linked accounts</span>') + '</div>' +
+      '<div style="font-size:0.8rem;color:#e2e8f0;background:#0d121d;padding:7px 9px;border-radius:7px;overflow-wrap:anywhere;">' + esc(u.primary_reason) + '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);">' +
         '<span>' + (u.source_ticket_number ? 'Ticket: ' + esc(u.source_ticket_number) : 'Legacy / Direct') + '</span>' +
         '<span>Status: ' + esc(u.status.toUpperCase()) + ' • View Profile →</span>' +
       '</div>' +
@@ -718,6 +796,7 @@ async function loadReviewerProfiles() {
   }).join("");
 }
 
+// PROFILE MODAL
 function closeProfileModal() {
   document.getElementById("profile-modal").classList.remove("open");
   revokeBlobUrls();
@@ -761,7 +840,7 @@ async function openScammerProfile(profileRef) {
         const url = safeUrl(a.profile_url);
         return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#0d121d;border-radius:8px;font-size:0.83rem;">' +
           '<div><strong style="color:#93c5fd;">[' + esc(a.platform.toUpperCase()) + ']</strong> <code class="code-pill">' + esc(a.account_id) + '</code> ' +
-          (a.account_name ? '<span>(' + esc(a.account_name) + ')</span>' : '') +
+          (a.account_name ? '(' + esc(a.account_name) + ')' : '') +
           (url ? ' <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#60a5fa;">↗</a>' : '') +
           '</div>' +
           '<button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;min-height:24px;color:#f87171;" onclick="removeProfileLinkedAccount(' + p.id + ', ' + a.id + ')">✕</button>' +
@@ -909,95 +988,4 @@ async function loadAuditLogs() {
       '<div style="color:var(--muted);font-size:0.76rem;">' + esc(fmtDate(a.created_at)) + '</div>' +
     '</div>';
   }).join("") : '<div style="color:var(--muted);">No audit entries found.</div>';
-}
-
-// OWNER TOOLS
-async function checkOwnerAccess() {
-  const res = await fetch(API_BASE + "/api/blacklist", {
-    headers: { Authorization: "Bearer " + currentToken }
-  }).catch(() => null);
-  if (!res || !res.ok) return;
-  const rows = await res.json();
-  document.getElementById("sb-owner-wrap").style.display = "block";
-  document.getElementById("rev-owner-embed-box").style.display = "block";
-  document.getElementById("bl-list").innerHTML = rows.length ? rows.map(function(r) {
-    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;">' +
-      '<span><strong style="color:#fca5a5;">[' + esc(r.platform.toUpperCase()) + ']</strong> <code class="code-pill">' + esc(r.target_id) + '</code> — ' + esc(r.reason || 'No reason') + '</span>' +
-      '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
-        '<strong style="color:#f87171;">' + r.score + '/100</strong>' +
-        '<button class="btn btn-ghost btn-sm" style="padding:4px 9px;color:#f87171;" onclick="deleteBlacklistEntry(' + r.id + ')">🗑️</button>' +
-      '</div>' +
-    '</div>';
-  }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';
-}
-
-async function addBlacklistEntry() {
-  const target_id = document.getElementById("bl-target").value.trim();
-  if (!target_id) return;
-  const res = await fetch(API_BASE + "/api/blacklist", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-    body: JSON.stringify({
-      platform: document.getElementById("bl-platform").value,
-      target_id: target_id,
-      score: parseInt(document.getElementById("bl-score").value, 10) || 95,
-      reason: document.getElementById("bl-reason").value.trim()
-    })
-  });
-  if (res.ok) {
-    document.getElementById("bl-target").value = "";
-    document.getElementById("bl-reason").value = "";
-    checkOwnerAccess();
-    loadPublicStats();
-    loadPublicRadar();
-  }
-}
-
-async function deleteBlacklistEntry(id) {
-  const res = await fetch(API_BASE + "/api/blacklist/" + id, {
-    method: "DELETE",
-    headers: { Authorization: "Bearer " + currentToken }
-  });
-  if (res.ok) {
-    checkOwnerAccess();
-    loadPublicStats();
-    loadPublicRadar();
-  }
-}
-
-async function sendOwnerEmbed() {
-  const status = document.getElementById("emb-status");
-  const channel_id = document.getElementById("emb-chan").value.trim();
-  const title = document.getElementById("emb-title").value.trim();
-  const description = document.getElementById("emb-desc").value.trim();
-  if (!channel_id || !title || !description) {
-    status.style.color = "#fbbf24";
-    status.textContent = "⚠️ Channel ID, Title, and Message are required.";
-    return;
-  }
-  status.style.color = "#94a3b8";
-  status.textContent = "⏳ Sending embed to Discord...";
-  const res = await fetch(API_BASE + "/api/owner/announce", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-    body: JSON.stringify({
-      channel_id: channel_id,
-      ping: document.getElementById("emb-ping").value,
-      title: title,
-      color: document.getElementById("emb-color").value,
-      description: description,
-      footer: document.getElementById("emb-footer").value.trim(),
-      image_url: document.getElementById("emb-img").value.trim()
-    })
-  });
-  if (res.ok) {
-    status.style.color = "#34d399";
-    status.textContent = "✅ Embed sent to Discord!";
-    document.getElementById("emb-title").value = "";
-    document.getElementById("emb-desc").value = "";
-  } else {
-    const err = await res.json().catch(() => ({}));
-    status.style.color = "#f87171";
-    status.textContent = "❌ " + (err.detail || "Failed to send embed.");
-  }
 }

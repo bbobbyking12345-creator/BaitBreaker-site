@@ -53,7 +53,7 @@
         <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
         <div class="pill">🚨 Snap the hook before you take the bait.</div>
         <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-        <p>Scan suspicious messages and images, map scam rings with BaitNet, check Discord, Roblox, Steam, FiveM, and Valorant accounts, and protect your server 24/7.</p>
+        <p>Scan suspicious messages and images, map scam rings with BaitNet, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites, and protect your server 24/7.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
           <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
@@ -63,18 +63,9 @@
       </div>
 
       <div class="live-stats-grid">
-        <div class="stat-box">
-          <div class="stat-num" id="pub-servers">—</div>
-          <div class="stat-lbl">🛡️ Servers Protected</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="pub-members">—</div>
-          <div class="stat-lbl">👥 Members Covered</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="pub-blacklisted" style="color:#f87171;">—</div>
-          <div class="stat-lbl">🚨 Threats Blacklisted</div>
-        </div>
+        <div class="stat-box"><div class="stat-num" id="pub-servers">—</div><div class="stat-lbl">🛡️ Servers Protected</div></div>
+        <div class="stat-box"><div class="stat-num" id="pub-members">—</div><div class="stat-lbl">👥 Members Covered</div></div>
+        <div class="stat-box"><div class="stat-num" id="pub-blacklisted" style="color:#f87171;">—</div><div class="stat-lbl">🚨 Threats Blacklisted</div></div>
       </div>
 
       <div class="marquee-wrap" id="pub-marquee-wrap" style="display:none;">
@@ -83,12 +74,12 @@
 
       <div class="panel-card" style="max-width:920px; margin:22px auto 0; border-color:rgba(88,101,242,0.4);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div style="font-weight:850; font-size:1.03rem;">🔍 INSTANT SCAM &amp; BLACKLIST CHECKER</div>
-          <div style="font-size:0.78rem; color:var(--muted);">Verify Discord, Roblox, Steam, FiveM, or Valorant IDs before trading</div>
+          <div style="font-weight:850; font-size:1.03rem;">🔍 INSTANT SCAM &amp; WEBSITE CHECKER</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Verify Discord, Roblox, Steam, FiveM, Valorant, or suspicious website URLs</div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="pub-check-input" class="mod-input" style="flex:1; min-width:200px;" placeholder="Paste Discord ID, Roblox ID, Steam ID, FiveM, or Riot Name#TAG..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
-          <button class="btn btn-primary" onclick="runPublicCheck()">🔍 Check ID</button>
+          <input type="text" id="pub-check-input" class="mod-input" style="flex:1; min-width:200px;" placeholder="Paste Discord ID, Roblox ID, Steam ID, Riot Name#TAG, or Website URL..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
+          <button class="btn btn-primary" onclick="runPublicCheck()">🔍 Check ID / URL</button>
         </div>
         <div id="pub-check-result" style="margin-top:12px;"></div>
       </div>
@@ -115,15 +106,30 @@
           <div style="font-weight:850; font-size:1.03rem;">🚨 LIVE GLOBAL BLACKLIST FEED</div>
           <div style="font-size:0.78rem; color:#34d399; font-weight:700;">● Synced Live with Threat DB</div>
         </div>
-        <div class="threat-badges" id="pub-threat-badges">
-          <span class="threat-badge">⏳ Loading live threat intelligence...</span>
-        </div>
+        <div class="threat-badges" id="pub-threat-badges"><span class="threat-badge">⏳ Loading live threat intelligence...</span></div>
         <div class="threat-feed-list" id="pub-threat-list"></div>
+      </div>
+
+      <div class="showcase-grid">
+        <a href="#" onclick="openShowcaseVideo(event)" class="phone-video" style="background:#090d16;">
+          <img src="logo.png" alt="Showcase" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.45);" />
+          <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <div style="width:68px; height:68px; border-radius:50%; background:rgba(239,68,68,0.92); display:grid; place-items:center; font-size:1.6rem; color:#fff;">▶</div>
+            <div style="margin-top:12px; font-weight:700; font-size:0.9rem; background:rgba(0,0,0,0.65); padding:5px 12px; border-radius:999px;">Watch on TikTok</div>
+          </div>
+        </a>
+        <div>
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Scam DM to Verified Ticket &amp; Scam Graph</h3>
+          <div class="step-item"><div class="step-num">1</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> or use our Website Report Form.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div><strong>Central Ticket Queue:</strong> Every submission creates a tracked <code class="code-pill">#BB-00001</code> ticket with protected screenshot evidence.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>BaitNet Scam Graph &amp; Alt Detection:</strong> Links alt accounts, phishing domains, and avatar hashes into visual scam rings.</div></div>
+          <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Kick:</strong> Flagged joins and syndicate alts trigger instant quarantine and staff review alerts.</div></div>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- TAB 2: REPORT -->
+  <!-- TAB 2: PUBLIC SCAMMER REPORT FORM -->
   <main id="tab-report" class="page-view">
     <div class="container" style="max-width:860px;">
       <div style="margin-bottom:18px;">
@@ -131,13 +137,11 @@
         <h2 style="font-size:1.75rem; font-weight:850;">🚨 Report a Scammer</h2>
         <p style="color:var(--muted); font-size:0.92rem;">All reports create a private tracked ticket (<code class="code-pill">#BB-xxxxx</code>). Only you and authorised Threat Reviewers can view uploaded evidence.</p>
       </div>
-
       <div id="report-locked" class="panel-card" style="text-align:center; padding:36px 20px;">
         <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
         <p style="color:var(--muted); margin-bottom:18px;">Sign in with Discord so we can verify your report, notify you on updates, and let you reply in ticket chat.</p>
         <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
-
       <form id="report-form-card" class="panel-card" style="display:none;" onsubmit="submitWebsiteReport(event)">
         <div class="form-grid-2" style="margin-bottom:14px;">
           <div>
@@ -148,15 +152,14 @@
               <option value="steam">Steam</option>
               <option value="fivem">FiveM / CFX</option>
               <option value="valorant">Valorant</option>
-              <option value="other">Other Platform</option>
+              <option value="other">Website / Other</option>
             </select>
           </div>
           <div>
-            <label class="field-lbl" for="rep-target-id">Suspect User ID / Account ID *</label>
+            <label class="field-lbl" for="rep-target-id">Suspect User ID / Account / Domain *</label>
             <input type="text" id="rep-target-id" class="mod-input" style="width:100%;" placeholder="e.g. 928841219730182184, Roblox ID, SteamID64..." required />
           </div>
         </div>
-
         <div class="form-grid-2" style="margin-bottom:14px;">
           <div>
             <label class="field-lbl" for="rep-target-name">Suspect Username / Display Name</label>
@@ -180,24 +183,20 @@
             </select>
           </div>
         </div>
-
         <div id="rep-custom-cat-wrap" style="display:none; margin-bottom:14px;">
           <label class="field-lbl" for="rep-custom-cat">Custom Category / Reason *</label>
           <input type="text" id="rep-custom-cat" class="mod-input" style="width:100%;" placeholder="Briefly state the scam or threat type..." maxlength="180" />
         </div>
-
         <div style="margin-bottom:14px;">
           <label class="field-lbl" for="rep-explanation">What Happened? (Detailed Explanation) *</label>
-          <textarea id="rep-explanation" class="mod-textarea" placeholder="Explain clearly what happened, dates/amounts, how they contacted you, or any linked accounts they used..." required></textarea>
+          <textarea id="rep-explanation" class="mod-textarea" placeholder="Explain clearly what happened, dates/amounts, how they contacted you, or any linked accounts..." required></textarea>
         </div>
-
         <div style="margin-bottom:14px;">
           <label class="field-lbl" for="rep-links">Supporting Links (Optional, one per line)</label>
           <textarea id="rep-links" class="mod-textarea" style="min-height:66px;" placeholder="https://... (phishing links, profile URLs, clip links)"></textarea>
         </div>
-
         <div style="margin-bottom:16px;">
-          <label class="field-lbl">Screenshot Proof (Max 5 images, 5 MB each — Encrypted/Private to Threat Team)</label>
+          <label class="field-lbl">Screenshot Proof (Max 5 images, 5 MB each — Private to Threat Team)</label>
           <div class="upload-box" onclick="document.getElementById('rep-files').click()">
             <div style="font-weight:700; font-size:0.9rem;">📸 Click to attach screenshots</div>
             <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">PNG, JPG, WEBP, or GIF</div>
@@ -205,7 +204,6 @@
           </div>
           <div id="rep-file-chips" class="file-chips"></div>
         </div>
-
         <div id="rep-submit-status" style="margin-bottom:12px; font-size:0.88rem; font-weight:650;"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="submit" id="rep-submit-btn" class="btn btn-danger">📨 Submit Report Ticket</button>
@@ -226,13 +224,11 @@
         </div>
         <button class="btn btn-danger btn-sm" onclick="switchTab('report')">+ New Scammer Report</button>
       </div>
-
       <div id="mytickets-locked" class="panel-card" style="text-align:center; padding:36px 20px;">
         <h3 style="margin-bottom:8px;">🔒 Discord Login Required</h3>
         <p style="color:var(--muted); margin-bottom:18px;">Sign in with Discord to view and reply to your submitted report tickets.</p>
         <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
-
       <div id="mytickets-unlocked" style="display:none;">
         <div id="mytickets-list" style="display:flex; flex-direction:column; gap:12px;"></div>
       </div>
@@ -250,11 +246,30 @@
     </div>
   </main>
 
-  <!-- TAB 5: TERMS -->
+  <!-- TAB 5: TERMS & POLICIES -->
   <main id="tab-legal" class="page-view">
     <div class="container" style="max-width:860px;">
       <h2 style="font-size:1.75rem; margin-bottom:8px;">Terms, Privacy &amp; Code of Conduct</h2>
       <p style="color:var(--muted); margin-bottom:20px;">Official BaitBreaker policies, data practices, and reporting standards.</p>
+      <div class="legal-card">
+        <h3>📄 BaitBreaker — Terms of Service</h3>
+        <p><strong>Acceptance:</strong> By inviting BaitBreaker or using its features, you agree to these terms.</p>
+        <p><strong>Purpose &amp; Use:</strong> BaitBreaker assists in identifying reported scammers across Discord, Roblox, Steam, FiveM, and Valorant. It provides warnings only and is not liable for any losses.</p>
+        <ul style="padding-left:20px; margin-bottom:10px;">
+          <li>All reports must include valid evidence — screenshots, logs, or proof of transaction</li>
+          <li>False or malicious reports are strictly prohibited and may result in a service ban</li>
+          <li>Server owners remain fully responsible for how they act on warnings</li>
+          <li>Users may appeal via our support server with evidence</li>
+        </ul>
+      </div>
+      <div class="legal-card">
+        <h3>📄 BAITBREAKER — PRIVACY POLICY</h3>
+        <p>We collect only minimum required identifiers (Discord, Roblox, Steam, FiveM, Valorant IDs), report evidence, and server config IDs. We never sell your data or collect passwords or unrelated private messages.</p>
+      </div>
+      <div class="legal-card">
+        <h3>📜 BAITBREAKER — CODE OF CONDUCT</h3>
+        <p>Be honest, only submit genuine evidence, respect all users and staff, never share private report evidence publicly, and do not exploit or flood BaitBreaker systems.</p>
+      </div>
     </div>
   </main>
 
@@ -266,7 +281,7 @@
           <div>
             <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">AUTHORISED TEAM WORKSPACE</div>
             <h2 style="margin:2px 0 4px; font-size:1.55rem;">🛡️ Threat Reviewer &amp; BaitNet</h2>
-            <p style="margin:0; color:var(--muted); font-size:0.86rem;">Weekly analytics, central ticket inbox, BaitNet Scam Graph, scammer profiles &amp; audit logs.</p>
+            <p style="margin:0; color:var(--muted); font-size:0.86rem;">Weekly analytics, central ticket inbox, BaitNet Scam Graph, scammer profiles, websites &amp; audit logs.</p>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button id="btn-owner-announcer-toggle" class="btn btn-primary btn-sm" style="display:none;" onclick="toggleOwnerAnnouncer()">📢 Owner Announcer</button>
@@ -287,10 +302,7 @@
       <section id="rev-sub-analytics" class="rev-subsec">
         <div class="panel-card">
           <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-            <div>
-              <h3 style="margin-bottom:4px;">📅 Weekly Reporting Overview</h3>
-              <div id="an-period-lbl" style="font-size:0.84rem; color:var(--muted);">Loading period...</div>
-            </div>
+            <div><h3 style="margin-bottom:4px;">📅 Weekly Reporting Overview</h3><div id="an-period-lbl" style="font-size:0.84rem; color:var(--muted);">Loading period...</div></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="date" id="an-start" class="mod-input" style="min-width:140px;" />
               <span style="color:var(--muted);">to</span>
@@ -300,7 +312,6 @@
               <button class="btn btn-ghost btn-sm" onclick="setWeekPreset('last')">Last Week</button>
             </div>
           </div>
-
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-val" id="kpi-total">0</div><div class="kpi-lbl">Total Reports</div></div>
             <div class="kpi-card"><div class="kpi-val" id="kpi-queued" style="color:#fbbf24;">0</div><div class="kpi-lbl">Queued</div></div>
@@ -310,31 +321,20 @@
             <div class="kpi-card"><div class="kpi-val" id="kpi-dismissed" style="color:#94a3b8;">0</div><div class="kpi-lbl">Dismissed</div></div>
           </div>
           <div id="an-merged-note" style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;"></div>
-
           <div class="analytics-2col">
-            <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;">
-              <h4 style="margin-bottom:10px; font-size:0.95rem;">🏷️ Most Common Report Reasons</h4>
-              <div id="an-top-reasons" style="display:flex; flex-direction:column; gap:8px;"></div>
-            </div>
-            <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;">
-              <h4 style="margin-bottom:10px; font-size:0.95rem;">📡 Report Sources</h4>
-              <div id="an-sources" style="display:flex; flex-direction:column; gap:8px;"></div>
-            </div>
+            <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;"><h4 style="margin-bottom:10px; font-size:0.95rem;">🏷️ Most Common Report Reasons</h4><div id="an-top-reasons" style="display:flex; flex-direction:column; gap:8px;"></div></div>
+            <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;"><h4 style="margin-bottom:10px; font-size:0.95rem;">📡 Report Sources</h4><div id="an-sources" style="display:flex; flex-direction:column; gap:8px;"></div></div>
           </div>
-
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;">
-            <h4 style="margin-bottom:10px; font-size:0.95rem;">🧑‍⚖️ Reviewer Workload &amp; Performance</h4>
-            <div id="an-workload" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;"></div>
-          </div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;"><h4 style="margin-bottom:10px; font-size:0.95rem;">🧑‍⚖️ Reviewer Workload &amp; Performance</h4><div id="an-workload" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;"></div></div>
         </div>
       </section>
 
-      <!-- SUB-VIEW 2: INBOX (WITH BULK DELETE) -->
+      <!-- SUB-VIEW 2: TICKET INBOX + REAL BULK DELETE & PURGE -->
       <section id="rev-sub-inbox" class="rev-subsec" style="display:none;">
         <div class="panel-card">
           <div class="filter-bar" style="justify-content:space-between;">
             <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1; align-items:center;">
-              <input type="text" id="inb-q" class="mod-input" style="flex:1; min-width:180px;" placeholder="🔎 Search #BB-xxxxx, target ID, name..." oninput="debouncedInbox()" />
+              <input type="text" id="inb-q" class="mod-input" style="flex:1; min-width:170px;" placeholder="🔎 Search #BB-xxxxx, target ID, name..." oninput="debouncedInbox()" />
               <select id="inb-status" class="mod-select" onchange="loadReviewerInbox()">
                 <option value="">All Statuses</option>
                 <option value="queued">🟡 Queued</option>
@@ -348,40 +348,45 @@
                 <option value="website">🌐 Website</option>
                 <option value="discord_report">📩 /report</option>
                 <option value="autoscan">🤖 AutoScan</option>
+                <option value="github_import">📦 GitHub Import</option>
               </select>
               <select id="inb-assigned" class="mod-select" onchange="loadReviewerInbox()">
                 <option value="">All Assignees</option>
                 <option value="unassigned">Unassigned Only</option>
               </select>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button class="btn btn-danger btn-sm" onclick="bulkDeleteSelectedTickets()">🗑️ Delete Selected</button>
+              <select id="inb-purge-mode" class="mod-select" style="min-width:150px;">
+                <option value="">Bulk Purge...</option>
+                <option value="github_import">🧹 Purge All GitHub Imports</option>
+                <option value="dismissed">🧹 Purge All Dismissed</option>
+                <option value="all_queued">⚠️ Purge All Queued</option>
+              </select>
+              <button class="btn btn-warn btn-sm" onclick="purgeTicketsByMode()">Run Purge</button>
               <button class="btn btn-ghost btn-sm" onclick="loadReviewerInbox()">↻ Refresh</button>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:0.82rem; color:var(--muted);">
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-              <input type="checkbox" id="inb-select-all" onchange="toggleSelectAllTickets(this)" /> Select All Visible
-            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="inb-select-all" onchange="toggleSelectAllTickets(this)" /> Select All Visible</label>
             <span id="inb-selected-count" style="margin-left:10px; font-weight:700; color:#fca5a5;"></span>
           </div>
           <div id="inb-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </section>
 
-      <!-- SUB-VIEW 3: GRAPH (WITH NODE FILTERS) -->
+      <!-- SUB-VIEW 3: BAITNET SCAM GRAPH -->
       <section id="rev-sub-graph" class="rev-subsec" style="display:none;">
         <div class="panel-card">
           <div class="filter-bar">
             <input type="text" id="graph-search" class="mod-input" style="flex:1; min-width:190px;" placeholder="🔎 Focus graph on username, ID, domain, or server..." onkeydown="if(event.key==='Enter') loadScamGraph()" />
-            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.83rem; color:var(--muted); cursor:pointer;">
-              <input type="checkbox" id="graph-tactics" onchange="loadScamGraph()" /> Include Tactics
-            </label>
-            <button class="btn btn-primary btn-sm" onclick="loadScamGraph()">🕸️ Search Graph</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.83rem; color:var(--muted); cursor:pointer;"><input type="checkbox" id="graph-tactics" onchange="loadScamGraph()" /> Include Tactics</label>
+            <button class="btn btn-primary btn-sm" onclick="loadScamGraph()">🕸️ Search</button>
+            <button class="btn btn-ghost btn-sm" onclick="zoomGraph(1.2)">＋</button>
+            <button class="btn btn-ghost btn-sm" onclick="zoomGraph(0.8)">－</button>
             <button class="btn btn-ghost btn-sm" onclick="resetGraphFilter()">Reset</button>
-            <button class="btn btn-ghost btn-sm" onclick="rebuildScamGraph()">↻ Rebuild Index</button>
+            <button class="btn btn-ghost btn-sm" onclick="rebuildScamGraph()">↻ Rebuild</button>
           </div>
-
           <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px; padding:8px 12px; background:#080b11; border:1px solid var(--border); border-radius:10px; font-size:0.82rem;">
             <span style="font-weight:750; color:var(--muted);">Show Nodes:</span>
             <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:#ef4444;"><input type="checkbox" class="g-filter" data-gtype="profile" checked onchange="drawBaitNetGraph()" /> Profiles</label>
@@ -391,9 +396,7 @@
             <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:#ec4899;"><input type="checkbox" class="g-filter" data-gtype="avatar" checked onchange="drawBaitNetGraph()" /> Avatars</label>
             <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:#64748b;"><input type="checkbox" class="g-filter" data-gtype="tactic" onchange="drawBaitNetGraph()" /> Tactics</label>
           </div>
-
           <div id="graph-meta-lbl" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Drag nodes, scroll/pinch to zoom, or tap any node to inspect connections.</div>
-
           <div class="graph-layout">
             <div class="graph-canvas-wrap">
               <canvas id="baitnet-canvas"></canvas>
@@ -402,52 +405,33 @@
                 <span class="leg-dot"><i style="background:#3b82f6;"></i>Account</span>
                 <span class="leg-dot"><i style="background:#f59e0b;"></i>Domain</span>
                 <span class="leg-dot"><i style="background:#a855f7;"></i>Server</span>
-                <span class="leg-dot"><i style="background:#ec4899;"></i>Avatar Hash</span>
+                <span class="leg-dot"><i style="background:#ec4899;"></i>Avatar</span>
               </div>
             </div>
-
             <div style="display:flex; flex-direction:column; gap:12px;">
-              <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:13px;">
-                <div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">🎯 Selected Node Inspector</div>
-                <div id="graph-inspector" style="font-size:0.83rem; color:var(--muted);">Tap or click any node in the graph to inspect its links.</div>
-              </div>
-              <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:13px;">
-                <div style="font-size:0.76rem; font-weight:800; color:#fca5a5; text-transform:uppercase; margin-bottom:8px;">💍 Detected Syndicate Rings</div>
-                <div id="graph-clusters-list" style="display:flex; flex-direction:column; gap:8px; max-height:290px; overflow-y:auto;"></div>
-              </div>
+              <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:13px;"><div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">🎯 Selected Node Inspector</div><div id="graph-inspector" style="font-size:0.83rem; color:var(--muted);">Tap or click any node in the graph to inspect its links.</div></div>
+              <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:13px;"><div style="font-size:0.76rem; font-weight:800; color:#fca5a5; text-transform:uppercase; margin-bottom:8px;">💍 Detected Syndicate Rings</div><div id="graph-clusters-list" style="display:flex; flex-direction:column; gap:8px; max-height:290px; overflow-y:auto;"></div></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SUB-VIEW 4: PROFILES & WEBSITES SIDEBAR -->
+      <!-- SUB-VIEW 4: BLACKLIST DIRECTORY (SEPARATED PROFILES VS WEBSITES SIDEBAR) -->
       <section id="rev-sub-profiles" class="rev-subsec" style="display:none;">
         <div id="rev-owner-embed-box" class="panel-card" style="display:none; border-color:rgba(88,101,242,0.45); margin-bottom:18px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <h3 style="margin:0; font-size:1.05rem;">📢 Owner Custom Embed Announcer</h3>
-              <span class="plat-pill" style="background:rgba(88,101,242,0.18); color:#a5b4fc;">🔒 Owner Only</span>
-            </div>
+            <div style="display:flex; align-items:center; gap:8px;"><h3 style="margin:0; font-size:1.05rem;">📢 Owner Custom Embed Announcer</h3><span class="plat-pill" style="background:rgba(88,101,242,0.18); color:#a5b4fc;">🔒 Owner Only</span></div>
             <button class="btn btn-ghost btn-sm" onclick="toggleOwnerAnnouncer()">✕ Minimize</button>
           </div>
           <div class="form-grid-2" style="margin-bottom:10px;">
             <input type="text" id="emb-chan" class="mod-input" style="width:100%;" placeholder="Target Channel ID (e.g. 157635...)" />
-            <select id="emb-ping" class="mod-select" style="width:100%;">
-              <option value="">No Ping</option>
-              <option value="@everyone">@everyone</option>
-              <option value="@here">@here</option>
-            </select>
+            <select id="emb-ping" class="mod-select" style="width:100%;"><option value="">No Ping</option><option value="@everyone">@everyone</option><option value="@here">@here</option></select>
           </div>
           <div class="form-grid-2" style="margin-bottom:10px;">
             <input type="text" id="emb-title" class="mod-input" style="width:100%;" placeholder="Embed Title (e.g. 🚀 BaitBreaker Update)" />
-            <select id="emb-color" class="mod-select" style="width:100%;">
-              <option value="#ef4444">🔴 Red (Alert)</option>
-              <option value="#10b981">🟢 Green (Online)</option>
-              <option value="#f59e0b">🟡 Amber (Notice)</option>
-              <option value="#5865f2">🔵 Blurple (Update)</option>
-            </select>
+            <select id="emb-color" class="mod-select" style="width:100%;"><option value="#ef4444">🔴 Red (Alert)</option><option value="#10b981">🟢 Green (Online)</option><option value="#f59e0b">🟡 Amber (Notice)</option><option value="#5865f2">🔵 Blurple (Update)</option></select>
           </div>
-          <textarea id="emb-desc" class="mod-textarea" style="margin-bottom:10px;" placeholder="Write your update message here (supports Discord **bold**, bullet points, links)..."></textarea>
+          <textarea id="emb-desc" class="mod-textarea" style="margin-bottom:10px;" placeholder="Write your update message here..."></textarea>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
             <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
@@ -456,50 +440,57 @@
           <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
         </div>
 
-        <div style="display:grid; grid-template-columns: minmax(0, 1fr) 290px; gap:16px; align-items:start;">
+        <div class="directory-split">
           <div class="panel-card" style="margin-bottom:0;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-              <div>
-                <h3 style="margin-bottom:2px;">🚨 Scammer Profiles &amp; Accounts</h3>
-                <p style="color:var(--muted); font-size:0.83rem;">Verified Discord, Roblox, Steam, FiveM, and Valorant scam accounts.</p>
-              </div>
+              <div><h3 style="margin-bottom:2px;">🚨 Blacklisted Scammers &amp; Accounts</h3><p style="color:var(--muted); font-size:0.83rem;">Categorised by platform with pagination (users/IDs only — websites are in the side panel).</p></div>
               <button class="btn btn-danger btn-sm" onclick="toggleManualBlacklistBox()">+ Manual Blacklist</button>
             </div>
-
             <div id="manual-bl-box" style="display:none; background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
               <div style="font-weight:750; margin-bottom:10px; font-size:0.9rem;">Direct Reviewer Blacklist Entry</div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <select id="rev-platform" class="mod-select">
-                  <option value="discord">Discord ID</option>
-                  <option value="roblox">Roblox ID</option>
-                  <option value="steam">Steam ID</option>
-                  <option value="fivem">FiveM ID</option>
-                  <option value="valorant">Valorant Riot ID</option>
+                  <option value="discord">Discord ID</option><option value="roblox">Roblox ID</option><option value="steam">Steam ID</option><option value="fivem">FiveM ID</option><option value="valorant">Valorant Riot ID</option><option value="other">Website / Domain</option>
                 </select>
-                <input type="text" id="rev-target" class="mod-input" style="flex:1;" placeholder="Target User / Account ID..." />
+                <input type="text" id="rev-target" class="mod-input" style="flex:1;" placeholder="Target User ID or Domain..." />
                 <input type="number" id="rev-score" class="mod-input" style="width:85px;" value="95" min="1" max="100" />
                 <input type="text" id="rev-reason" class="mod-input" style="flex:2;" placeholder="Scam / threat reason..." />
-                <button class="btn btn-danger btn-sm" onclick="reviewerAddBlacklist()">🚨 Blacklist ID</button>
+                <button class="btn btn-danger btn-sm" onclick="reviewerAddBlacklist()">🚨 Blacklist</button>
               </div>
             </div>
-
             <div class="filter-bar">
-              <input type="text" id="rev-search" class="mod-input" style="flex:1;" placeholder="🔎 Search usernames, IDs, Roblox, Steam, FiveM, Valorant..." oninput="debouncedProfiles()" />
-              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--muted); cursor:pointer;">
-                <input type="checkbox" id="rev-include-removed" onchange="loadReviewerProfiles()" /> Show Removed
-              </label>
+              <select id="rev-plat-filter" class="mod-select" onchange="profilesPage=1; loadReviewerProfiles()">
+                <option value="">All Account Platforms</option>
+                <option value="discord">💬 Discord</option>
+                <option value="roblox">🧱 Roblox</option>
+                <option value="steam">🎮 Steam</option>
+                <option value="fivem">🏎️ FiveM</option>
+                <option value="valorant">🎯 Valorant</option>
+              </select>
+              <input type="text" id="rev-search" class="mod-input" style="flex:1;" placeholder="🔎 Search usernames, IDs, or reason..." oninput="debouncedProfiles()" />
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--muted); cursor:pointer;"><input type="checkbox" id="rev-include-removed" onchange="profilesPage=1; loadReviewerProfiles()" /> Show Removed</label>
             </div>
             <div id="rev-cards-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;"></div>
+            <div class="pager-bar">
+              <button class="btn btn-ghost btn-sm" id="prof-prev" onclick="changeProfilesPage(-1)">← Prev</button>
+              <span id="prof-page-lbl">Page 1</span>
+              <button class="btn btn-ghost btn-sm" id="prof-next" onclick="changeProfilesPage(1)">Next →</button>
+            </div>
           </div>
 
           <div class="panel-card" style="margin-bottom:0; background:#090d16;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <h4 style="font-size:0.98rem; color:#fca5a5;">🌐 Blacklisted Websites</h4>
-              <span id="bl-domains-count" style="font-size:0.75rem; color:var(--muted);">36k+ active</span>
+              <span id="bl-domains-count" style="font-size:0.75rem; color:var(--muted);">0 websites</span>
             </div>
-            <input type="text" id="bl-domain-search" class="mod-input" style="width:100%; font-size:0.8rem; margin-bottom:10px;" placeholder="🔎 Filter domains..." oninput="filterBlacklistedDomains(this.value)" />
-            <div id="bl-domains-sidebar" style="max-height:480px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; font-size:0.8rem;">
-              <div style="color:var(--muted);">Loading blacklisted domains...</div>
+            <input type="text" id="bl-domain-search" class="mod-input" style="width:100%; font-size:0.8rem; margin-bottom:10px;" placeholder="🔎 Search 36k+ websites..." oninput="debouncedDomains()" />
+            <div id="bl-domains-sidebar" style="max-height:460px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; font-size:0.8rem;">
+              <div style="color:var(--muted);">Loading blacklisted websites...</div>
+            </div>
+            <div class="pager-bar">
+              <button class="btn btn-ghost btn-sm" id="dom-prev" onclick="changeDomainsPage(-1)">←</button>
+              <span id="dom-page-lbl">Page 1</span>
+              <button class="btn btn-ghost btn-sm" id="dom-next" onclick="changeDomainsPage(1)">→</button>
             </div>
           </div>
         </div>
@@ -511,11 +502,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h3 style="margin:0;">📜 System &amp; Reviewer Audit Log</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <select id="aud-type" class="mod-select" onchange="loadAuditLogs()">
-                <option value="">All Entities</option>
-                <option value="ticket">Tickets</option>
-                <option value="profile">Scammer Profiles</option>
-              </select>
+              <select id="aud-type" class="mod-select" onchange="loadAuditLogs()"><option value="">All Entities</option><option value="ticket">Tickets</option><option value="profile">Scammer Profiles</option></select>
               <input type="text" id="aud-id" class="mod-input" style="min-width:150px;" placeholder="Filter #BB-00001 or ID..." />
               <button class="btn btn-ghost btn-sm" onclick="loadAuditLogs()">↻ Refresh</button>
             </div>
@@ -537,27 +524,15 @@
       <div id="dash-unlocked" style="display:none;">
         <div id="view-servers">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div>
-              <div style="font-size:0.78rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">DASHBOARD</div>
-              <h2 style="font-size:1.75rem; font-weight:850;">MY SERVERS</h2>
-              <p style="color:var(--muted); font-size:0.9rem;">Servers you own or where you have Manage Server permissions.</p>
-            </div>
+            <div><div style="font-size:0.78rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">DASHBOARD</div><h2 style="font-size:1.75rem; font-weight:850;">MY SERVERS</h2><p style="color:var(--muted); font-size:0.9rem;">Servers you own or where you have Manage Server permissions.</p></div>
             <button class="btn btn-ghost btn-sm" onclick="logoutDiscord()">Logout</button>
           </div>
           <div class="servers-grid" id="servers-grid"></div>
         </div>
         <div id="view-workspace" class="dash-workspace" style="display:none;">
           <aside class="dash-sidebar">
-            <div class="sb-server">
-              <div id="sb-icon" class="sb-fallback">BB</div>
-              <div style="min-width:0; flex:1;">
-                <div id="sb-name" style="font-weight:750; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Server</div>
-                <div style="font-size:0.75rem; color:#34d399;">● BaitBreaker Active</div>
-              </div>
-            </div>
-            <button class="btn btn-ghost btn-sm sb-mobile-toggle" onclick="toggleMobileSidebar()">
-              <span>☰ Server Modules</span><span id="sb-mob-arrow">▼</span>
-            </button>
+            <div class="sb-server"><div id="sb-icon" class="sb-fallback">BB</div><div style="min-width:0; flex:1;"><div id="sb-name" style="font-weight:750; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Server</div><div style="font-size:0.75rem; color:#34d399;">● BaitBreaker Active</div></div></div>
+            <button class="btn btn-ghost btn-sm sb-mobile-toggle" onclick="toggleMobileSidebar()"><span>☰ Server Modules</span><span id="sb-mob-arrow">▼</span></button>
             <div class="dash-sidebar-body" id="dash-sidebar-body">
               <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:10px;" onclick="backToServers()">← Switch Server</button>
               <input type="text" id="sb-filter" class="sb-search" placeholder="Search a module..." oninput="filterSidebar(this.value)" />
@@ -570,132 +545,18 @@
               <div class="sb-cat">Channels &amp; Roles</div>
               <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
               <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Staff &amp; Gate Roles</span><span id="dot-roles" class="dot-off"></span></button>
-              <div id="sb-owner-wrap" style="display:none;">
-                <div class="sb-cat">Owner Admin</div>
-                <button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button>
-              </div>
+              <div id="sb-owner-wrap" style="display:none;"><div class="sb-cat">Owner Admin</div><button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button></div>
             </div>
           </aside>
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:14px; gap:10px;">
-              <div id="save-msg" style="font-size:0.86rem; color:#6ee7b7; font-weight:600;"></div>
-              <button class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button>
-            </div>
-            <div id="sec-overview" class="ws-sec">
-              <div class="panel-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                  <div>
-                    <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">BAITBREAKER SHIELD READINESS</div>
-                    <h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3>
-                  </div>
-                  <div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
-                </div>
-                <div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div>
-                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 5 defense layers configured</div>
-                <div id="ov-matrix" class="status-matrix"></div>
-              </div>
-            </div>
-            <div id="sec-guards" class="ws-sec" style="display:none;">
-              <div class="panel-card">
-                <h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3>
-                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p>
-                <div class="mod-row">
-                  <div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div>
-                  <label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label>
-                </div>
-                <div class="mod-row">
-                  <div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div>
-                  <label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label>
-                </div>
-              </div>
-            </div>
-            <div id="sec-bait" class="ws-sec" style="display:none;">
-              <div class="panel-card">
-                <h3 style="margin-bottom:4px;">🪤 Honeypot Bait Channel Trap</h3>
-                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code>) that normal members ignore.</p>
-                <div class="mod-row">
-                  <div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes messages and punishes scam accounts that post in the trap channel.</div></div>
-                  <label class="switch"><input type="checkbox" id="cfg-bait-enabled" onchange="refreshOverview()" /><span class="slider"></span></label>
-                </div>
-                <div class="mod-row">
-                  <div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div>
-                  <select id="cfg-bait-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
-                </div>
-                <div class="mod-row">
-                  <div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.84rem;">Action taken immediately when someone posts in the trap channel.</div></div>
-                  <select id="cfg-bait-action" class="mod-select">
-                    <option value="quarantine">🔒 Quarantine + Alert Staff</option>
-                    <option value="ban">🔨 Instant Ban + Purge Messages</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div id="sec-welcome" class="ws-sec" style="display:none;">
-              <div class="panel-card">
-                <h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3>
-                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; BaitNet syndicate fingerprints.</p>
-                <div class="mod-row">
-                  <div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.84rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div>
-                  <label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label>
-                </div>
-                <div class="mod-row">
-                  <div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.84rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div>
-                  <label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label>
-                </div>
-              </div>
-            </div>
-            <div id="sec-channels" class="ws-sec" style="display:none;">
-              <div class="panel-card">
-                <h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3>
-                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p>
-                <div class="mod-row">
-                  <div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div>
-                  <select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
-                </div>
-                <div class="mod-row">
-                  <div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div>
-                  <select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
-                </div>
-              </div>
-            </div>
-            <div id="sec-roles" class="ws-sec" style="display:none;">
-              <div class="panel-card">
-                <h3 style="margin-bottom:4px;">🧑‍⚖️ Staff &amp; Gate Roles</h3>
-                <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p>
-                <div class="mod-row">
-                  <div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div>
-                  <select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
-                </div>
-                <div class="mod-row">
-                  <div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div>
-                  <select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
-                </div>
-                <div class="mod-row">
-                  <div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div>
-                  <select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select>
-                </div>
-              </div>
-            </div>
-            <div id="sec-ownerbl" class="ws-sec" style="display:none;">
-              <div class="panel-card">
-                <h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3>
-                <p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p>
-                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-                  <select id="bl-platform" class="mod-select" style="min-width:130px;">
-                    <option value="discord">Discord</option>
-                    <option value="roblox">Roblox</option>
-                    <option value="steam">Steam</option>
-                    <option value="fivem">FiveM</option>
-                    <option value="valorant">Valorant</option>
-                  </select>
-                  <input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" />
-                  <input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" />
-                  <input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" />
-                  <button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button>
-                </div>
-                <div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div>
-              </div>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:14px; gap:10px;"><div id="save-msg" style="font-size:0.86rem; color:#6ee7b7; font-weight:600;"></div><button class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button></div>
+            <div id="sec-overview" class="ws-sec"><div class="panel-card"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;"><div><div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">BAITBREAKER SHIELD READINESS</div><h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3></div><div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div></div><div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div><div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 5 defense layers configured</div><div id="ov-matrix" class="status-matrix"></div></div></div>
+            <div id="sec-guards" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p><div class="mod-row"><div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
+            <div id="sec-bait" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🪤 Honeypot Bait Channel Trap</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code>) that normal members ignore.</p><div class="mod-row"><div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes messages and punishes scam accounts that post in the trap channel.</div></div><label class="switch"><input type="checkbox" id="cfg-bait-enabled" onchange="refreshOverview()" /><span class="slider"></span></label></div><div class="mod-row"><div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div><select id="cfg-bait-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.84rem;">Action taken immediately when someone posts in the trap channel.</div></div><select id="cfg-bait-action" class="mod-select"><option value="quarantine">🔒 Quarantine + Alert Staff</option><option value="ban">🔨 Instant Ban + Purge Messages</option></select></div></div></div>
+            <div id="sec-welcome" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; BaitNet syndicate fingerprints.</p><div class="mod-row"><div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.84rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.84rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
+            <div id="sec-channels" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p><div class="mod-row"><div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div><select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div><select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            <div id="sec-roles" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🧑‍⚖️ Staff &amp; Gate Roles</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p><div class="mod-row"><div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div><select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div><select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div><select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            <div id="sec-ownerbl" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div></div>
           </div>
         </div>
       </div>
@@ -706,54 +567,25 @@
   <div id="ticket-modal" class="modal-backdrop" onclick="if(event.target===this) closeTicketModal()">
     <div class="modal-shell">
       <div class="modal-head">
-        <div style="min-width:0;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-            <span id="tm-number" style="font-weight:850; font-size:1.15rem; color:#fca5a5;">#BB-00000</span>
-            <span id="tm-status" class="st-badge st-queued">QUEUED</span>
-            <span id="tm-source" class="plat-pill">WEBSITE</span>
-          </div>
-          <div id="tm-title" style="font-weight:750; font-size:1rem;">Loading ticket...</div>
-          <div id="tm-meta" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div>
-        </div>
+        <div style="min-width:0;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;"><span id="tm-number" style="font-weight:850; font-size:1.15rem; color:#fca5a5;">#BB-00000</span><span id="tm-status" class="st-badge st-queued">QUEUED</span><span id="tm-source" class="plat-pill">WEBSITE</span></div><div id="tm-title" style="font-weight:750; font-size:1rem;">Loading ticket...</div><div id="tm-meta" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div></div>
         <button class="btn btn-ghost btn-sm" onclick="closeTicketModal()">✕ Close</button>
       </div>
-
       <div id="tm-body" class="detail-2col">
         <div>
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Report Details</div>
-            <div id="tm-details" style="font-size:0.88rem; overflow-wrap:anywhere;"></div>
-            <div id="tm-scan-flags" style="margin-top:8px;"></div>
-          </div>
-
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-              <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase;">🔒 Protected Evidence</div>
-              <span style="font-size:0.74rem; color:#34d399;">Reporter &amp; Threat Team Only</span>
-            </div>
-            <div id="tm-evidence" class="ev-grid"></div>
-          </div>
-
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Report Details</div><div id="tm-details" style="font-size:0.88rem; overflow-wrap:anywhere;"></div><div id="tm-scan-flags" style="margin-top:8px;"></div></div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase;">🔒 Protected Evidence</div><span style="font-size:0.74rem; color:#34d399;">Reporter &amp; Threat Team Only</span></div><div id="tm-evidence" class="ev-grid"></div></div>
           <div style="font-size:0.8rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">💬 Ticket Chat</div>
           <div id="tm-chat" class="chat-box"></div>
-
           <form onsubmit="sendTicketReply(event)" style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:12px;">
             <textarea id="tm-reply-body" class="mod-textarea" style="min-height:70px; margin-bottom:8px;" placeholder="Write a reply or request/provide more evidence..."></textarea>
             <input type="text" id="tm-reply-links" class="mod-input" style="width:100%; margin-bottom:8px;" placeholder="Optional evidence link(s) separated by space/comma" />
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('tm-reply-files').click()">📸 Attach Images</button>
-                <input type="file" id="tm-reply-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onReplyFilesSelected(this)" />
-                <label id="tm-notify-wrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem; color:var(--muted); cursor:pointer;">
-                  <input type="checkbox" id="tm-reply-notify" checked /> DM Reporter
-                </label>
-              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('tm-reply-files').click()">📸 Attach Images</button><input type="file" id="tm-reply-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onReplyFilesSelected(this)" /><label id="tm-notify-wrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem; color:var(--muted); cursor:pointer;"><input type="checkbox" id="tm-reply-notify" checked /> DM Reporter</label></div>
               <button type="submit" id="tm-reply-btn" class="btn btn-primary btn-sm">Send Reply</button>
             </div>
             <div id="tm-reply-chips" class="file-chips"></div>
           </form>
         </div>
-
         <div id="tm-right-col"></div>
       </div>
     </div>
@@ -763,78 +595,24 @@
   <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
     <div class="modal-shell">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-          <div id="pm-avatar"></div>
-          <div style="min-width:0;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <h3 id="pm-name" style="margin:0; font-size:1.15rem;">Scammer Profile</h3>
-              <span id="pm-score" class="threat-badge">95/100</span>
-              <span id="pm-status" class="st-badge st-approved">ACTIVE</span>
-            </div>
-            <div id="pm-sub" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div>
-          </div>
-        </div>
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;"><div id="pm-avatar"></div><div style="min-width:0;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><h3 id="pm-name" style="margin:0; font-size:1.15rem;">Scammer Profile</h3><span id="pm-score" class="threat-badge">95/100</span><span id="pm-status" class="st-badge st-approved">ACTIVE</span></div><div id="pm-sub" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div></div></div>
         <button class="btn btn-ghost btn-sm" onclick="closeProfileModal()">✕ Close</button>
       </div>
-
       <div class="detail-2col">
         <div>
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📋 Blacklist Record &amp; Offenses</div>
-            <div id="pm-record" style="font-size:0.87rem; overflow-wrap:anywhere;"></div>
-          </div>
-
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔗 Linked Accounts on This Profile</div>
-            <div id="pm-accounts" style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;"></div>
-            <div style="border-top:1px solid var(--border); padding-top:10px;">
-              <div style="font-size:0.78rem; font-weight:750; color:#cbd5e1; margin-bottom:6px;">+ Attach Another Account (No Duplicate Profiles)</div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <select id="pm-add-plat" class="mod-select" style="min-width:120px; flex:1;">
-                  <option value="roblox">Roblox</option>
-                  <option value="steam">Steam</option>
-                  <option value="fivem">FiveM</option>
-                  <option value="valorant">Valorant</option>
-                  <option value="discord">Discord</option>
-                  <option value="other">Other</option>
-                </select>
-                <input type="text" id="pm-add-id" class="mod-input" style="flex:1.5;" placeholder="Account ID / Riot#TAG..." />
-                <input type="text" id="pm-add-name" class="mod-input" style="flex:1;" placeholder="Optional username" />
-                <button class="btn btn-primary btn-sm" onclick="addProfileLinkedAccount()">+ Attach</button>
-              </div>
-              <div id="pm-add-msg" style="font-size:0.8rem; margin-top:6px;"></div>
-            </div>
-          </div>
-
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔒 Attached Evidence</div>
-            <div id="pm-evidence" class="ev-grid" style="margin-bottom:12px;"></div>
-            <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <input type="text" id="pm-ev-link" class="mod-input" style="flex:1;" placeholder="Add evidence link or note..." />
-              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('pm-ev-files').click()">📸 Images</button>
-              <input type="file" id="pm-ev-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="uploadProfileEvidence()" />
-              <button class="btn btn-primary btn-sm" onclick="uploadProfileEvidence()">Add Evidence</button>
-            </div>
-          </div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📋 Blacklist Record &amp; Offenses</div><div id="pm-record" style="font-size:0.87rem; overflow-wrap:anywhere;"></div></div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔗 Linked Accounts on This Profile</div><div id="pm-accounts" style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;"></div><div style="border-top:1px solid var(--border); padding-top:10px;"><div style="font-size:0.78rem; font-weight:750; color:#cbd5e1; margin-bottom:6px;">+ Attach Another Account (No Duplicate Profiles)</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><select id="pm-add-plat" class="mod-select" style="min-width:120px; flex:1;"><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option><option value="discord">Discord</option><option value="other">Other</option></select><input type="text" id="pm-add-id" class="mod-input" style="flex:1.5;" placeholder="Account ID / Riot#TAG..." /><input type="text" id="pm-add-name" class="mod-input" style="flex:1;" placeholder="Optional username" /><button class="btn btn-primary btn-sm" onclick="addProfileLinkedAccount()">+ Attach</button></div><div id="pm-add-msg" style="font-size:0.8rem; margin-top:6px;"></div></div></div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔒 Attached Evidence</div><div id="pm-evidence" class="ev-grid" style="margin-bottom:12px;"></div><div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><input type="text" id="pm-ev-link" class="mod-input" style="flex:1;" placeholder="Add evidence link or note..." /><button class="btn btn-ghost btn-sm" onclick="document.getElementById('pm-ev-files').click()">📸 Images</button><input type="file" id="pm-ev-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="uploadProfileEvidence()" /><button class="btn btn-primary btn-sm" onclick="uploadProfileEvidence()">Add Evidence</button></div></div>
         </div>
-
         <div>
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">⚡ Profile Actions</div>
-            <div id="pm-actions" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;">
-            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📜 Audit &amp; Review History</div>
-            <div id="pm-audit" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
-          </div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">⚡ Profile Actions</div><div id="pm-actions" style="display:flex; flex-direction:column; gap:8px;"></div></div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📜 Audit &amp; Review History</div><div id="pm-audit" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div></div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="img-lightbox" class="lightbox-backdrop" onclick="closeLightbox()">
-    <img id="lightbox-img" src="" alt="Evidence Preview" />
-  </div>
+  <div id="img-lightbox" class="lightbox-backdrop" onclick="closeLightbox()"><img id="lightbox-img" src="" alt="Evidence Preview" /></div>
 
   <footer>
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">

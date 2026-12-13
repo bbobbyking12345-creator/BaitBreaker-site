@@ -504,7 +504,7 @@ function renderPresetServerPreviewImage(opts) {
   const chkHoneypot = document.getElementById("pb-chk-honeypot").checked;
   const chkModules = document.getElementById("pb-chk-bbmodules").checked;
 
-  const W = 980, H = 530;
+  const W = 980, H = 560;
   const dpr = 2;
   const canvas = document.createElement("canvas");
   canvas.width = W * dpr;
@@ -528,7 +528,6 @@ function renderPresetServerPreviewImage(opts) {
   ctx.textAlign = "center";
   ctx.fillText(srvName.slice(0, 2).toUpperCase(), 34, 41);
 
-  // BaitBreaker Shield Badge in Rail
   ctx.fillStyle = "#ef4444";
   _roundRect(ctx, 16, 70, 36, 36, 18);
   ctx.fill();
@@ -539,74 +538,72 @@ function renderPresetServerPreviewImage(opts) {
 
   // Channels Sidebar
   ctx.fillStyle = "#2b2d31";
-  ctx.fillRect(68, 0, 265, H);
+  ctx.fillRect(68, 0, 275, H);
 
   // Server Title Header
   ctx.fillStyle = "#232428";
-  ctx.fillRect(68, 0, 265, 48);
+  ctx.fillRect(68, 0, 275, 48);
   ctx.fillStyle = "#f2f3f5";
   ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText(srvName.slice(0, 22), 82, 29);
 
-  let cy = 72;
+  let cy = 70;
   function drawCat(title) {
     ctx.fillStyle = "#949ba4";
-    ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("▾ " + title, 80, cy);
-    cy += 20;
+    ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("▾ " + title, 78, cy);
+    cy += 18;
   }
   function drawChan(icon, name, badge, badgeBg, badgeColor) {
     ctx.fillStyle = "#35373c";
-    _roundRect(ctx, 76, cy - 15, 248, 28, 6);
+    _roundRect(ctx, 78, cy - 14, 255, 26, 6);
     ctx.fill();
     ctx.fillStyle = "#dbdee1";
-    ctx.font = "600 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(icon + " " + name, 84, cy + 3);
+    ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(icon + " " + name, 86, cy + 3);
     if (badge) {
-      ctx.font = "700 9.5px sans-serif";
-      const bw = ctx.measureText(badge).width + 12;
+      ctx.font = "700 9px sans-serif";
+      const bw = ctx.measureText(badge).width + 10;
       ctx.fillStyle = badgeBg;
-      _roundRect(ctx, 318 - bw, cy - 10, bw, 18, 4);
+      _roundRect(ctx, 327 - bw, cy - 10, bw, 17, 4);
       ctx.fill();
       ctx.fillStyle = badgeColor;
-      ctx.fillText(badge, 324 - bw, cy + 2);
+      ctx.fillText(badge, 332 - bw, cy + 2);
     }
-    cy += 34;
+    cy += 31;
   }
 
   if (chkChannels) {
-    drawCat("SECURITY & STAFF (PRIVATE)");
+    drawCat("🛡️ BAITBREAKER SECURITY");
     drawChan("🔒", "bb-staff-review", "STAFF ONLY", "rgba(239,68,68,0.22)", "#fca5a5");
     drawChan("🔒", "bb-role-verification", "ROLE GUARD", "rgba(88,101,242,0.25)", "#a5b4fc");
     if (chkRoles) {
       drawChan("🛡️", "quarantine-review", "ISOLATED", "rgba(245,158,11,0.22)", "#fbbf24");
     }
-    cy += 6;
+    cy += 8;
   }
 
-  drawCat("COMMUNITY CHANNELS");
-  const mediaTag = (!opts.media || opts.purpose === "trading") ? "NO FILES/LINKS" : "AUTO-GUARDED";
-  drawChan("#", "general", mediaTag, "rgba(16,185,129,0.18)", "#34d399");
+  drawCat("💬 COMMUNITY & VERIFICATION");
+  if (chkChannels) {
+    drawChan("👋", "welcome-joins", "JOIN EMBED", "rgba(16,185,129,0.2)", "#34d399");
+    drawChan("🛡️", "verify-here", "VERIFY BTN", "rgba(16,185,129,0.25)", "#34d399");
+  }
   if (opts.giveaways && chkChannels) {
     drawChan("🎉", "giveaways", "READ-ONLY", "rgba(59,130,246,0.22)", "#93c5fd");
   }
-  if (opts.middlemen || opts.purpose === "trading") {
-    drawChan("💱", "trade-escrow", "HARDENED", "rgba(245,158,11,0.22)", "#fbbf24");
-  }
   if (chkHoneypot) {
-    drawChan("🪤", "free-nitro", "HONEYPOT", "rgba(239,68,68,0.26)", "#fca5a5");
+    drawChan("🪤", "free-nitro", "0 CAUGHT", "rgba(239,68,68,0.26)", "#fca5a5");
   }
 
   // Main Panel Right Area
   ctx.fillStyle = "#313338";
-  ctx.fillRect(333, 0, W - 333, H);
+  ctx.fillRect(343, 0, W - 343, H);
 
-  // Top Header in Main Area
   ctx.fillStyle = "#2b2d31";
-  ctx.fillRect(333, 0, W - 333, 48);
+  ctx.fillRect(343, 0, W - 343, 48);
   ctx.fillStyle = "#f2f3f5";
   ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("🛡️ BaitBreaker Security Architecture Preview", 352, 29);
+  ctx.fillText("🛡️ BaitBreaker Security Architecture Preview", 360, 29);
 
   const vLvl = (opts.size === "large" || opts.size === "massive" || opts.purpose === "trading") ? "MEDIUM VERIFICATION" : "LOW VERIFICATION";
   ctx.fillStyle = "rgba(16,185,129,0.2)";
@@ -616,9 +613,9 @@ function renderPresetServerPreviewImage(opts) {
   ctx.font = "800 10px sans-serif";
   ctx.fillText("● " + vLvl, W - 166, 28);
 
-  // Card 1: Roles & Permissions Hierarchy
+  // Card 1: Full Staff & Member Role Hierarchy
   ctx.fillStyle = "#232428";
-  _roundRect(ctx, 352, 66, 608, 224, 12);
+  _roundRect(ctx, 360, 64, 600, 268, 12);
   ctx.fill();
   ctx.strokeStyle = "#3f4147";
   ctx.lineWidth = 1;
@@ -626,81 +623,83 @@ function renderPresetServerPreviewImage(opts) {
 
   ctx.fillStyle = "#949ba4";
   ctx.font = "800 11px sans-serif";
-  ctx.fillText("ROLE HIERARCHY & PERMISSION HARDENING", 370, 90);
+  ctx.fillText("STAFF & MEMBER ROLE HIERARCHY", 378, 86);
 
-  let ry = 104;
+  let ry = 98;
   function drawRoleRow(dotColor, roleName, permSummary, tagText, tagBg, tagCol) {
     ctx.fillStyle = "#2b2d31";
-    _roundRect(ctx, 370, ry, 572, 34, 8);
+    _roundRect(ctx, 378, ry, 564, 31, 7);
     ctx.fill();
     ctx.fillStyle = dotColor;
-    ctx.beginPath(); ctx.arc(386, ry + 17, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(393, ry + 15.5, 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#f2f3f5";
-    ctx.font = "700 12.5px sans-serif";
-    ctx.fillText(roleName, 400, ry + 21);
+    ctx.font = "700 12px sans-serif";
+    ctx.fillText(roleName, 406, ry + 19.5);
     ctx.fillStyle = "#949ba4";
     ctx.font = "500 11px sans-serif";
-    ctx.fillText(permSummary, 540, ry + 21);
+    ctx.fillText(permSummary, 550, ry + 19.5);
     ctx.fillStyle = tagBg;
-    _roundRect(ctx, 835, ry + 7, 98, 20, 5);
+    _roundRect(ctx, 842, ry + 6, 92, 19, 5);
     ctx.fill();
     ctx.fillStyle = tagCol;
-    ctx.font = "800 9.5px sans-serif";
-    ctx.fillText(tagText, 844, ry + 20);
-    ry += 40;
+    ctx.font = "800 9px sans-serif";
+    ctx.fillText(tagText, 850, ry + 18.5);
+    ry += 36;
   }
 
+  drawRoleRow("#fbbf24", "👑 Server Owner", "Full Authority (Exempt from Role Guard)", "OWNER", "rgba(245,158,11,0.2)", "#fbbf24");
+
   if (chkRoles) {
+    drawRoleRow("#ef4444", "@Server Admin", "Administrator Staff Rank", "ADMIN", "rgba(239,68,68,0.2)", "#fca5a5");
+    drawRoleRow("#5865f2", "@Threat Moderator", "Kick / Ban / Audit + Reviewer Alerts", "MOD / REV", "rgba(88,101,242,0.22)", "#a5b4fc");
     if (opts.middlemen || opts.purpose === "trading") {
       drawRoleRow("#f59e0b", "@Trusted Middleman", "Zero Admin / Zero Manage Perms", "ISOLATED", "rgba(245,158,11,0.2)", "#fbbf24");
     }
-    drawRoleRow("#10b981", "@Verified Member", opts.media ? "Safe Chat + Media Access" : "Text Chat Only (No Files)", "SAFE ACCESS", "rgba(16,185,129,0.2)", "#34d399");
-    drawRoleRow("#ef4444", "@Quarantined", "Denied View/Send in All Public Channels", "LOCKED OUT", "rgba(239,68,68,0.2)", "#fca5a5");
-  } else {
-    drawRoleRow("#64748b", "Role Creation Skipped", "Will use your existing server roles", "SKIPPED", "rgba(100,116,139,0.2)", "#94a3b8");
+    drawRoleRow("#10b981", "@Verified Member", opts.media ? "Safe Chat + Media Access" : "Text Chat Only (No Files)", "VERIFIED", "rgba(16,185,129,0.2)", "#34d399");
+    drawRoleRow("#dc2626", "@Quarantined", "Denied View/Send in Public Channels", "LOCKED OUT", "rgba(239,68,68,0.2)", "#fca5a5");
   }
 
   if (chkEveryone) {
-    drawRoleRow("#94a3b8", "@everyone", "Admin, Manage, Webhooks, @everyone, Invites STRIPPED", "HARDENED", "rgba(88,101,242,0.24)", "#a5b4fc");
+    drawRoleRow("#94a3b8", "@everyone", "Admin, Manage, Webhooks, @everyone STRIPPED", "HARDENED", "rgba(88,101,242,0.24)", "#a5b4fc");
   } else {
     drawRoleRow("#64748b", "@everyone", "Existing permissions kept unchanged", "UNCHANGED", "rgba(100,116,139,0.2)", "#94a3b8");
   }
 
   // Card 2: Active Protection Shields & AutoMod
   ctx.fillStyle = "#232428";
-  _roundRect(ctx, 352, 306, 608, 204, 12);
+  _roundRect(ctx, 360, 346, 600, 198, 12);
   ctx.fill();
   ctx.strokeStyle = "#3f4147";
   ctx.stroke();
 
   ctx.fillStyle = "#949ba4";
   ctx.font = "800 11px sans-serif";
-  ctx.fillText("ACTIVE AUTOMOD & BAITBREAKER REAL-TIME GUARDS", 370, 330);
+  ctx.fillText("AUTOMOD, VERIFY BUTTON & HONEYPOT TRAP", 378, 370);
 
   const shields = [
     { on: chkAutomod, title: "🤖 Discord AutoMod Rule", sub: "Blocks .exe, .scr, .bat & scam phrases" },
     { on: chkModules, title: "🔐 Role Change Guard", sub: "Removes non-owner Admin grants instantly" },
-    { on: chkModules, title: "🔗 Auto-Link & NSFW Guard", sub: "36,000+ phishing domains auto-deleted" },
-    { on: chkHoneypot, title: "🪤 Honeypot Bait Trap", sub: opts.size === "large" || opts.size === "massive" ? "Instant Ban + Purge in #free-nitro" : "Auto-Quarantine in #free-nitro" }
+    { on: chkChannels, title: "🛡️ Verify Gate + #welcome-joins", sub: "Verify Identity button & Join Embeds" },
+    { on: chkHoneypot, title: "🪤 Honeypot #free-nitro", sub: "Posts trap notice + live catch counter" }
   ];
 
   shields.forEach(function(sh, idx) {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
-    const sx = 370 + col * 290;
-    const sy = 346 + row * 74;
+    const sx = 378 + col * 286;
+    const sy = 386 + row * 72;
     ctx.fillStyle = "#2b2d31";
-    _roundRect(ctx, sx, sy, 276, 62, 9);
+    _roundRect(ctx, sx, sy, 274, 60, 9);
     ctx.fill();
     ctx.strokeStyle = sh.on ? "rgba(16,185,129,0.45)" : "rgba(148,163,184,0.2)";
     ctx.stroke();
 
     ctx.fillStyle = sh.on ? "#34d399" : "#949ba4";
-    ctx.font = "800 12.5px sans-serif";
-    ctx.fillText((sh.on ? "● " : "○ ") + sh.title, sx + 12, sy + 24);
+    ctx.font = "800 12px sans-serif";
+    ctx.fillText((sh.on ? "● " : "○ ") + sh.title, sx + 12, sy + 23);
     ctx.fillStyle = "#b5bac1";
     ctx.font = "500 11px sans-serif";
-    ctx.fillText(sh.sub, sx + 12, sy + 44);
+    ctx.fillText(sh.sub, sx + 12, sy + 43);
   });
 
   imgEl.src = canvas.toDataURL("image/png");
@@ -736,11 +735,11 @@ function buildSecurityPresetPlan(opts) {
 
   const stripExtra = (!opts.media || opts.purpose === "trading") ? " + Attach Files & Embed Links" : "";
   document.getElementById("pb-desc-everyone").textContent = "Strips Administrator, Manage Server/Roles/Channels, Webhooks, @everyone pings, and Invites" + stripExtra + ".";
-  document.getElementById("pb-desc-roles").textContent = "Creates @Quarantined (0 perms), @Verified Member" + ((opts.middlemen || opts.purpose === "trading") ? ", and @Trusted Middleman" : "") + " if missing.";
-  document.getElementById("pb-desc-channels").textContent = "Creates/locks #bb-staff-review, #bb-role-verification, #quarantine-review" + (opts.giveaways ? ", hardened #giveaways" : "") + ", and hides public channels from @Quarantined.";
+  document.getElementById("pb-desc-roles").textContent = "Creates @Server Admin, @Threat Moderator, @Verified Member, @Quarantined" + ((opts.middlemen || opts.purpose === "trading") ? ", and @Trusted Middleman" : "") + " if missing.";
+  document.getElementById("pb-desc-channels").textContent = "Creates categories '🛡️ BAITBREAKER SECURITY' & '💬 COMMUNITY & VERIFICATION', puts #bb-staff-review, #bb-role-verification, #quarantine-review, #welcome-joins (Join Embeds), and #verify-here (Verify Identity button) inside them" + (opts.giveaways ? ", plus hardened #giveaways" : "") + ".";
   document.getElementById("pb-desc-automod").textContent = "Creates native Discord AutoMod keyword rule blocking .exe, .scr, .bat files & common phishing lures.";
-  document.getElementById("pb-desc-honeypot").textContent = "Creates #free-nitro bait channel set to " + (opts.size === "large" || opts.size === "massive" ? "Instant Ban" : "Quarantine") + " when triggered.";
-  document.getElementById("pb-desc-bbmodules").textContent = "Turns ON Auto-Link, Auto-NSFW, Join Screening (>30 pts), Sensitive Role Guard, and links all IDs.";
+  document.getElementById("pb-desc-honeypot").textContent = "Creates #free-nitro inside Community category, posts a warning embed ('Do NOT post here') with a live count of kicked/quarantined threats.";
+  document.getElementById("pb-desc-bbmodules").textContent = "Hooks up #welcome-joins, #verify-here, Staff Review, Role Guard, and Honeypot into BaitBreaker DB and enables Auto-Guards.";
 
   document.getElementById("pb-chk-everyone").checked = true;
   document.getElementById("pb-chk-roles").checked = true;
@@ -770,7 +769,7 @@ async function executeSecurityPresetBuild() {
   const resBox = document.getElementById("preset-exec-results");
   btn.disabled = true;
   resBox.style.display = "block";
-  resBox.innerHTML = '<div style="color:#94a3b8;font-weight:700;">⏳ BaitBreaker is building your roles, locking channels, deploying AutoMod &amp; saving settings...</div>';
+  resBox.innerHTML = '<div style="color:#94a3b8;font-weight:700;">⏳ BaitBreaker is creating categories, channels, verify button, roles, AutoMod &amp; hooking up your server...</div>';
 
   const body = {
     purpose: latestPresetOpts.purpose,
@@ -806,10 +805,9 @@ async function executeSecurityPresetBuild() {
     }).join("");
 
     resBox.innerHTML =
-      '<h4 style="color:#34d399;margin-bottom:10px;">🎉 Security Setup Successfully Built on Your Server!</h4>' +
+      '<h4 style="color:#34d399;margin-bottom:10px;">🎉 BaitBreaker Security Setup Built on Your Server!</h4>' +
       '<div style="display:flex;flex-direction:column;gap:7px;">' + doneHtml + warnHtml + '</div>';
 
-    // Refresh channels/roles dropdowns & toggles immediately
     latestAuditData = null;
     await refreshWorkspaceMetaAndConfig(activeGuild);
   } catch (e) {

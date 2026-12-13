@@ -53,7 +53,7 @@
         <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
         <div class="pill">🚨 Snap the hook before you take the bait.</div>
         <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-        <p>Scan suspicious messages and images, map scam rings with BaitNet, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites, and protect your server 24/7.</p>
+        <p>Scan suspicious messages and images, audit server security vulnerabilities, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites, and protect your server 24/7.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
           <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
@@ -119,10 +119,10 @@
           </div>
         </a>
         <div>
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Scam DM to Verified Ticket &amp; Scam Graph</h3>
-          <div class="step-item"><div class="step-num">1</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> or use our Website Report Form.</div></div>
-          <div class="step-item"><div class="step-num">2</div><div><strong>Central Ticket Queue:</strong> Every submission creates a tracked <code class="code-pill">#BB-00001</code> ticket with protected screenshot evidence.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>BaitNet Scam Graph &amp; Alt Detection:</strong> Links alt accounts, phishing domains, and avatar hashes into visual scam rings.</div></div>
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Verified Protection</h3>
+          <div class="step-item"><div class="step-num">1</div><div><strong>Full Server Security Audit:</strong> Scan all role permissions, channel overwrites, installed bots, and invite links with 1-click in the dashboard or via <code class="code-pill">/securityaudit</code>.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> or use our Website Report Form.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>Central Ticket Queue:</strong> Every submission creates a tracked <code class="code-pill">#BB-00001</code> ticket with protected screenshot evidence.</div></div>
           <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Kick:</strong> Flagged joins and syndicate alts trigger instant quarantine and staff review alerts.</div></div>
         </div>
       </div>
@@ -241,8 +241,9 @@
       <h2 style="font-size:1.75rem; margin-bottom:8px;">Quick Setup Guide</h2>
       <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
       <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions, and drag the <strong>BaitBreaker</strong> role above your Member, Verified, and Quarantine roles in <em>Server Settings → Roles</em>.</p></div>
-      <div class="legal-card"><h3>2. Configure Channels &amp; Roles in the Dashboard</h3><p>Open the <strong>Dashboard</strong> tab, select your server, and choose your <strong>Staff Review Channel</strong>, <strong>Quarantine Role</strong>, and <strong>Threat Reviewer Role</strong> from the dropdown menus.</p></div>
-      <div class="legal-card"><h3>3. Enable Auto-Guards</h3><p>Keep <strong>Auto-Link Guard</strong>, <strong>Auto-NSFW Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> toggled ON for 24/7 protection.</p></div>
+      <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
+      <div class="legal-card"><h3>3. Configure Channels &amp; Roles in the Dashboard</h3><p>Open the <strong>Dashboard</strong> tab, select your server, and choose your <strong>Staff Review Channel</strong>, <strong>Quarantine Role</strong>, and <strong>Threat Reviewer Role</strong> from the dropdown menus.</p></div>
+      <div class="legal-card"><h3>4. Enable Auto-Guards</h3><p>Keep <strong>Auto-Link Guard</strong>, <strong>Auto-NSFW Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> toggled ON for 24/7 protection.</p></div>
     </div>
   </main>
 
@@ -264,7 +265,7 @@
       </div>
       <div class="legal-card">
         <h3>📄 BAITBREAKER — PRIVACY POLICY</h3>
-        <p>We collect only minimum required identifiers (Discord, Roblox, Steam, FiveM, Valorant IDs), report evidence, and server config IDs. We never sell your data or collect passwords or unrelated private messages.</p>
+        <p>We collect only minimum required identifiers (Discord, Roblox, Steam, FiveM, Valorant IDs), report evidence, and server config IDs. We never sell your data or collect passwords or unrelated private messages. Security audits only evaluate structural permissions and configuration metadata.</p>
       </div>
       <div class="legal-card">
         <h3>📜 BAITBREAKER — CODE OF CONDUCT</h3>
@@ -536,8 +537,9 @@
             <div class="dash-sidebar-body" id="dash-sidebar-body">
               <button class="btn btn-ghost btn-sm" style="width:100%; margin-bottom:10px;" onclick="backToServers()">← Switch Server</button>
               <input type="text" id="sb-filter" class="sb-search" placeholder="Search a module..." oninput="filterSidebar(this.value)" />
-              <div class="sb-cat">General</div>
-              <button class="sb-item active" data-sec="overview" onclick="openSection('overview', this)"><span>📊 Overview</span></button>
+              <div class="sb-cat">Security Engine</div>
+              <button class="sb-item active" data-sec="overview" onclick="openSection('overview', this)"><span>📊 Overview &amp; Readiness</span></button>
+              <button class="sb-item" data-sec="audit" onclick="openSection('audit', this)"><span>🛡️ Security Audit Scanner</span><span id="dot-audit" class="dot-on"></span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
@@ -550,12 +552,94 @@
           </aside>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:14px; gap:10px;"><div id="save-msg" style="font-size:0.86rem; color:#6ee7b7; font-weight:600;"></div><button class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button></div>
-            <div id="sec-overview" class="ws-sec"><div class="panel-card"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;"><div><div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">BAITBREAKER SHIELD READINESS</div><h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3></div><div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div></div><div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div><div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 5 defense layers configured</div><div id="ov-matrix" class="status-matrix"></div></div></div>
+            
+            <!-- SECTION: OVERVIEW -->
+            <div id="sec-overview" class="ws-sec">
+              <!-- Flagship Audit Quick Action Banner -->
+              <div class="audit-hero-cta">
+                <div style="flex:1; min-width:240px;">
+                  <div style="font-size:0.75rem; font-weight:800; color:#fca5a5; letter-spacing:0.06em; margin-bottom:4px;">FLAGSHIP SECURITY MODULE</div>
+                  <h3 style="font-size:1.35rem; margin-bottom:6px;">Full Server Security Audit</h3>
+                  <p style="color:var(--muted); font-size:0.88rem; margin:0;">Instantly scan for rogue role permissions, leaky channels, dangerous bot tokens, and open invite floodgates.</p>
+                </div>
+                <button class="btn btn-danger" onclick="triggerServerAuditScan()">🔍 Run Full Security Audit</button>
+              </div>
+
+              <div class="panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                  <div><div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">BAITBREAKER SHIELD READINESS</div><h3 id="ov-banner-title" style="font-size:1.25rem; font-weight:850; margin-top:2px;">Checking Server Defenses...</h3></div>
+                  <div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
+                </div>
+                <div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div>
+                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 5 defense layers configured</div>
+                <div id="ov-matrix" class="status-matrix"></div>
+              </div>
+            </div>
+
+            <!-- SECTION: FULL SECURITY AUDIT SCANNER (FLAGSHIP) -->
+            <div id="sec-audit" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(239, 68, 68, 0.35);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#fca5a5; letter-spacing:0.08em;">SECURITY HEALTH &amp; VULNERABILITY SCANNER</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🛡️ Server Security Audit</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Deep-scans role permissions, channel overwrites, installed bots, and active defense modules.</p>
+                  </div>
+                  <button id="btn-run-audit" class="btn btn-danger" onclick="triggerServerAuditScan()">🔄 Re-Run Security Audit</button>
+                </div>
+
+                <div id="audit-loading" style="display:none; text-align:center; padding:32px 14px;">
+                  <div style="font-size:1.5rem; margin-bottom:10px;">⏳</div>
+                  <div style="font-weight:750; font-size:1rem; margin-bottom:4px;">Scanning Server Permissions, Channels &amp; Bot Integrations...</div>
+                  <div style="color:var(--muted); font-size:0.84rem;">Only permission configurations are inspected. Messages are never read.</div>
+                </div>
+
+                <div id="audit-results" style="display:none;">
+                  <div class="audit-summary-card">
+                    <div class="audit-score-gauge">
+                      <div class="gauge-num" id="audit-score-num">--</div>
+                      <div class="gauge-label">Security Score</div>
+                    </div>
+                    <div style="flex:1; min-width:240px;">
+                      <h4 id="audit-rating-title" style="font-size:1.15rem; margin-bottom:4px;">Security Rating</h4>
+                      <p id="audit-rating-desc" style="color:var(--muted); font-size:0.87rem; margin-bottom:12px;"></p>
+                      <div class="audit-stats-row">
+                        <span class="aud-stat-badge stat-crit" id="stat-badge-crit">0 Critical</span>
+                        <span class="aud-stat-badge stat-warn" id="stat-badge-warn">0 Warnings</span>
+                        <span class="aud-stat-badge stat-safe" id="stat-badge-safe">0 Hardened</span>
+                        <span class="plat-pill" id="stat-badge-bots">0 Bots</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="audit-filters-bar">
+                    <button class="audit-filter-btn active" data-audit-filter="all" onclick="filterAuditFindings('all', this)">All Findings</button>
+                    <button class="audit-filter-btn" data-audit-filter="critical" onclick="filterAuditFindings('critical', this)">🚨 Critical (<span id="cnt-f-crit">0</span>)</button>
+                    <button class="audit-filter-btn" data-audit-filter="warning" onclick="filterAuditFindings('warning', this)">⚠️ Warnings (<span id="cnt-f-warn">0</span>)</button>
+                    <button class="audit-filter-btn" data-audit-filter="safe" onclick="filterAuditFindings('safe', this)">✅ Hardened (<span id="cnt-f-safe">0</span>)</button>
+                  </div>
+
+                  <div id="audit-findings-list" style="display:flex; flex-direction:column; gap:12px; margin-top:14px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: PROTECTION GUARDS -->
             <div id="sec-guards" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p><div class="mod-row"><div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
+            
+            <!-- SECTION: HONEYPOT BAIT CHANNEL -->
             <div id="sec-bait" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🪤 Honeypot Bait Channel Trap</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code>) that normal members ignore.</p><div class="mod-row"><div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes messages and punishes scam accounts that post in the trap channel.</div></div><label class="switch"><input type="checkbox" id="cfg-bait-enabled" onchange="refreshOverview()" /><span class="slider"></span></label></div><div class="mod-row"><div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div><select id="cfg-bait-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.84rem;">Action taken immediately when someone posts in the trap channel.</div></div><select id="cfg-bait-action" class="mod-select"><option value="quarantine">🔒 Quarantine + Alert Staff</option><option value="ban">🔨 Instant Ban + Purge Messages</option></select></div></div></div>
+            
+            <!-- SECTION: JOIN SCREENING -->
             <div id="sec-welcome" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; BaitNet syndicate fingerprints.</p><div class="mod-row"><div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.84rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.84rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
+            
+            <!-- SECTION: ALERT CHANNELS -->
             <div id="sec-channels" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p><div class="mod-row"><div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div><select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div><select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            
+            <!-- SECTION: ROLES & PERMISSIONS -->
             <div id="sec-roles" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🧑‍⚖️ Staff &amp; Gate Roles</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p><div class="mod-row"><div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div><select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div><select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div><select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            
+            <!-- SECTION: OWNER BLACKLIST DB -->
             <div id="sec-ownerbl" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div></div>
           </div>
         </div>

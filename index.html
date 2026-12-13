@@ -53,7 +53,7 @@
         <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
         <div class="pill">🚨 Snap the hook before you take the bait.</div>
         <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-        <p>Scan suspicious messages and images, audit server security vulnerabilities, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites, and protect your server 24/7.</p>
+        <p>Scan suspicious messages and images, audit server security vulnerabilities, intercept unauthorized role changes, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites, and protect your server 24/7.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
           <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
@@ -119,11 +119,11 @@
           </div>
         </a>
         <div>
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Verified Protection</h3>
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Zero-Trust Role Protection</h3>
           <div class="step-item"><div class="step-num">1</div><div><strong>Full Server Security Audit:</strong> Scan all role permissions, channel overwrites, installed bots, and invite links with 1-click in the dashboard or via <code class="code-pill">/securityaudit</code>.</div></div>
-          <div class="step-item"><div class="step-num">2</div><div><strong>1-Click Message &amp; Image Scan:</strong> Right-click any suspicious DM → <code class="code-pill">Apps → Scam Check</code> or use our Website Report Form.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>Central Ticket Queue:</strong> Every submission creates a tracked <code class="code-pill">#BB-00001</code> ticket with protected screenshot evidence.</div></div>
-          <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Kick:</strong> Flagged joins and syndicate alts trigger instant quarantine and staff review alerts.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div><strong>Sensitive Role Verification:</strong> Instantly removes unauthorized Administrator/Manage role grants by non-owners until verified with <strong>ACCEPT / DENY</strong>.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>Interactive Security Preset Builder:</strong> Answer 5 quick questions on the Dashboard to generate a custom hardened setup guide for your community.</div></div>
+          <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Central Tickets:</strong> Flagged joins and syndicate alts trigger instant quarantine and tracked <code class="code-pill">#BB-00001</code> tickets.</div></div>
         </div>
       </div>
     </div>
@@ -240,10 +240,10 @@
     <div class="container" style="max-width:860px;">
       <h2 style="font-size:1.75rem; margin-bottom:8px;">Quick Setup Guide</h2>
       <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
-      <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions, and drag the <strong>BaitBreaker</strong> role above your Member, Verified, and Quarantine roles in <em>Server Settings → Roles</em>.</p></div>
+      <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions (including <strong>View Audit Log</strong> &amp; <strong>Manage Roles</strong>), and drag the <strong>BaitBreaker</strong> role above your Member, Verified, Quarantine, and Staff roles in <em>Server Settings → Roles</em>.</p></div>
       <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
-      <div class="legal-card"><h3>3. Configure Channels &amp; Roles in the Dashboard</h3><p>Open the <strong>Dashboard</strong> tab, select your server, and choose your <strong>Staff Review Channel</strong>, <strong>Quarantine Role</strong>, and <strong>Threat Reviewer Role</strong> from the dropdown menus.</p></div>
-      <div class="legal-card"><h3>4. Enable Auto-Guards</h3><p>Keep <strong>Auto-Link Guard</strong>, <strong>Auto-NSFW Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> toggled ON for 24/7 protection.</p></div>
+      <div class="legal-card"><h3>3. Build Your Hardened Security Preset</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to answer 5 simple questions about your community and receive a customised role, channel, automod, and bot setup plan.</p></div>
+      <div class="legal-card"><h3>4. Configure Role Verification &amp; Auto-Guards</h3><p>Keep <strong>Sensitive Role Change Verification</strong>, <strong>Auto-Link Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> active to stop rogue staff grants and scam raids.</p></div>
     </div>
   </main>
 
@@ -417,7 +417,7 @@
         </div>
       </section>
 
-      <!-- SUB-VIEW 4: BLACKLIST DIRECTORY (SEPARATED PROFILES VS WEBSITES SIDEBAR) -->
+      <!-- SUB-VIEW 4: BLACKLIST DIRECTORY -->
       <section id="rev-sub-profiles" class="rev-subsec" style="display:none;">
         <div id="rev-owner-embed-box" class="panel-card" style="display:none; border-color:rgba(88,101,242,0.45); margin-bottom:18px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
@@ -540,13 +540,14 @@
               <div class="sb-cat">Security Engine</div>
               <button class="sb-item active" data-sec="overview" onclick="openSection('overview', this)"><span>📊 Overview &amp; Readiness</span></button>
               <button class="sb-item" data-sec="audit" onclick="openSection('audit', this)"><span>🛡️ Security Audit Scanner</span><span id="dot-audit" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="presets" onclick="openSection('presets', this)"><span>🎛️ Security Preset Builder</span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
               <div class="sb-cat">Channels &amp; Roles</div>
               <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
-              <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Staff &amp; Gate Roles</span><span id="dot-roles" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Roles &amp; Role Guard</span><span id="dot-roles" class="dot-off"></span></button>
               <div id="sb-owner-wrap" style="display:none;"><div class="sb-cat">Owner Admin</div><button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button></div>
             </div>
           </aside>
@@ -555,14 +556,16 @@
             
             <!-- SECTION: OVERVIEW -->
             <div id="sec-overview" class="ws-sec">
-              <!-- Flagship Audit Quick Action Banner -->
               <div class="audit-hero-cta">
                 <div style="flex:1; min-width:240px;">
                   <div style="font-size:0.75rem; font-weight:800; color:#fca5a5; letter-spacing:0.06em; margin-bottom:4px;">FLAGSHIP SECURITY MODULE</div>
                   <h3 style="font-size:1.35rem; margin-bottom:6px;">Full Server Security Audit</h3>
                   <p style="color:var(--muted); font-size:0.88rem; margin:0;">Instantly scan for rogue role permissions, leaky channels, dangerous bot tokens, and open invite floodgates.</p>
                 </div>
-                <button class="btn btn-danger" onclick="triggerServerAuditScan()">🔍 Run Full Security Audit</button>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn btn-danger" onclick="triggerServerAuditScan()">🔍 Run Full Security Audit</button>
+                  <button class="btn btn-ghost" onclick="openSection('presets', document.querySelector('.sb-item[data-sec=presets]'))">🎛️ Custom Preset Builder</button>
+                </div>
               </div>
 
               <div class="panel-card">
@@ -571,12 +574,12 @@
                   <div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
                 </div>
                 <div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div>
-                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 5 defense layers configured</div>
+                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 6 defense layers configured</div>
                 <div id="ov-matrix" class="status-matrix"></div>
               </div>
             </div>
 
-            <!-- SECTION: FULL SECURITY AUDIT SCANNER (FLAGSHIP) -->
+            <!-- SECTION: FULL SECURITY AUDIT SCANNER -->
             <div id="sec-audit" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(239, 68, 68, 0.35);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
@@ -624,6 +627,138 @@
               </div>
             </div>
 
+            <!-- SECTION: INTERACTIVE HARDENED SECURITY PRESET BUILDER -->
+            <div id="sec-presets" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(88, 101, 242, 0.4);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">TAILORED SERVER HARDENING</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🎛️ Interactive Security Preset Builder</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Answer 5 quick questions for a custom security setup, or pick a fixed template directly.</p>
+                  </div>
+                  <div class="preset-mode-tabs">
+                    <button class="audit-filter-btn active" id="pm-btn-wizard" onclick="switchPresetMode('wizard')">🧙 Guided Questionnaire</button>
+                    <button class="audit-filter-btn" id="pm-btn-templates" onclick="switchPresetMode('templates')">📦 Fixed Templates</button>
+                  </div>
+                </div>
+
+                <!-- Mode 1: Guided Questionnaire -->
+                <div id="preset-wizard-box">
+                  <div class="preset-questions-grid">
+                    <div class="pq-card">
+                      <label class="field-lbl" for="pq-purpose">1. Main purpose of your server?</label>
+                      <select id="pq-purpose" class="mod-select" style="width:100%;">
+                        <option value="trading">💱 Trading / Marketplace</option>
+                        <option value="community">💬 General Community / Hangout</option>
+                        <option value="fivem">🏎️ FiveM / Roleplay Server</option>
+                        <option value="roblox">🧱 Roblox Game / Group</option>
+                        <option value="other">🌐 Gaming / Creator / Other</option>
+                      </select>
+                    </div>
+                    <div class="pq-card">
+                      <label class="field-lbl" for="pq-size">2. Approximately how many members?</label>
+                      <select id="pq-size" class="mod-select" style="width:100%;">
+                        <option value="small">Under 100 members</option>
+                        <option value="medium" selected>100 – 1,000 members</option>
+                        <option value="large">1,000 – 10,000 members</option>
+                        <option value="massive">10,000+ members</option>
+                      </select>
+                    </div>
+                    <div class="pq-card">
+                      <label class="field-lbl" for="pq-giveaways">3. Regularly host public giveaways?</label>
+                      <select id="pq-giveaways" class="mod-select" style="width:100%;">
+                        <option value="no">No — Rare or staff-only</option>
+                        <option value="yes">Yes — Frequent public giveaways</option>
+                      </select>
+                    </div>
+                    <div class="pq-card">
+                      <label class="field-lbl" for="pq-media">4. Allow public members to post images/files?</label>
+                      <select id="pq-media" class="mod-select" style="width:100%;">
+                        <option value="no">No — Text only / Media restricted</option>
+                        <option value="yes" selected>Yes — Members can share media</option>
+                      </select>
+                    </div>
+                    <div class="pq-card" style="grid-column: 1 / -1;">
+                      <label class="field-lbl" for="pq-middlemen">5. Do you use middlemen for trades inside your server?</label>
+                      <select id="pq-middlemen" class="mod-select" style="width:100%;">
+                        <option value="no">No — No middleman trading</option>
+                        <option value="yes">Yes — Active middleman / escrow trades</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                    <button class="btn btn-primary" onclick="generateCustomSecurityPreset()">✨ Generate My Personalised Setup Guide</button>
+                  </div>
+                </div>
+
+                <!-- Mode 2: Fixed Preset Templates -->
+                <div id="preset-templates-box" style="display:none;">
+                  <div class="preset-tpl-grid">
+                    <div class="preset-tpl-card" onclick="loadFixedPreset('trading')">
+                      <div style="font-size:1.3rem; margin-bottom:6px;">💱</div>
+                      <h4 style="margin-bottom:4px;">Trading Fortress</h4>
+                      <p style="font-size:0.82rem; color:var(--muted);">Zero-trust setup for high-value trade servers with middleman protection &amp; anti-impersonation locks.</p>
+                    </div>
+                    <div class="preset-tpl-card" onclick="loadFixedPreset('fivem')">
+                      <div style="font-size:1.3rem; margin-bottom:6px;">🏎️</div>
+                      <h4 style="margin-bottom:4px;">FiveM RP Shield</h4>
+                      <p style="font-size:0.82rem; color:var(--muted);">Protects roleplay communities against token grabbers, mod leaks, and rogue staff abuse.</p>
+                    </div>
+                    <div class="preset-tpl-card" onclick="loadFixedPreset('roblox')">
+                      <div style="font-size:1.3rem; margin-bottom:6px;">🧱</div>
+                      <h4 style="margin-bottom:4px;">Roblox Beam Guard</h4>
+                      <p style="font-size:0.82rem; color:var(--muted);">Blocks phishing beam links, fake private servers, and young alt account raids.</p>
+                    </div>
+                    <div class="preset-tpl-card" onclick="loadFixedPreset('community')">
+                      <div style="font-size:1.3rem; margin-bottom:6px;">💬</div>
+                      <h4 style="margin-bottom:4px;">General Community Safe</h4>
+                      <p style="font-size:0.82rem; color:var(--muted);">Balanced everyday security allowing media and giveaways safely with Auto-Guards active.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Output: Personalised Secure Setup Guide -->
+                <div id="preset-output-box" style="display:none; margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+                  <div class="preset-out-header">
+                    <div>
+                      <span class="plat-pill" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(16,185,129,0.4); margin-bottom:6px;">✅ PERSONALISED SETUP READY</span>
+                      <h3 id="po-title" style="font-size:1.25rem; margin-bottom:4px;">Custom Security Setup</h3>
+                      <p id="po-summary" style="color:var(--muted); font-size:0.86rem; margin:0;"></p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                      <button class="btn btn-success btn-sm" onclick="applyPresetBaitBreakerSettings()">⚡ Apply BaitBreaker Toggles</button>
+                      <button class="btn btn-ghost btn-sm" onclick="copyPresetGuide()">📋 Copy Full Guide</button>
+                    </div>
+                  </div>
+                  <div id="po-apply-status" style="font-size:0.84rem; font-weight:650; margin-bottom:12px;"></div>
+
+                  <div class="preset-guide-grid">
+                    <div class="pg-section">
+                      <h4>👥 Recommended Role Permissions</h4>
+                      <ul id="po-roles"></ul>
+                    </div>
+                    <div class="pg-section">
+                      <h4>📢 Recommended Channel Permissions</h4>
+                      <ul id="po-channels"></ul>
+                    </div>
+                    <div class="pg-section">
+                      <h4>🤖 Recommended AutoMod &amp; BaitBreaker Rules</h4>
+                      <ul id="po-automod"></ul>
+                    </div>
+                    <div class="pg-section">
+                      <h4>🔌 Recommended Bot Restrictions</h4>
+                      <ul id="po-bots"></ul>
+                    </div>
+                  </div>
+
+                  <div class="pg-section" style="margin-top:14px;">
+                    <h4>🪜 Step-by-Step Admin Implementation Checklist</h4>
+                    <ol id="po-steps" style="padding-left:20px;"></ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- SECTION: PROTECTION GUARDS -->
             <div id="sec-guards" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p><div class="mod-row"><div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
             
@@ -634,10 +769,10 @@
             <div id="sec-welcome" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; BaitNet syndicate fingerprints.</p><div class="mod-row"><div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.84rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.84rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
             
             <!-- SECTION: ALERT CHANNELS -->
-            <div id="sec-channels" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p><div class="mod-row"><div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div><select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div><select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            <div id="sec-channels" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p><div class="mod-row"><div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div><select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div><select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🔐 Role Change Verification Log Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where unauthorized sensitive role grants &amp; ACCEPT/DENY buttons are sent (defaults to Staff Review Channel).</div></div><select id="cfg-role-verify-chan" class="mod-select" onchange="refreshOverview()"><option value="">Use Staff Review Channel</option></select></div></div></div>
             
-            <!-- SECTION: ROLES & PERMISSIONS -->
-            <div id="sec-roles" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🧑‍⚖️ Staff &amp; Gate Roles</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and staff review.</p><div class="mod-row"><div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div><select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div><select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🧑‍⚖️ Threat Reviewer Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/kick.</div></div><select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            <!-- SECTION: ROLES & ROLE GUARD -->
+            <div id="sec-roles" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🧑‍⚖️ Staff Roles &amp; Sensitive Role Guard</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and enable real-time role change verification.</p><div class="mod-row"><div><strong>🔐 Sensitive Role Change Verification</strong><div style="color:var(--muted); font-size:0.84rem;">Instantly removes Administrator / Manage / Kick / Ban roles assigned by non-owners until verified with ACCEPT / DENY.</div></div><label class="switch"><input type="checkbox" id="cfg-role-verify-enabled" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div><select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div><select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🧑‍⚖️ Threat Reviewer / Admin Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/deny verifications.</div></div><select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
             
             <!-- SECTION: OWNER BLACKLIST DB -->
             <div id="sec-ownerbl" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div></div>

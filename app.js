@@ -15,7 +15,7 @@ let reportSelectedFiles = [];
 let replySelectedFiles = [];
 let activeBlobUrls = [];
 let latestAuditData = null;
-let latestPresetResult = null;
+let latestPresetOpts = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, function(c) {
@@ -309,6 +309,7 @@ function renderServersGrid(guilds, botSet) {
 function backToServers() {
   activeGuild = null;
   latestAuditData = null;
+  latestPresetOpts = null;
   document.getElementById("view-workspace").style.display = "none";
   document.getElementById("view-servers").style.display = "block";
 }
@@ -333,19 +334,7 @@ function filterSidebar(q) {
   });
 }
 
-async function openWorkspace(gid, name, iconUrl) {
-  activeGuild = gid;
-  latestAuditData = null;
-  document.getElementById("audit-results").style.display = "none";
-  document.getElementById("audit-loading").style.display = "none";
-
-  document.getElementById("sb-name").textContent = name;
-  document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
-  document.getElementById("view-servers").style.display = "none";
-  document.getElementById("view-workspace").style.display = "block";
-  document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
-  openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
-
+async function refreshWorkspaceMetaAndConfig(gid) {
   try {
     const [metaRes, cfgRes] = await Promise.all([
       fetch(API_BASE + "/api/guild-meta/" + gid, { headers: { Authorization: "Bearer " + currentToken } }),
@@ -374,6 +363,25 @@ async function openWorkspace(gid, name, iconUrl) {
   } catch (e) {
     document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
   }
+}
+
+async function openWorkspace(gid, name, iconUrl) {
+  activeGuild = gid;
+  latestAuditData = null;
+  latestPresetOpts = null;
+  document.getElementById("audit-results").style.display = "none";
+  document.getElementById("audit-loading").style.display = "none";
+  document.getElementById("preset-output-box").style.display = "none";
+  document.getElementById("preset-exec-results").style.display = "none";
+
+  document.getElementById("sb-name").textContent = name;
+  document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
+  document.getElementById("view-servers").style.display = "none";
+  document.getElementById("view-workspace").style.display = "block";
+  document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
+  openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
+
+  await refreshWorkspaceMetaAndConfig(gid);
 }
 
 function fillSelect(elId, items, prefix, selectedVal, defaultLabel) {
@@ -447,7 +455,7 @@ async function saveServerConfig() {
 }
 
 // =============================================================================
-// INTERACTIVE HARDENED SECURITY PRESET BUILDER
+// AUTOMATED SECURITY PRESET BUILDER & SERVER PREVIEW IMAGE GENERATOR
 // =============================================================================
 function switchPresetMode(mode) {
   document.getElementById("pm-btn-wizard").classList.toggle("active", mode === "wizard");
@@ -462,7 +470,7 @@ function generateCustomSecurityPreset() {
   const giveaways = document.getElementById("pq-giveaways").value === "yes";
   const media = document.getElementById("pq-media").value === "yes";
   const middlemen = document.getElementById("pq-middlemen").value === "yes";
-  buildSecurityPresetPlan({ purpose, size, giveaways, media, middlemen, sourceName: "Personalised Guided Setup" });
+  buildSecurityPresetPlan({ purpose, size, giveaways, media, middlemen, sourceName: "Custom Guided Build" });
 }
 
 function loadFixedPreset(tpl) {
@@ -472,11 +480,243 @@ function loadFixedPreset(tpl) {
     roblox: { purpose: "roblox", size: "large", giveaways: true, media: false, middlemen: true, sourceName: "Roblox Beam Guard Preset" },
     community: { purpose: "community", size: "medium", giveaways: true, media: true, middlemen: false, sourceName: "General Community Safe Preset" }
   };
-  const cfg = map[tpl] || map.community;
-  buildSecurityPresetPlan(cfg);
+  buildSecurityPresetPlan(map[tpl] || map.community);
+}
+
+function _roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function renderPresetServerPreviewImage(opts) {
+  const imgEl = document.getElementById("preset-preview-img");
+  if (!imgEl || !opts) return;
+
+  const chkEveryone = document.getElementById("pb-chk-everyone").checked;
+  const chkRoles = document.getElementById("pb-chk-roles").checked;
+  const chkChannels = document.getElementById("pb-chk-channels").checked;
+  const chkAutomod = document.getElementById("pb-chk-automod").checked;
+  const chkHoneypot = document.getElementById("pb-chk-honeypot").checked;
+  const chkModules = document.getElementById("pb-chk-bbmodules").checked;
+
+  const W = 980, H = 530;
+  const dpr = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  // Outer Discord Window Frame
+  ctx.fillStyle = "#111319";
+  ctx.fillRect(0, 0, W, H);
+
+  // Leftmost Server Rail
+  ctx.fillStyle = "#1e1f22";
+  ctx.fillRect(0, 0, 68, H);
+  ctx.fillStyle = "#5865f2";
+  _roundRect(ctx, 14, 16, 40, 40, 14);
+  ctx.fill();
+  const srvName = (document.getElementById("sb-name").textContent || "Server").trim();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 15px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(srvName.slice(0, 2).toUpperCase(), 34, 41);
+
+  // BaitBreaker Shield Badge in Rail
+  ctx.fillStyle = "#ef4444";
+  _roundRect(ctx, 16, 70, 36, 36, 18);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 16px sans-serif";
+  ctx.fillText("🛡️", 34, 94);
+  ctx.textAlign = "left";
+
+  // Channels Sidebar
+  ctx.fillStyle = "#2b2d31";
+  ctx.fillRect(68, 0, 265, H);
+
+  // Server Title Header
+  ctx.fillStyle = "#232428";
+  ctx.fillRect(68, 0, 265, 48);
+  ctx.fillStyle = "#f2f3f5";
+  ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(srvName.slice(0, 22), 82, 29);
+
+  let cy = 72;
+  function drawCat(title) {
+    ctx.fillStyle = "#949ba4";
+    ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("▾ " + title, 80, cy);
+    cy += 20;
+  }
+  function drawChan(icon, name, badge, badgeBg, badgeColor) {
+    ctx.fillStyle = "#35373c";
+    _roundRect(ctx, 76, cy - 15, 248, 28, 6);
+    ctx.fill();
+    ctx.fillStyle = "#dbdee1";
+    ctx.font = "600 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(icon + " " + name, 84, cy + 3);
+    if (badge) {
+      ctx.font = "700 9.5px sans-serif";
+      const bw = ctx.measureText(badge).width + 12;
+      ctx.fillStyle = badgeBg;
+      _roundRect(ctx, 318 - bw, cy - 10, bw, 18, 4);
+      ctx.fill();
+      ctx.fillStyle = badgeColor;
+      ctx.fillText(badge, 324 - bw, cy + 2);
+    }
+    cy += 34;
+  }
+
+  if (chkChannels) {
+    drawCat("SECURITY & STAFF (PRIVATE)");
+    drawChan("🔒", "bb-staff-review", "STAFF ONLY", "rgba(239,68,68,0.22)", "#fca5a5");
+    drawChan("🔒", "bb-role-verification", "ROLE GUARD", "rgba(88,101,242,0.25)", "#a5b4fc");
+    if (chkRoles) {
+      drawChan("🛡️", "quarantine-review", "ISOLATED", "rgba(245,158,11,0.22)", "#fbbf24");
+    }
+    cy += 6;
+  }
+
+  drawCat("COMMUNITY CHANNELS");
+  const mediaTag = (!opts.media || opts.purpose === "trading") ? "NO FILES/LINKS" : "AUTO-GUARDED";
+  drawChan("#", "general", mediaTag, "rgba(16,185,129,0.18)", "#34d399");
+  if (opts.giveaways && chkChannels) {
+    drawChan("🎉", "giveaways", "READ-ONLY", "rgba(59,130,246,0.22)", "#93c5fd");
+  }
+  if (opts.middlemen || opts.purpose === "trading") {
+    drawChan("💱", "trade-escrow", "HARDENED", "rgba(245,158,11,0.22)", "#fbbf24");
+  }
+  if (chkHoneypot) {
+    drawChan("🪤", "free-nitro", "HONEYPOT", "rgba(239,68,68,0.26)", "#fca5a5");
+  }
+
+  // Main Panel Right Area
+  ctx.fillStyle = "#313338";
+  ctx.fillRect(333, 0, W - 333, H);
+
+  // Top Header in Main Area
+  ctx.fillStyle = "#2b2d31";
+  ctx.fillRect(333, 0, W - 333, 48);
+  ctx.fillStyle = "#f2f3f5";
+  ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("🛡️ BaitBreaker Security Architecture Preview", 352, 29);
+
+  const vLvl = (opts.size === "large" || opts.size === "massive" || opts.purpose === "trading") ? "MEDIUM VERIFICATION" : "LOW VERIFICATION";
+  ctx.fillStyle = "rgba(16,185,129,0.2)";
+  _roundRect(ctx, W - 175, 13, 155, 22, 6);
+  ctx.fill();
+  ctx.fillStyle = "#34d399";
+  ctx.font = "800 10px sans-serif";
+  ctx.fillText("● " + vLvl, W - 166, 28);
+
+  // Card 1: Roles & Permissions Hierarchy
+  ctx.fillStyle = "#232428";
+  _roundRect(ctx, 352, 66, 608, 224, 12);
+  ctx.fill();
+  ctx.strokeStyle = "#3f4147";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = "#949ba4";
+  ctx.font = "800 11px sans-serif";
+  ctx.fillText("ROLE HIERARCHY & PERMISSION HARDENING", 370, 90);
+
+  let ry = 104;
+  function drawRoleRow(dotColor, roleName, permSummary, tagText, tagBg, tagCol) {
+    ctx.fillStyle = "#2b2d31";
+    _roundRect(ctx, 370, ry, 572, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = dotColor;
+    ctx.beginPath(); ctx.arc(386, ry + 17, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f2f3f5";
+    ctx.font = "700 12.5px sans-serif";
+    ctx.fillText(roleName, 400, ry + 21);
+    ctx.fillStyle = "#949ba4";
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText(permSummary, 540, ry + 21);
+    ctx.fillStyle = tagBg;
+    _roundRect(ctx, 835, ry + 7, 98, 20, 5);
+    ctx.fill();
+    ctx.fillStyle = tagCol;
+    ctx.font = "800 9.5px sans-serif";
+    ctx.fillText(tagText, 844, ry + 20);
+    ry += 40;
+  }
+
+  if (chkRoles) {
+    if (opts.middlemen || opts.purpose === "trading") {
+      drawRoleRow("#f59e0b", "@Trusted Middleman", "Zero Admin / Zero Manage Perms", "ISOLATED", "rgba(245,158,11,0.2)", "#fbbf24");
+    }
+    drawRoleRow("#10b981", "@Verified Member", opts.media ? "Safe Chat + Media Access" : "Text Chat Only (No Files)", "SAFE ACCESS", "rgba(16,185,129,0.2)", "#34d399");
+    drawRoleRow("#ef4444", "@Quarantined", "Denied View/Send in All Public Channels", "LOCKED OUT", "rgba(239,68,68,0.2)", "#fca5a5");
+  } else {
+    drawRoleRow("#64748b", "Role Creation Skipped", "Will use your existing server roles", "SKIPPED", "rgba(100,116,139,0.2)", "#94a3b8");
+  }
+
+  if (chkEveryone) {
+    drawRoleRow("#94a3b8", "@everyone", "Admin, Manage, Webhooks, @everyone, Invites STRIPPED", "HARDENED", "rgba(88,101,242,0.24)", "#a5b4fc");
+  } else {
+    drawRoleRow("#64748b", "@everyone", "Existing permissions kept unchanged", "UNCHANGED", "rgba(100,116,139,0.2)", "#94a3b8");
+  }
+
+  // Card 2: Active Protection Shields & AutoMod
+  ctx.fillStyle = "#232428";
+  _roundRect(ctx, 352, 306, 608, 204, 12);
+  ctx.fill();
+  ctx.strokeStyle = "#3f4147";
+  ctx.stroke();
+
+  ctx.fillStyle = "#949ba4";
+  ctx.font = "800 11px sans-serif";
+  ctx.fillText("ACTIVE AUTOMOD & BAITBREAKER REAL-TIME GUARDS", 370, 330);
+
+  const shields = [
+    { on: chkAutomod, title: "🤖 Discord AutoMod Rule", sub: "Blocks .exe, .scr, .bat & scam phrases" },
+    { on: chkModules, title: "🔐 Role Change Guard", sub: "Removes non-owner Admin grants instantly" },
+    { on: chkModules, title: "🔗 Auto-Link & NSFW Guard", sub: "36,000+ phishing domains auto-deleted" },
+    { on: chkHoneypot, title: "🪤 Honeypot Bait Trap", sub: opts.size === "large" || opts.size === "massive" ? "Instant Ban + Purge in #free-nitro" : "Auto-Quarantine in #free-nitro" }
+  ];
+
+  shields.forEach(function(sh, idx) {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const sx = 370 + col * 290;
+    const sy = 346 + row * 74;
+    ctx.fillStyle = "#2b2d31";
+    _roundRect(ctx, sx, sy, 276, 62, 9);
+    ctx.fill();
+    ctx.strokeStyle = sh.on ? "rgba(16,185,129,0.45)" : "rgba(148,163,184,0.2)";
+    ctx.stroke();
+
+    ctx.fillStyle = sh.on ? "#34d399" : "#949ba4";
+    ctx.font = "800 12.5px sans-serif";
+    ctx.fillText((sh.on ? "● " : "○ ") + sh.title, sx + 12, sy + 24);
+    ctx.fillStyle = "#b5bac1";
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText(sh.sub, sx + 12, sy + 44);
+  });
+
+  imgEl.src = canvas.toDataURL("image/png");
+}
+
+function downloadPresetPreviewImage() {
+  const img = document.getElementById("preset-preview-img");
+  if (!img || !img.src) return;
+  const a = document.createElement("a");
+  a.href = img.src;
+  a.download = "baitbreaker-server-preview.png";
+  a.click();
 }
 
 function buildSecurityPresetPlan(opts) {
+  latestPresetOpts = opts;
   const purposeLabels = {
     trading: "Trading & Marketplace",
     community: "General Community",
@@ -491,146 +731,92 @@ function buildSecurityPresetPlan(opts) {
     massive: "10,000+ members"
   };
 
-  const roles = [
-    "<strong>@everyone:</strong> Disable <em>Administrator</em>, <em>Manage Server/Roles/Channels</em>, <em>Mention @everyone</em>, and <em>Create Invite</em>. Leave only basic read/send permissions.",
-    "<strong>@Verified Member:</strong> Grant standard text/voice access after passing verification gate or BaitBreaker screening.",
-    "<strong>@Quarantined:</strong> Deny <em>View Channel</em> on all public channels and allow read-only access to a single <code>#quarantine-review</code> channel."
-  ];
-  const channels = [
-    "<strong>Staff &amp; Log Channels:</strong> Lock <em>View Channel</em> for @everyone. Only grant visibility to Staff &amp; BaitBreaker.",
-    "<strong>Announcement / Rules Channels:</strong> Set <em>Send Messages</em>, <em>Add Reactions</em>, and <em>Create Threads</em> to Disabled for @everyone."
-  ];
-  const automod = [
-    "<strong>BaitBreaker Auto-Link Phishing Guard:</strong> ON — Intercepts 36,000+ known scam/phishing domains in real time.",
-    "<strong>Sensitive Role Change Verification:</strong> ON — Instantly blocks non-owner staff from assigning Administrator or Manage permissions without Owner/Admin ACCEPT.",
-    "<strong>Join Risk Screening (&gt;30 pts):</strong> ON — Quarantines known scammers and BaitNet syndicate alts before they can DM members."
-  ];
-  const bots = [
-    "<strong>Strip Administrator from Utility Bots:</strong> Music, leveling, reaction-role, and welcome bots should NEVER have <em>Administrator</em>. Give only channel-specific permissions.",
-    "<strong>Lock Down Webhook Creation:</strong> Revoke <em>Manage Webhooks</em> from all non-essential bots and moderator roles to prevent webhook phishing blasts."
-  ];
-  const steps = [
-    "Open <strong>Server Settings → Roles</strong> and drag the <strong>BaitBreaker</strong> role above your Verified, Member, Moderator, and Quarantine roles.",
-    "In <strong>Server Settings → Roles → @everyone</strong>, turn OFF <em>Mention @everyone</em>, <em>Manage Webhooks</em>, and <em>Create Instant Invite</em>.",
-    "Create or verify your <code>@Quarantined</code> role and ensure it is selected under <strong>Dashboard → Roles &amp; Role Guard</strong>.",
-    "Set your <strong>Staff Review Channel</strong> and <strong>Role Verification Log Channel</strong> in <strong>Dashboard → Alert Channels</strong>."
-  ];
+  document.getElementById("po-title").textContent = opts.sourceName + " — " + (purposeLabels[opts.purpose] || "Server") + " (" + (sizeLabels[opts.size] || "") + ")";
+  document.getElementById("po-summary").textContent = "Review the preview image and actions below. When ready, click Build & Apply on Server and BaitBreaker will set everything up automatically.";
 
-  // Tailor by Purpose
-  if (opts.purpose === "trading" || opts.middlemen) {
-    roles.push("<strong>@Trusted Middleman:</strong> Give ONLY access to ticket/escrow channels. Never grant <em>Manage Roles</em>, <em>Manage Webhooks</em>, or <em>Ban Members</em> to middlemen.");
-    channels.push("<strong>Trading &amp; Escrow Channels:</strong> Disable <em>Embed Links</em> and <em>Create Public Threads</em> for regular traders so fake vouch screenshots and spoofed links cannot be disguised.");
-    steps.push("Enforce <strong>Server 2FA for Moderators</strong> and instruct all members to verify middlemen using <code>/checkuser</code> before any trade.");
-  }
-  if (opts.purpose === "fivem") {
-    automod.push("<strong>FiveM / CFX License Screening:</strong> Use <code>/checkuser cfx:username</code> or <code>license:...</code> on staff and whitelist applicants.");
-    bots.push("<strong>Restrict Server-Status / Whitelist Bots:</strong> Ensure ticket and FiveM status bots only have <em>Send Messages</em> and <em>Embed Links</em> inside designated log/ticket channels.");
-  }
-  if (opts.purpose === "roblox") {
-    automod.push("<strong>Roblox Anti-Beam Protection:</strong> Keep Auto-Link Guard ON to block fake private-server links and Roblox cookie-stealing domains.");
-    channels.push("<strong>Game / Link Channels:</strong> Restrict external URLs in public chat to prevent fake Roblox profile / group beam links.");
-  }
+  const stripExtra = (!opts.media || opts.purpose === "trading") ? " + Attach Files & Embed Links" : "";
+  document.getElementById("pb-desc-everyone").textContent = "Strips Administrator, Manage Server/Roles/Channels, Webhooks, @everyone pings, and Invites" + stripExtra + ".";
+  document.getElementById("pb-desc-roles").textContent = "Creates @Quarantined (0 perms), @Verified Member" + ((opts.middlemen || opts.purpose === "trading") ? ", and @Trusted Middleman" : "") + " if missing.";
+  document.getElementById("pb-desc-channels").textContent = "Creates/locks #bb-staff-review, #bb-role-verification, #quarantine-review" + (opts.giveaways ? ", hardened #giveaways" : "") + ", and hides public channels from @Quarantined.";
+  document.getElementById("pb-desc-automod").textContent = "Creates native Discord AutoMod keyword rule blocking .exe, .scr, .bat files & common phishing lures.";
+  document.getElementById("pb-desc-honeypot").textContent = "Creates #free-nitro bait channel set to " + (opts.size === "large" || opts.size === "massive" ? "Instant Ban" : "Quarantine") + " when triggered.";
+  document.getElementById("pb-desc-bbmodules").textContent = "Turns ON Auto-Link, Auto-NSFW, Join Screening (>30 pts), Sensitive Role Guard, and links all IDs.";
 
-  // Tailor by Giveaways
-  if (opts.giveaways) {
-    channels.push("<strong>Dedicated #giveaways Channel:</strong> Only allow your verified Giveaway Bot and Senior Admins to post. Disable <em>Send Messages</em> and <em>Add External Emojis</em> for @everyone to prevent fake winner DM scams.");
-    steps.push("Pin a warning in <code>#giveaways</code> reminding members that staff NEVER ask for passwords, QR scans, or verification links to claim prizes.");
-  }
+  document.getElementById("pb-chk-everyone").checked = true;
+  document.getElementById("pb-chk-roles").checked = true;
+  document.getElementById("pb-chk-channels").checked = true;
+  document.getElementById("pb-chk-automod").checked = true;
+  document.getElementById("pb-chk-honeypot").checked = true;
+  document.getElementById("pb-chk-bbmodules").checked = true;
 
-  // Tailor by Media / Files
-  if (opts.media) {
-    automod.push("<strong>Auto-NSFW Media Guard:</strong> ON — Required because public members can post images/files in chat.");
-    channels.push("<strong>Public Media Permissions:</strong> Restrict <em>Attach Files</em> to a dedicated <code>#media</code> channel or require <code>@Verified</code> role so fresh joiners cannot drop malicious <code>.exe</code> / <code>.scr</code> files in general chat.");
-    steps.push("Use Discord's native <strong>AutoMod</strong> to block file extensions <code>.exe</code>, <code>.bat</code>, <code>.scr</code>, and <code>.zip</code> in public text channels.");
-  } else {
-    channels.push("<strong>Zero-Media Public Chat:</strong> Keep <em>Attach Files</em> and <em>Embed Links</em> DISABLED on @everyone across public text channels to eliminate malware drops and phishing embeds.");
-  }
+  ["pb-chk-everyone", "pb-chk-roles", "pb-chk-channels", "pb-chk-automod", "pb-chk-honeypot", "pb-chk-bbmodules"].forEach(function(id) {
+    document.getElementById(id).onchange = function() {
+      renderPresetServerPreviewImage(latestPresetOpts);
+    };
+  });
 
-  // Tailor by Server Size
-  if (opts.size === "large" || opts.size === "massive") {
-    automod.push("<strong>Honeypot Bait Channel Trap:</strong> HIGHLY RECOMMENDED — Create a hidden-purpose <code>#free-nitro</code> trap channel set to Instant Ban for automated raid/spam bots.");
-    steps.push("Set Discord <strong>Server Verification Level</strong> to <strong>High (10 min wait)</strong> or <strong>Highest (Verified Phone)</strong> under <em>Server Settings → Safety Setup</em>.");
-  } else {
-    steps.push("Set Discord <strong>Server Verification Level</strong> to at least <strong>Low (Verified Email)</strong> and enable <strong>Require 2FA for Moderator Actions</strong>.");
-  }
-
-  latestPresetResult = {
-    title: opts.sourceName + " — " + (purposeLabels[opts.purpose] || "Server") + " (" + (sizeLabels[opts.size] || "") + ")",
-    summary: "Generated tailored security architecture covering " + (opts.media ? "public media controls" : "locked-down text chat") +
-      (opts.giveaways ? ", giveaway anti-scam isolation" : "") +
-      (opts.middlemen ? ", and middleman escrow hardening." : "."),
-    roles,
-    channels,
-    automod,
-    bots,
-    steps,
-    recommendedToggles: {
-      auto_link: true,
-      auto_nsfw: true,
-      welcome_screen: true,
-      role_verify_enabled: true
-    }
-  };
-
-  document.getElementById("po-title").textContent = latestPresetResult.title;
-  document.getElementById("po-summary").textContent = latestPresetResult.summary;
-  document.getElementById("po-roles").innerHTML = roles.map(function(x) { return "<li>" + x + "</li>"; }).join("");
-  document.getElementById("po-channels").innerHTML = channels.map(function(x) { return "<li>" + x + "</li>"; }).join("");
-  document.getElementById("po-automod").innerHTML = automod.map(function(x) { return "<li>" + x + "</li>"; }).join("");
-  document.getElementById("po-bots").innerHTML = bots.map(function(x) { return "<li>" + x + "</li>"; }).join("");
-  document.getElementById("po-steps").innerHTML = steps.map(function(x) { return "<li>" + x + "</li>"; }).join("");
-  document.getElementById("po-apply-status").textContent = "";
+  document.getElementById("preset-exec-results").style.display = "none";
+  renderPresetServerPreviewImage(opts);
 
   const outBox = document.getElementById("preset-output-box");
   outBox.style.display = "block";
   outBox.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-async function applyPresetBaitBreakerSettings() {
-  if (!latestPresetResult || !activeGuild) return;
-  const t = latestPresetResult.recommendedToggles;
-  document.getElementById("cfg-autolink").checked = t.auto_link;
-  document.getElementById("cfg-autonsfw").checked = t.auto_nsfw;
-  document.getElementById("cfg-welcomescreen").checked = t.welcome_screen;
-  document.getElementById("cfg-role-verify-enabled").checked = t.role_verify_enabled;
-  refreshOverview();
-  await saveServerConfig();
-  const st = document.getElementById("po-apply-status");
-  st.style.color = "#34d399";
-  st.textContent = "✅ Applied & saved Auto-Link, Auto-NSFW, Join Risk Screening, and Sensitive Role Change Verification!";
-}
+async function executeSecurityPresetBuild() {
+  if (!activeGuild || !currentToken || !latestPresetOpts) return;
 
-function copyPresetGuide() {
-  if (!latestPresetResult) return;
-  const stripHtml = function(s) {
-    const tmp = document.createElement("div");
-    tmp.innerHTML = s;
-    return tmp.textContent || tmp.innerText || "";
+  const btn = document.getElementById("btn-exec-preset");
+  const resBox = document.getElementById("preset-exec-results");
+  btn.disabled = true;
+  resBox.style.display = "block";
+  resBox.innerHTML = '<div style="color:#94a3b8;font-weight:700;">⏳ BaitBreaker is building your roles, locking channels, deploying AutoMod &amp; saving settings...</div>';
+
+  const body = {
+    purpose: latestPresetOpts.purpose,
+    size: latestPresetOpts.size,
+    giveaways: Boolean(latestPresetOpts.giveaways),
+    media: Boolean(latestPresetOpts.media),
+    middlemen: Boolean(latestPresetOpts.middlemen),
+    harden_everyone: document.getElementById("pb-chk-everyone").checked,
+    setup_roles: document.getElementById("pb-chk-roles").checked,
+    setup_channels: document.getElementById("pb-chk-channels").checked,
+    setup_automod: document.getElementById("pb-chk-automod").checked,
+    setup_honeypot: document.getElementById("pb-chk-honeypot").checked,
+    apply_bb_modules: document.getElementById("pb-chk-bbmodules").checked
   };
-  const lines = [
-    "=== " + latestPresetResult.title + " ===",
-    latestPresetResult.summary,
-    "",
-    "[RECOMMENDED ROLE PERMISSIONS]",
-    ...latestPresetResult.roles.map(function(r) { return "- " + stripHtml(r); }),
-    "",
-    "[RECOMMENDED CHANNEL PERMISSIONS]",
-    ...latestPresetResult.channels.map(function(c) { return "- " + stripHtml(c); }),
-    "",
-    "[RECOMMENDED AUTOMOD & BAITBREAKER RULES]",
-    ...latestPresetResult.automod.map(function(a) { return "- " + stripHtml(a); }),
-    "",
-    "[RECOMMENDED BOT RESTRICTIONS]",
-    ...latestPresetResult.bots.map(function(b) { return "- " + stripHtml(b); }),
-    "",
-    "[STEP-BY-STEP ADMIN CHECKLIST]",
-    ...latestPresetResult.steps.map(function(s, i) { return (i + 1) + ". " + stripHtml(s); })
-  ];
-  navigator.clipboard.writeText(lines.join("\n")).then(function() {
-    const st = document.getElementById("po-apply-status");
-    st.style.color = "#93c5fd";
-    st.textContent = "📋 Full setup guide copied to clipboard!";
-  });
+
+  try {
+    const resp = await fetch(API_BASE + "/api/presets/apply/" + activeGuild, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+      body: JSON.stringify(body)
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      resBox.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ ' + esc(data.detail || "Could not apply security setup.") + '</div>';
+      return;
+    }
+
+    const doneHtml = (data.actions_done || []).map(function(a) {
+      return '<div style="padding:6px 10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:0.84rem;color:#e2e8f0;">✅ ' + esc(a) + '</div>';
+    }).join("");
+    const warnHtml = (data.warnings || []).map(function(w) {
+      return '<div style="padding:6px 10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:8px;font-size:0.84rem;color:#fbbf24;">⚠️ ' + esc(w) + '</div>';
+    }).join("");
+
+    resBox.innerHTML =
+      '<h4 style="color:#34d399;margin-bottom:10px;">🎉 Security Setup Successfully Built on Your Server!</h4>' +
+      '<div style="display:flex;flex-direction:column;gap:7px;">' + doneHtml + warnHtml + '</div>';
+
+    // Refresh channels/roles dropdowns & toggles immediately
+    latestAuditData = null;
+    await refreshWorkspaceMetaAndConfig(activeGuild);
+  } catch (e) {
+    resBox.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ Network error applying preset setup.</div>';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // =============================================================================

@@ -15,6 +15,7 @@ let reportSelectedFiles = [];
 let replySelectedFiles = [];
 let activeBlobUrls = [];
 let latestAuditData = null;
+let latestPresetResult = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, function(c) {
@@ -356,6 +357,7 @@ async function openWorkspace(gid, name, iconUrl) {
     fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
     fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
     fillSelect("cfg-bait-chan", meta.channels || [], "#", cfg.bait_chan_id);
+    fillSelect("cfg-role-verify-chan", meta.channels || [], "#", cfg.role_verify_chan_id, "Use Staff Review Channel");
     fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
     fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
     fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
@@ -366,6 +368,7 @@ async function openWorkspace(gid, name, iconUrl) {
     document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
     document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
     document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
+    document.getElementById("cfg-role-verify-enabled").checked = cfg.role_verify_enabled !== false;
     document.getElementById("save-msg").textContent = metaRes.ok ? "" : "⚠️ Could not load server channels/roles.";
     refreshOverview();
   } catch (e) {
@@ -373,9 +376,10 @@ async function openWorkspace(gid, name, iconUrl) {
   }
 }
 
-function fillSelect(elId, items, prefix, selectedVal) {
+function fillSelect(elId, items, prefix, selectedVal, defaultLabel) {
   const el = document.getElementById(elId);
-  el.innerHTML = '<option value="">None selected</option>' + items.map(function(i) {
+  if (!el) return;
+  el.innerHTML = '<option value="">' + esc(defaultLabel || "None selected") + '</option>' + items.map(function(i) {
     return '<option value="' + esc(i.id) + '"' + (String(selectedVal) === String(i.id) ? ' selected' : '') + '>' + esc(prefix + i.name) + '</option>';
   }).join("");
 }
@@ -385,6 +389,7 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
     { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
     { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
+    { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
     { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" }
   ];
@@ -398,8 +403,8 @@ function refreshOverview() {
 
   document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok) ? "dot-on" : "dot-off";
   document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-channels").className = checks[3].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-roles").className = checks[4].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-channels").className = checks[4].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-roles").className = (checks[3].ok && checks[5].ok) ? "dot-on" : "dot-off";
   const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
   document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
 
@@ -428,7 +433,9 @@ async function saveServerConfig() {
     reviewer_role_ids: document.getElementById("cfg-reviewer-role").value,
     bait_enabled: document.getElementById("cfg-bait-enabled").checked,
     bait_chan_id: document.getElementById("cfg-bait-chan").value,
-    bait_action: document.getElementById("cfg-bait-action").value
+    bait_action: document.getElementById("cfg-bait-action").value,
+    role_verify_enabled: document.getElementById("cfg-role-verify-enabled").checked,
+    role_verify_chan_id: document.getElementById("cfg-role-verify-chan").value
   };
   const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
     method: "POST",
@@ -440,12 +447,198 @@ async function saveServerConfig() {
 }
 
 // =============================================================================
+// INTERACTIVE HARDENED SECURITY PRESET BUILDER
+// =============================================================================
+function switchPresetMode(mode) {
+  document.getElementById("pm-btn-wizard").classList.toggle("active", mode === "wizard");
+  document.getElementById("pm-btn-templates").classList.toggle("active", mode === "templates");
+  document.getElementById("preset-wizard-box").style.display = mode === "wizard" ? "block" : "none";
+  document.getElementById("preset-templates-box").style.display = mode === "templates" ? "block" : "none";
+}
+
+function generateCustomSecurityPreset() {
+  const purpose = document.getElementById("pq-purpose").value;
+  const size = document.getElementById("pq-size").value;
+  const giveaways = document.getElementById("pq-giveaways").value === "yes";
+  const media = document.getElementById("pq-media").value === "yes";
+  const middlemen = document.getElementById("pq-middlemen").value === "yes";
+  buildSecurityPresetPlan({ purpose, size, giveaways, media, middlemen, sourceName: "Personalised Guided Setup" });
+}
+
+function loadFixedPreset(tpl) {
+  const map = {
+    trading: { purpose: "trading", size: "medium", giveaways: true, media: false, middlemen: true, sourceName: "Trading Fortress Preset" },
+    fivem: { purpose: "fivem", size: "medium", giveaways: false, media: true, middlemen: false, sourceName: "FiveM RP Shield Preset" },
+    roblox: { purpose: "roblox", size: "large", giveaways: true, media: false, middlemen: true, sourceName: "Roblox Beam Guard Preset" },
+    community: { purpose: "community", size: "medium", giveaways: true, media: true, middlemen: false, sourceName: "General Community Safe Preset" }
+  };
+  const cfg = map[tpl] || map.community;
+  buildSecurityPresetPlan(cfg);
+}
+
+function buildSecurityPresetPlan(opts) {
+  const purposeLabels = {
+    trading: "Trading & Marketplace",
+    community: "General Community",
+    fivem: "FiveM / Roleplay",
+    roblox: "Roblox Community",
+    other: "Gaming / Creator Server"
+  };
+  const sizeLabels = {
+    small: "< 100 members",
+    medium: "100 – 1,000 members",
+    large: "1,000 – 10,000 members",
+    massive: "10,000+ members"
+  };
+
+  const roles = [
+    "<strong>@everyone:</strong> Disable <em>Administrator</em>, <em>Manage Server/Roles/Channels</em>, <em>Mention @everyone</em>, and <em>Create Invite</em>. Leave only basic read/send permissions.",
+    "<strong>@Verified Member:</strong> Grant standard text/voice access after passing verification gate or BaitBreaker screening.",
+    "<strong>@Quarantined:</strong> Deny <em>View Channel</em> on all public channels and allow read-only access to a single <code>#quarantine-review</code> channel."
+  ];
+  const channels = [
+    "<strong>Staff &amp; Log Channels:</strong> Lock <em>View Channel</em> for @everyone. Only grant visibility to Staff &amp; BaitBreaker.",
+    "<strong>Announcement / Rules Channels:</strong> Set <em>Send Messages</em>, <em>Add Reactions</em>, and <em>Create Threads</em> to Disabled for @everyone."
+  ];
+  const automod = [
+    "<strong>BaitBreaker Auto-Link Phishing Guard:</strong> ON — Intercepts 36,000+ known scam/phishing domains in real time.",
+    "<strong>Sensitive Role Change Verification:</strong> ON — Instantly blocks non-owner staff from assigning Administrator or Manage permissions without Owner/Admin ACCEPT.",
+    "<strong>Join Risk Screening (&gt;30 pts):</strong> ON — Quarantines known scammers and BaitNet syndicate alts before they can DM members."
+  ];
+  const bots = [
+    "<strong>Strip Administrator from Utility Bots:</strong> Music, leveling, reaction-role, and welcome bots should NEVER have <em>Administrator</em>. Give only channel-specific permissions.",
+    "<strong>Lock Down Webhook Creation:</strong> Revoke <em>Manage Webhooks</em> from all non-essential bots and moderator roles to prevent webhook phishing blasts."
+  ];
+  const steps = [
+    "Open <strong>Server Settings → Roles</strong> and drag the <strong>BaitBreaker</strong> role above your Verified, Member, Moderator, and Quarantine roles.",
+    "In <strong>Server Settings → Roles → @everyone</strong>, turn OFF <em>Mention @everyone</em>, <em>Manage Webhooks</em>, and <em>Create Instant Invite</em>.",
+    "Create or verify your <code>@Quarantined</code> role and ensure it is selected under <strong>Dashboard → Roles &amp; Role Guard</strong>.",
+    "Set your <strong>Staff Review Channel</strong> and <strong>Role Verification Log Channel</strong> in <strong>Dashboard → Alert Channels</strong>."
+  ];
+
+  // Tailor by Purpose
+  if (opts.purpose === "trading" || opts.middlemen) {
+    roles.push("<strong>@Trusted Middleman:</strong> Give ONLY access to ticket/escrow channels. Never grant <em>Manage Roles</em>, <em>Manage Webhooks</em>, or <em>Ban Members</em> to middlemen.");
+    channels.push("<strong>Trading &amp; Escrow Channels:</strong> Disable <em>Embed Links</em> and <em>Create Public Threads</em> for regular traders so fake vouch screenshots and spoofed links cannot be disguised.");
+    steps.push("Enforce <strong>Server 2FA for Moderators</strong> and instruct all members to verify middlemen using <code>/checkuser</code> before any trade.");
+  }
+  if (opts.purpose === "fivem") {
+    automod.push("<strong>FiveM / CFX License Screening:</strong> Use <code>/checkuser cfx:username</code> or <code>license:...</code> on staff and whitelist applicants.");
+    bots.push("<strong>Restrict Server-Status / Whitelist Bots:</strong> Ensure ticket and FiveM status bots only have <em>Send Messages</em> and <em>Embed Links</em> inside designated log/ticket channels.");
+  }
+  if (opts.purpose === "roblox") {
+    automod.push("<strong>Roblox Anti-Beam Protection:</strong> Keep Auto-Link Guard ON to block fake private-server links and Roblox cookie-stealing domains.");
+    channels.push("<strong>Game / Link Channels:</strong> Restrict external URLs in public chat to prevent fake Roblox profile / group beam links.");
+  }
+
+  // Tailor by Giveaways
+  if (opts.giveaways) {
+    channels.push("<strong>Dedicated #giveaways Channel:</strong> Only allow your verified Giveaway Bot and Senior Admins to post. Disable <em>Send Messages</em> and <em>Add External Emojis</em> for @everyone to prevent fake winner DM scams.");
+    steps.push("Pin a warning in <code>#giveaways</code> reminding members that staff NEVER ask for passwords, QR scans, or verification links to claim prizes.");
+  }
+
+  // Tailor by Media / Files
+  if (opts.media) {
+    automod.push("<strong>Auto-NSFW Media Guard:</strong> ON — Required because public members can post images/files in chat.");
+    channels.push("<strong>Public Media Permissions:</strong> Restrict <em>Attach Files</em> to a dedicated <code>#media</code> channel or require <code>@Verified</code> role so fresh joiners cannot drop malicious <code>.exe</code> / <code>.scr</code> files in general chat.");
+    steps.push("Use Discord's native <strong>AutoMod</strong> to block file extensions <code>.exe</code>, <code>.bat</code>, <code>.scr</code>, and <code>.zip</code> in public text channels.");
+  } else {
+    channels.push("<strong>Zero-Media Public Chat:</strong> Keep <em>Attach Files</em> and <em>Embed Links</em> DISABLED on @everyone across public text channels to eliminate malware drops and phishing embeds.");
+  }
+
+  // Tailor by Server Size
+  if (opts.size === "large" || opts.size === "massive") {
+    automod.push("<strong>Honeypot Bait Channel Trap:</strong> HIGHLY RECOMMENDED — Create a hidden-purpose <code>#free-nitro</code> trap channel set to Instant Ban for automated raid/spam bots.");
+    steps.push("Set Discord <strong>Server Verification Level</strong> to <strong>High (10 min wait)</strong> or <strong>Highest (Verified Phone)</strong> under <em>Server Settings → Safety Setup</em>.");
+  } else {
+    steps.push("Set Discord <strong>Server Verification Level</strong> to at least <strong>Low (Verified Email)</strong> and enable <strong>Require 2FA for Moderator Actions</strong>.");
+  }
+
+  latestPresetResult = {
+    title: opts.sourceName + " — " + (purposeLabels[opts.purpose] || "Server") + " (" + (sizeLabels[opts.size] || "") + ")",
+    summary: "Generated tailored security architecture covering " + (opts.media ? "public media controls" : "locked-down text chat") +
+      (opts.giveaways ? ", giveaway anti-scam isolation" : "") +
+      (opts.middlemen ? ", and middleman escrow hardening." : "."),
+    roles,
+    channels,
+    automod,
+    bots,
+    steps,
+    recommendedToggles: {
+      auto_link: true,
+      auto_nsfw: true,
+      welcome_screen: true,
+      role_verify_enabled: true
+    }
+  };
+
+  document.getElementById("po-title").textContent = latestPresetResult.title;
+  document.getElementById("po-summary").textContent = latestPresetResult.summary;
+  document.getElementById("po-roles").innerHTML = roles.map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("po-channels").innerHTML = channels.map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("po-automod").innerHTML = automod.map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("po-bots").innerHTML = bots.map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("po-steps").innerHTML = steps.map(function(x) { return "<li>" + x + "</li>"; }).join("");
+  document.getElementById("po-apply-status").textContent = "";
+
+  const outBox = document.getElementById("preset-output-box");
+  outBox.style.display = "block";
+  outBox.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function applyPresetBaitBreakerSettings() {
+  if (!latestPresetResult || !activeGuild) return;
+  const t = latestPresetResult.recommendedToggles;
+  document.getElementById("cfg-autolink").checked = t.auto_link;
+  document.getElementById("cfg-autonsfw").checked = t.auto_nsfw;
+  document.getElementById("cfg-welcomescreen").checked = t.welcome_screen;
+  document.getElementById("cfg-role-verify-enabled").checked = t.role_verify_enabled;
+  refreshOverview();
+  await saveServerConfig();
+  const st = document.getElementById("po-apply-status");
+  st.style.color = "#34d399";
+  st.textContent = "✅ Applied & saved Auto-Link, Auto-NSFW, Join Risk Screening, and Sensitive Role Change Verification!";
+}
+
+function copyPresetGuide() {
+  if (!latestPresetResult) return;
+  const stripHtml = function(s) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = s;
+    return tmp.textContent || tmp.innerText || "";
+  };
+  const lines = [
+    "=== " + latestPresetResult.title + " ===",
+    latestPresetResult.summary,
+    "",
+    "[RECOMMENDED ROLE PERMISSIONS]",
+    ...latestPresetResult.roles.map(function(r) { return "- " + stripHtml(r); }),
+    "",
+    "[RECOMMENDED CHANNEL PERMISSIONS]",
+    ...latestPresetResult.channels.map(function(c) { return "- " + stripHtml(c); }),
+    "",
+    "[RECOMMENDED AUTOMOD & BAITBREAKER RULES]",
+    ...latestPresetResult.automod.map(function(a) { return "- " + stripHtml(a); }),
+    "",
+    "[RECOMMENDED BOT RESTRICTIONS]",
+    ...latestPresetResult.bots.map(function(b) { return "- " + stripHtml(b); }),
+    "",
+    "[STEP-BY-STEP ADMIN CHECKLIST]",
+    ...latestPresetResult.steps.map(function(s, i) { return (i + 1) + ". " + stripHtml(s); })
+  ];
+  navigator.clipboard.writeText(lines.join("\n")).then(function() {
+    const st = document.getElementById("po-apply-status");
+    st.style.color = "#93c5fd";
+    st.textContent = "📋 Full setup guide copied to clipboard!";
+  });
+}
+
+// =============================================================================
 // FLAGSHIP FULL SERVER SECURITY AUDIT SCANNER
 // =============================================================================
 async function triggerServerAuditScan() {
   if (!activeGuild || !currentToken) return;
 
-  // Switch cleanly to audit section if clicked from Overview CTA
   const auditBtn = document.querySelector('.sb-item[data-sec="audit"]');
   if (document.getElementById("sec-audit").style.display === "none") {
     document.querySelectorAll(".sb-item").forEach(function(i) { i.classList.remove("active"); });
@@ -524,7 +717,6 @@ function renderAuditReport(data) {
     dotAudit.className = critCount === 0 ? "dot-on" : "dot-off";
   }
 
-  // Reset filter to All
   const allBtn = document.querySelector('.audit-filter-btn[data-audit-filter="all"]');
   filterAuditFindings("all", allBtn);
 }

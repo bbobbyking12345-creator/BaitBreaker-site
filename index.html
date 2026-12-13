@@ -122,7 +122,7 @@
           <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Automated Server Hardening</h3>
           <div class="step-item"><div class="step-num">1</div><div><strong>Full Server Security Audit:</strong> Scan all role permissions, channel overwrites, installed bots, and invite links with 1-click in the dashboard or via <code class="code-pill">/securityaudit</code>.</div></div>
           <div class="step-item"><div class="step-num">2</div><div><strong>Sensitive Role Verification:</strong> Instantly removes unauthorized Administrator/Manage role grants by non-owners until verified with <strong>ACCEPT / DENY</strong>.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>Automated Security Preset Builder:</strong> Preview your custom server blueprint, then let BaitBreaker build the roles, private channels, and AutoMod rules for you.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>Automated Security Preset Builder:</strong> Preview your custom server blueprint, then let BaitBreaker build the categories, channels, verify gate, roles, and AutoMod rules for you.</div></div>
           <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Central Tickets:</strong> Flagged joins and syndicate alts trigger instant quarantine and tracked <code class="code-pill">#BB-00001</code> tickets.</div></div>
         </div>
       </div>
@@ -242,7 +242,7 @@
       <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
       <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions (including <strong>View Audit Log</strong> &amp; <strong>Manage Roles</strong>), and drag the <strong>BaitBreaker</strong> role above your Member, Verified, Quarantine, and Staff roles in <em>Server Settings → Roles</em>.</p></div>
       <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
-      <div class="legal-card"><h3>3. Build Your Hardened Security Preset Automatically</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to preview a custom server image &amp; plan, then click <strong>Build &amp; Apply</strong> to let BaitBreaker create roles, lock channels, and deploy AutoMod rules automatically.</p></div>
+      <div class="legal-card"><h3>3. Build Your Hardened Security Preset Automatically</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to preview a custom server image &amp; plan, then click <strong>Build &amp; Apply</strong> to let BaitBreaker create categories, channels, verify gate, staff/member roles, and AutoMod rules automatically.</p></div>
       <div class="legal-card"><h3>4. Configure Role Verification &amp; Auto-Guards</h3><p>Keep <strong>Sensitive Role Change Verification</strong>, <strong>Auto-Link Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> active to stop rogue staff grants and scam raids.</p></div>
     </div>
   </main>
@@ -630,9 +630,9 @@
             <!-- SECTION: AUTOMATED HARDENED SECURITY PRESET BUILDER -->
             <div id="sec-presets" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(88, 101, 242, 0.4);">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                   <div>
-                    <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">AUTOMATED SERVER BUILDER</div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">AUTOMATED BAITBREAKER SETUP</div>
                     <h3 style="font-size:1.45rem; margin:2px 0;">🎛️ Interactive Security Preset Builder</h3>
                     <p style="color:var(--muted); font-size:0.86rem; margin:0;">Answer 5 quick questions (or pick a template). Preview your server layout image and everything BaitBreaker will create, then click Build to apply it automatically.</p>
                   </div>
@@ -640,6 +640,11 @@
                     <button class="audit-filter-btn active" id="pm-btn-wizard" onclick="switchPresetMode('wizard')">🧙 Guided Questionnaire</button>
                     <button class="audit-filter-btn" id="pm-btn-templates" onclick="switchPresetMode('templates')">📦 Fixed Templates</button>
                   </div>
+                </div>
+
+                <!-- Red Disclaimer Banner -->
+                <div class="preset-disclaimer-red">
+                  ⚠️ <strong>IMPORTANT NOTICE:</strong> This builder is <strong>NOT intended to build your entire Discord server from scratch</strong> — it is specifically designed to set up BaitBreaker's security categories, verification gate, staff/member roles, honeypot trap, and protection settings to match your server's preferences.
                 </div>
 
                 <!-- Mode 1: Guided Questionnaire -->
@@ -734,7 +739,7 @@
                   <!-- Live Generated Server Preview Image -->
                   <div class="server-preview-frame">
                     <div class="spf-bar">
-                      <span>🖼️ Live Server Blueprint Preview (How your Discord server will look after build)</span>
+                      <span>🖼️ Live Server Blueprint Preview (Categories, Channels, Verify Gate, Roles &amp; AutoMod)</span>
                       <span style="color:#34d399; font-weight:700;">Nothing changed yet — review before clicking Build</span>
                     </div>
                     <img id="preset-preview-img" alt="Server Security Preview Blueprint" onclick="openLightbox(this.src)" />
@@ -755,14 +760,14 @@
                       <label class="exec-chk-card">
                         <input type="checkbox" id="pb-chk-roles" checked />
                         <div>
-                          <strong>👥 Create &amp; Configure Security Roles</strong>
+                          <strong>👥 Create Admin, Mod &amp; Security Roles</strong>
                           <div id="pb-desc-roles" class="exec-chk-desc"></div>
                         </div>
                       </label>
                       <label class="exec-chk-card">
                         <input type="checkbox" id="pb-chk-channels" checked />
                         <div>
-                          <strong>🔒 Create &amp; Lock Security Channels</strong>
+                          <strong>📁 Create Categories, Verify Button &amp; Joins Channel</strong>
                           <div id="pb-desc-channels" class="exec-chk-desc"></div>
                         </div>
                       </label>
@@ -776,14 +781,14 @@
                       <label class="exec-chk-card">
                         <input type="checkbox" id="pb-chk-honeypot" checked />
                         <div>
-                          <strong>🪤 Arm Honeypot Bait Trap Channel</strong>
+                          <strong>🪤 Arm Honeypot Trap + Live Catch Counter</strong>
                           <div id="pb-desc-honeypot" class="exec-chk-desc"></div>
                         </div>
                       </label>
                       <label class="exec-chk-card">
                         <input type="checkbox" id="pb-chk-bbmodules" checked />
                         <div>
-                          <strong>⚡ Enable All BaitBreaker Modules</strong>
+                          <strong>⚡ Enable &amp; Hook Up All BaitBreaker Modules</strong>
                           <div id="pb-desc-bbmodules" class="exec-chk-desc"></div>
                         </div>
                       </label>

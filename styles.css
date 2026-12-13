@@ -201,6 +201,86 @@ nav {
 .status-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
 .matrix-tile { background: #090d16; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
 
+/* Flagship Security Audit UI */
+.audit-hero-cta {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(88, 101, 242, 0.12));
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.audit-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  background: #080b11;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.audit-score-gauge {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #0d1320;
+  border: 5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.25s ease;
+}
+.audit-score-gauge.score-high { border-color: #10b981; box-shadow: 0 0 24px rgba(16, 185, 129, 0.2); }
+.audit-score-gauge.score-mid { border-color: #f59e0b; box-shadow: 0 0 24px rgba(245, 158, 11, 0.2); }
+.audit-score-gauge.score-low { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.25); }
+.gauge-num { font-size: 2rem; font-weight: 900; line-height: 1; }
+.gauge-label { font-size: 0.68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+.audit-stats-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.aud-stat-badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.aud-stat-badge.stat-crit { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.38); color: #fca5a5; }
+.aud-stat-badge.stat-warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.38); color: #fbbf24; }
+.aud-stat-badge.stat-safe { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.38); color: #34d399; }
+
+.audit-filters-bar { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.audit-filter-btn {
+  background: #080b11; border: 1px solid var(--border); color: var(--muted);
+  padding: 7px 14px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+}
+.audit-filter-btn.active { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fff; }
+
+.audit-finding-card {
+  background: #080b11;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 16px;
+}
+.audit-finding-card.finding-critical { border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.04); }
+.audit-finding-card.finding-warning { border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.04); }
+.audit-finding-card.finding-safe { border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.04); padding: 12px 16px; }
+.finding-fix-box {
+  margin-top: 10px;
+  background: #0d1320;
+  border: 1px solid #1e293b;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+}
+
 .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--border); }
 .mod-row:last-child { border-bottom: none; }
 .switch { position: relative; display: inline-block; width: 46px; height: 25px; flex-shrink: 0; }

@@ -119,10 +119,10 @@
           </div>
         </a>
         <div>
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Zero-Trust Role Protection</h3>
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Automated Server Hardening</h3>
           <div class="step-item"><div class="step-num">1</div><div><strong>Full Server Security Audit:</strong> Scan all role permissions, channel overwrites, installed bots, and invite links with 1-click in the dashboard or via <code class="code-pill">/securityaudit</code>.</div></div>
           <div class="step-item"><div class="step-num">2</div><div><strong>Sensitive Role Verification:</strong> Instantly removes unauthorized Administrator/Manage role grants by non-owners until verified with <strong>ACCEPT / DENY</strong>.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>Interactive Security Preset Builder:</strong> Answer 5 quick questions on the Dashboard to generate a custom hardened setup guide for your community.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div><strong>Automated Security Preset Builder:</strong> Preview your custom server blueprint, then let BaitBreaker build the roles, private channels, and AutoMod rules for you.</div></div>
           <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Central Tickets:</strong> Flagged joins and syndicate alts trigger instant quarantine and tracked <code class="code-pill">#BB-00001</code> tickets.</div></div>
         </div>
       </div>
@@ -242,7 +242,7 @@
       <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
       <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions (including <strong>View Audit Log</strong> &amp; <strong>Manage Roles</strong>), and drag the <strong>BaitBreaker</strong> role above your Member, Verified, Quarantine, and Staff roles in <em>Server Settings → Roles</em>.</p></div>
       <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
-      <div class="legal-card"><h3>3. Build Your Hardened Security Preset</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to answer 5 simple questions about your community and receive a customised role, channel, automod, and bot setup plan.</p></div>
+      <div class="legal-card"><h3>3. Build Your Hardened Security Preset Automatically</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to preview a custom server image &amp; plan, then click <strong>Build &amp; Apply</strong> to let BaitBreaker create roles, lock channels, and deploy AutoMod rules automatically.</p></div>
       <div class="legal-card"><h3>4. Configure Role Verification &amp; Auto-Guards</h3><p>Keep <strong>Sensitive Role Change Verification</strong>, <strong>Auto-Link Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> active to stop rogue staff grants and scam raids.</p></div>
     </div>
   </main>
@@ -564,7 +564,7 @@
                 </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                   <button class="btn btn-danger" onclick="triggerServerAuditScan()">🔍 Run Full Security Audit</button>
-                  <button class="btn btn-ghost" onclick="openSection('presets', document.querySelector('.sb-item[data-sec=presets]'))">🎛️ Custom Preset Builder</button>
+                  <button class="btn btn-ghost" onclick="openSection('presets', document.querySelector('.sb-item[data-sec=presets]'))">🎛️ Auto Preset Builder</button>
                 </div>
               </div>
 
@@ -627,14 +627,14 @@
               </div>
             </div>
 
-            <!-- SECTION: INTERACTIVE HARDENED SECURITY PRESET BUILDER -->
+            <!-- SECTION: AUTOMATED HARDENED SECURITY PRESET BUILDER -->
             <div id="sec-presets" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(88, 101, 242, 0.4);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
                   <div>
-                    <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">TAILORED SERVER HARDENING</div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">AUTOMATED SERVER BUILDER</div>
                     <h3 style="font-size:1.45rem; margin:2px 0;">🎛️ Interactive Security Preset Builder</h3>
-                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Answer 5 quick questions for a custom security setup, or pick a fixed template directly.</p>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Answer 5 quick questions (or pick a template). Preview your server layout image and everything BaitBreaker will create, then click Build to apply it automatically.</p>
                   </div>
                   <div class="preset-mode-tabs">
                     <button class="audit-filter-btn active" id="pm-btn-wizard" onclick="switchPresetMode('wizard')">🧙 Guided Questionnaire</button>
@@ -687,7 +687,7 @@
                     </div>
                   </div>
                   <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-                    <button class="btn btn-primary" onclick="generateCustomSecurityPreset()">✨ Generate My Personalised Setup Guide</button>
+                    <button class="btn btn-primary" onclick="generateCustomSecurityPreset()">✨ Preview My Custom Server Security Blueprint</button>
                   </div>
                 </div>
 
@@ -717,44 +717,81 @@
                   </div>
                 </div>
 
-                <!-- Output: Personalised Secure Setup Guide -->
+                <!-- Output: Visual Server Preview Image + Pre-Build Manifest + Execute Button -->
                 <div id="preset-output-box" style="display:none; margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
                   <div class="preset-out-header">
                     <div>
-                      <span class="plat-pill" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(16,185,129,0.4); margin-bottom:6px;">✅ PERSONALISED SETUP READY</span>
+                      <span class="plat-pill" style="background:rgba(88,101,242,0.18); color:#a5b4fc; border-color:rgba(88,101,242,0.4); margin-bottom:6px;">🖼️ PRE-BUILD BLUEPRINT &amp; SERVER PREVIEW</span>
                       <h3 id="po-title" style="font-size:1.25rem; margin-bottom:4px;">Custom Security Setup</h3>
                       <p id="po-summary" style="color:var(--muted); font-size:0.86rem; margin:0;"></p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                      <button class="btn btn-success btn-sm" onclick="applyPresetBaitBreakerSettings()">⚡ Apply BaitBreaker Toggles</button>
-                      <button class="btn btn-ghost btn-sm" onclick="copyPresetGuide()">📋 Copy Full Guide</button>
-                    </div>
-                  </div>
-                  <div id="po-apply-status" style="font-size:0.84rem; font-weight:650; margin-bottom:12px;"></div>
-
-                  <div class="preset-guide-grid">
-                    <div class="pg-section">
-                      <h4>👥 Recommended Role Permissions</h4>
-                      <ul id="po-roles"></ul>
-                    </div>
-                    <div class="pg-section">
-                      <h4>📢 Recommended Channel Permissions</h4>
-                      <ul id="po-channels"></ul>
-                    </div>
-                    <div class="pg-section">
-                      <h4>🤖 Recommended AutoMod &amp; BaitBreaker Rules</h4>
-                      <ul id="po-automod"></ul>
-                    </div>
-                    <div class="pg-section">
-                      <h4>🔌 Recommended Bot Restrictions</h4>
-                      <ul id="po-bots"></ul>
+                      <button id="btn-exec-preset" class="btn btn-danger" onclick="executeSecurityPresetBuild()">⚡ Build &amp; Apply on Server</button>
+                      <button class="btn btn-ghost btn-sm" onclick="downloadPresetPreviewImage()">💾 Save Preview Image</button>
                     </div>
                   </div>
 
-                  <div class="pg-section" style="margin-top:14px;">
-                    <h4>🪜 Step-by-Step Admin Implementation Checklist</h4>
-                    <ol id="po-steps" style="padding-left:20px;"></ol>
+                  <!-- Live Generated Server Preview Image -->
+                  <div class="server-preview-frame">
+                    <div class="spf-bar">
+                      <span>🖼️ Live Server Blueprint Preview (How your Discord server will look after build)</span>
+                      <span style="color:#34d399; font-weight:700;">Nothing changed yet — review before clicking Build</span>
+                    </div>
+                    <img id="preset-preview-img" alt="Server Security Preview Blueprint" onclick="openLightbox(this.src)" />
                   </div>
+
+                  <!-- Everything BaitBreaker Will Add / Modify (Toggleable before Build) -->
+                  <div class="pg-section" style="margin-top:16px;">
+                    <h4 style="margin-bottom:6px;">🛠️ Everything BaitBreaker Will Automatically Create &amp; Configure:</h4>
+                    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Uncheck anything you want to skip, then click <strong>⚡ Build &amp; Apply on Server</strong> and BaitBreaker will execute it for you.</p>
+                    <div class="exec-checklist-grid">
+                      <label class="exec-chk-card">
+                        <input type="checkbox" id="pb-chk-everyone" checked />
+                        <div>
+                          <strong>🛡️ Harden @everyone Role Permissions</strong>
+                          <div id="pb-desc-everyone" class="exec-chk-desc"></div>
+                        </div>
+                      </label>
+                      <label class="exec-chk-card">
+                        <input type="checkbox" id="pb-chk-roles" checked />
+                        <div>
+                          <strong>👥 Create &amp; Configure Security Roles</strong>
+                          <div id="pb-desc-roles" class="exec-chk-desc"></div>
+                        </div>
+                      </label>
+                      <label class="exec-chk-card">
+                        <input type="checkbox" id="pb-chk-channels" checked />
+                        <div>
+                          <strong>🔒 Create &amp; Lock Security Channels</strong>
+                          <div id="pb-desc-channels" class="exec-chk-desc"></div>
+                        </div>
+                      </label>
+                      <label class="exec-chk-card">
+                        <input type="checkbox" id="pb-chk-automod" checked />
+                        <div>
+                          <strong>🤖 Deploy Native Discord AutoMod Rule</strong>
+                          <div id="pb-desc-automod" class="exec-chk-desc"></div>
+                        </div>
+                      </label>
+                      <label class="exec-chk-card">
+                        <input type="checkbox" id="pb-chk-honeypot" checked />
+                        <div>
+                          <strong>🪤 Arm Honeypot Bait Trap Channel</strong>
+                          <div id="pb-desc-honeypot" class="exec-chk-desc"></div>
+                        </div>
+                      </label>
+                      <label class="exec-chk-card">
+                        <input type="checkbox" id="pb-chk-bbmodules" checked />
+                        <div>
+                          <strong>⚡ Enable All BaitBreaker Modules</strong>
+                          <div id="pb-desc-bbmodules" class="exec-chk-desc"></div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Live Execution Results Log -->
+                  <div id="preset-exec-results" style="display:none; margin-top:16px;" class="pg-section"></div>
                 </div>
               </div>
             </div>

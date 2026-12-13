@@ -14,6 +14,7 @@ let activeProfileId = null;
 let reportSelectedFiles = [];
 let replySelectedFiles = [];
 let activeBlobUrls = [];
+let latestAuditData = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, function(c) {
@@ -306,6 +307,7 @@ function renderServersGrid(guilds, botSet) {
 
 function backToServers() {
   activeGuild = null;
+  latestAuditData = null;
   document.getElementById("view-workspace").style.display = "none";
   document.getElementById("view-servers").style.display = "block";
 }
@@ -318,6 +320,9 @@ function openSection(secId, btn) {
     document.getElementById("dash-sidebar-body").classList.remove("open");
     document.getElementById("sb-mob-arrow").textContent = "▼";
   }
+  if (secId === "audit" && !latestAuditData && activeGuild) {
+    triggerServerAuditScan();
+  }
 }
 
 function filterSidebar(q) {
@@ -329,6 +334,10 @@ function filterSidebar(q) {
 
 async function openWorkspace(gid, name, iconUrl) {
   activeGuild = gid;
+  latestAuditData = null;
+  document.getElementById("audit-results").style.display = "none";
+  document.getElementById("audit-loading").style.display = "none";
+
   document.getElementById("sb-name").textContent = name;
   document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
   document.getElementById("view-servers").style.display = "none";
@@ -428,6 +437,154 @@ async function saveServerConfig() {
   });
   msg.textContent = res.ok ? "✅ Saved live to BaitBreaker!" : "❌ Save failed.";
   refreshOverview();
+}
+
+// =============================================================================
+// FLAGSHIP FULL SERVER SECURITY AUDIT SCANNER
+// =============================================================================
+async function triggerServerAuditScan() {
+  if (!activeGuild || !currentToken) return;
+
+  // Switch cleanly to audit section if clicked from Overview CTA
+  const auditBtn = document.querySelector('.sb-item[data-sec="audit"]');
+  if (document.getElementById("sec-audit").style.display === "none") {
+    document.querySelectorAll(".sb-item").forEach(function(i) { i.classList.remove("active"); });
+    if (auditBtn) auditBtn.classList.add("active");
+    document.querySelectorAll(".ws-sec").forEach(function(s) { s.style.display = s.id === "sec-audit" ? "block" : "none"; });
+  }
+
+  const loadEl = document.getElementById("audit-loading");
+  const resEl = document.getElementById("audit-results");
+  const scanBtn = document.getElementById("btn-run-audit");
+  loadEl.style.display = "block";
+  resEl.style.display = "none";
+  if (scanBtn) scanBtn.disabled = true;
+
+  try {
+    const resp = await fetch(API_BASE + "/api/audit/" + activeGuild, {
+      headers: { Authorization: "Bearer " + currentToken }
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      loadEl.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ ' + esc(data.detail || "Could not complete server security audit.") + '</div>';
+      return;
+    }
+    latestAuditData = data;
+    loadEl.style.display = "none";
+    resEl.style.display = "block";
+    renderAuditReport(data);
+  } catch (e) {
+    loadEl.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ Network error contacting BaitBreaker Audit API.</div>';
+  } finally {
+    if (scanBtn) scanBtn.disabled = false;
+  }
+}
+
+function renderAuditReport(data) {
+  const score = Number(data.score ?? 0);
+  const gauge = document.querySelector(".audit-score-gauge");
+  const numEl = document.getElementById("audit-score-num");
+  const titleEl = document.getElementById("audit-rating-title");
+  const descEl = document.getElementById("audit-rating-desc");
+
+  numEl.textContent = score + "/100";
+  gauge.classList.remove("score-high", "score-mid", "score-low");
+  if (score >= 80) {
+    gauge.classList.add("score-high");
+    numEl.style.color = "#34d399";
+    titleEl.textContent = "🟢 Strong Security Posture";
+    descEl.textContent = "Your server is well protected against common scams, privilege escalation, and raid traps.";
+  } else if (score >= 50) {
+    gauge.classList.add("score-mid");
+    numEl.style.color = "#fbbf24";
+    titleEl.textContent = "🟡 Moderate Vulnerabilities Detected";
+    descEl.textContent = "Several permissions or BaitBreaker modules need hardening to protect against server raids.";
+  } else {
+    gauge.classList.add("score-low");
+    numEl.style.color = "#ef4444";
+    titleEl.textContent = "🔴 Critical Exposure — Immediate Action Required";
+    descEl.textContent = "High-risk permission misconfigurations leave this server exposed to takeovers or spam attacks.";
+  }
+
+  const critCount = (data.critical_findings || []).length;
+  const warnCount = (data.warning_findings || []).length;
+  const safeCount = (data.safe_findings || []).length;
+
+  document.getElementById("stat-badge-crit").textContent = critCount + " Critical";
+  document.getElementById("stat-badge-warn").textContent = warnCount + " Warnings";
+  document.getElementById("stat-badge-safe").textContent = safeCount + " Hardened";
+  document.getElementById("stat-badge-bots").textContent = (data.bot_count || 0) + " Bots (" + (data.admin_bot_count || 0) + " Admin)";
+
+  document.getElementById("cnt-f-crit").textContent = critCount;
+  document.getElementById("cnt-f-warn").textContent = warnCount;
+  document.getElementById("cnt-f-safe").textContent = safeCount;
+
+  const dotAudit = document.getElementById("dot-audit");
+  if (dotAudit) {
+    dotAudit.className = critCount === 0 ? "dot-on" : "dot-off";
+  }
+
+  // Reset filter to All
+  const allBtn = document.querySelector('.audit-filter-btn[data-audit-filter="all"]');
+  filterAuditFindings("all", allBtn);
+}
+
+function filterAuditFindings(filterType, btn) {
+  document.querySelectorAll(".audit-filter-btn").forEach(function(b) { b.classList.remove("active"); });
+  if (btn) btn.classList.add("active");
+  renderAuditFindingsList(filterType);
+}
+
+function renderAuditFindingsList(filterType) {
+  if (!latestAuditData) return;
+  const listEl = document.getElementById("audit-findings-list");
+  let html = "";
+
+  const crits = latestAuditData.critical_findings || [];
+  const warns = latestAuditData.warning_findings || [];
+  const safes = latestAuditData.safe_findings || [];
+
+  if (filterType === "all" || filterType === "critical") {
+    html += crits.map(function(c) {
+      return '<div class="audit-finding-card finding-critical">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+          '<strong style="color:#fca5a5; font-size:0.96rem;">🚨 ' + esc(c.title) + '</strong>' +
+          '<span class="aud-stat-badge stat-crit">CRITICAL</span>' +
+        '</div>' +
+        '<div style="font-size:0.86rem; color:var(--muted);">' + esc(c.desc) + '</div>' +
+        '<div class="finding-fix-box"><strong style="color:#34d399;">🛠️ How to Fix:</strong> ' + esc(c.fix) + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  if (filterType === "all" || filterType === "warning") {
+    html += warns.map(function(w) {
+      return '<div class="audit-finding-card finding-warning">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+          '<strong style="color:#fbbf24; font-size:0.95rem;">⚠️ ' + esc(w.title) + '</strong>' +
+          '<span class="aud-stat-badge stat-warn">WARNING</span>' +
+        '</div>' +
+        '<div style="font-size:0.86rem; color:var(--muted);">' + esc(w.desc) + '</div>' +
+        '<div class="finding-fix-box"><strong style="color:#34d399;">🛠️ Recommended Step:</strong> ' + esc(w.fix) + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  if (filterType === "all" || filterType === "safe") {
+    html += safes.map(function(s) {
+      return '<div class="audit-finding-card finding-safe">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+          '<span style="font-size:0.88rem; font-weight:650; color:#e2e8f0;">✅ ' + esc(s) + '</span>' +
+          '<span class="aud-stat-badge stat-safe">HARDENED</span>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  if (!html) {
+    html = '<div style="text-align:center; padding:24px; color:var(--muted); font-size:0.88rem;">No findings in this category!</div>';
+  }
+  listEl.innerHTML = html;
 }
 
 // PUBLIC STATS, RADAR & CHECKER

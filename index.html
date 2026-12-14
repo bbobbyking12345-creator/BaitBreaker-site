@@ -14,7 +14,7 @@
     <button type="button" class="intro-skip-btn" onclick="skipIntroSplash()">Skip ↗</button>
 
     <div class="intro-stage">
-      <!-- Top Fishing Line (recoils up on snap) -->
+      <!-- Top Fishing Line -->
       <div class="intro-line-top"></div>
 
       <!-- Energy Slash & Sparks at Snap Point -->
@@ -23,7 +23,7 @@
         <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
 
-      <!-- Hook & Bottom Line Segment (grabs icon, then snaps off) -->
+      <!-- Hook & Bottom Line Segment -->
       <div class="intro-hook-assembly">
         <div class="intro-line-bottom"></div>
         <svg class="intro-hook-svg" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -245,7 +245,8 @@
           <textarea id="rep-links" class="mod-textarea" style="min-height:66px;" placeholder="https://... (phishing links, profile URLs, clip links)"></textarea>
         </div>
         <div style="margin-bottom:16px;">
-          <label class="field-lbl">Screenshot Proof (Max 5 images, 5 MB each — Private to Threat Team)</label>
+          <!-- Associated label linked to rep-files input -->
+          <label class="field-lbl" for="rep-files">Screenshot Proof (Max 5 images, 5 MB each — Private to Threat Team)</label>
           <div class="upload-box" onclick="document.getElementById('rep-files').click()">
             <div style="font-weight:700; font-size:0.9rem;">📸 Click to attach screenshots</div>
             <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">PNG, JPG, WEBP, or GIF</div>
@@ -908,7 +909,7 @@
           <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔒 Attached Evidence</div><div id="pm-evidence" class="ev-grid" style="margin-bottom:12px;"></div><div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><input type="text" id="pm-ev-link" class="mod-input" style="flex:1;" placeholder="Add evidence link or note..." /><button class="btn btn-ghost btn-sm" onclick="document.getElementById('pm-ev-files').click()">📸 Images</button><input type="file" id="pm-ev-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="uploadProfileEvidence()" /><button class="btn btn-primary btn-sm" onclick="uploadProfileEvidence()">Add Evidence</button></div></div>
         </div>
         <div>
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">⚡ Profile Actions</div><div id="pm-actions" style="display:flex; flex-direction:column; gap:8px;"></div></div>
+          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">⚡ Profile Actions</div><div id="pm-actions" style="display:flex; flex-direction:column; gap:8px;"></div></div>
           <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📜 Audit &amp; Review History</div><div id="pm-audit" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div></div>
         </div>
       </div>

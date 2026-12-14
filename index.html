@@ -14,16 +14,12 @@
     <button type="button" class="intro-skip-btn" onclick="skipIntroSplash()">Skip ↗</button>
 
     <div class="intro-stage">
-      <!-- Top Fishing Line -->
       <div class="intro-line-top"></div>
-
-      <!-- Energy Slash & Sparks at Snap Point -->
       <div class="intro-snap-slash"></div>
       <div class="intro-sparks">
         <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
 
-      <!-- Hook & Bottom Line Segment -->
       <div class="intro-hook-assembly">
         <div class="intro-line-bottom"></div>
         <svg class="intro-hook-svg" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -39,7 +35,6 @@
         </svg>
       </div>
 
-      <!-- Discord Target Icon + Protective Shield Lock-On -->
       <div class="intro-target-wrap">
         <div class="intro-shield-ring"></div>
         <div class="intro-discord-tile">
@@ -49,7 +44,6 @@
         </div>
       </div>
 
-      <!-- Brand Title Reveal -->
       <div class="intro-brand-reveal">
         <div class="intro-brand-name">BAIT<span>BREAKER</span></div>
         <div class="intro-brand-sub">Snap the hook before you take the bait.</div>
@@ -66,6 +60,9 @@
 
       <div class="top-tabs" id="desktop-tabs">
         <button class="top-tab active" data-tab="home" onclick="switchTab('home')">Showcase</button>
+        <button class="top-tab" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 Contributors</button>
+        <button class="top-tab" data-tab="wiki" onclick="switchTab('wiki')">📚 Knowledge Base</button>
+        <button class="top-tab" data-tab="embedbuilder" onclick="switchTab('embedbuilder')">🎨 Embed Builder</button>
         <button class="top-tab" data-tab="report" onclick="switchTab('report')">Report Scammer</button>
         <button class="top-tab" data-tab="mytickets" onclick="switchTab('mytickets')">My Tickets</button>
         <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
@@ -85,6 +82,9 @@
 
     <div class="mobile-nav-drawer" id="mobile-nav-drawer">
       <button class="top-tab active" data-tab="home" onclick="switchTab('home'); closeMobileNav()">🏠 Showcase</button>
+      <button class="top-tab" data-tab="leaderboard" onclick="switchTab('leaderboard'); closeMobileNav()">🏆 Contributing Communities</button>
+      <button class="top-tab" data-tab="wiki" onclick="switchTab('wiki'); closeMobileNav()">📚 Safety Knowledge Base</button>
+      <button class="top-tab" data-tab="embedbuilder" onclick="switchTab('embedbuilder'); closeMobileNav()">🎨 Web Embed Builder</button>
       <button class="top-tab" data-tab="report" onclick="switchTab('report'); closeMobileNav()">🚨 Report a Scammer</button>
       <button class="top-tab" data-tab="mytickets" onclick="switchTab('mytickets'); closeMobileNav()">🎫 My Tickets</button>
       <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard'); closeMobileNav()">⚙️ Server Dashboard</button>
@@ -178,6 +178,123 @@
     </div>
   </main>
 
+  <!-- TAB: COMMUNITY SAFETY LEADERBOARD -->
+  <main id="tab-leaderboard" class="page-view">
+    <div class="container" style="max-width:980px;">
+      <div style="text-align:center; margin-bottom:28px;">
+        <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">CONTRIBUTOR RECOGNITION</div>
+        <h2 style="font-size:2rem; font-weight:850; margin:6px 0;">🏆 Top Contributing Safety Communities</h2>
+        <p style="color:var(--muted); font-size:0.96rem; max-width:680px; margin:0 auto;">These servers actively help secure the wider Discord ecosystem by submitting high-quality, fully evidenced verified scam reports and spreading safety awareness.</p>
+      </div>
+      <div id="leaderboard-grid" class="leaderboard-grid"></div>
+    </div>
+  </main>
+
+  <!-- TAB: SAFETY KNOWLEDGE BASE / WIKI -->
+  <main id="tab-wiki" class="page-view">
+    <div class="container" style="max-width:1040px;">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">EDUCATIONAL RESOURCE</div>
+        <h2 style="font-size:2rem; font-weight:850; margin:6px 0;">📚 Safety Knowledge Base</h2>
+        <p style="color:var(--muted); font-size:0.96rem; max-width:640px; margin:0 auto;">Explore hardened setup guides, real scam case studies, middleman safety rules, and anti-nuke checklists.</p>
+      </div>
+      <div class="wiki-search-box">
+        <input type="text" id="wiki-search-input" class="mod-input" style="width:100%; font-size:0.95rem; padding:12px 16px;" placeholder="🔎 Search guides, case studies, middlemen, raid tactics..." oninput="filterWikiArticles(this.value)" />
+      </div>
+      <div class="wiki-layout">
+        <div class="wiki-sidebar">
+          <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--muted); letter-spacing:0.06em; margin-bottom:8px;">Topics</div>
+          <button class="wiki-nav-btn active" onclick="showWikiArticle('setup', this)">📖 Secure Server Setup Guide</button>
+          <button class="wiki-nav-btn" onclick="showWikiArticle('case-studies', this)">🚨 Documented Scam Case Studies</button>
+          <button class="wiki-nav-btn" onclick="showWikiArticle('middleman', this)">📦 Verifying Middlemen Safely</button>
+          <button class="wiki-nav-btn" onclick="showWikiArticle('nukes', this)">💥 Nuke &amp; Raid Tactics Explained</button>
+          <button class="wiki-nav-btn" onclick="showWikiArticle('appeals', this)">⚖️ Official Appeals &amp; Fairness</button>
+        </div>
+        <div class="wiki-content-panel" id="wiki-content-area"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB: WEB EMBED & SAFETY GRAPHIC BUILDER -->
+  <main id="tab-embedbuilder" class="page-view">
+    <div class="container" style="max-width:1120px;">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div style="font-size:0.76rem; font-weight:800; color:#34d399; letter-spacing:0.08em;">ADMIN CREATOR TOOL</div>
+        <h2 style="font-size:2rem; font-weight:850; margin:6px 0;">🎨 Web Embed &amp; Safety Graphic Builder</h2>
+        <p style="color:var(--muted); font-size:0.96rem; max-width:660px; margin:0 auto;">Design custom safety announcements, warning banners, and rule embeds with real-time preview, then copy the ready-to-use markdown for Discord.</p>
+      </div>
+      <div class="embed-builder-grid">
+        <div class="panel-card" style="margin-bottom:0;">
+          <h3 style="font-size:1.05rem; margin-bottom:12px;">⚙️ Embed Configuration</h3>
+          <div style="margin-bottom:12px;">
+            <label class="field-lbl">Quick Presets</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="loadEmbedPreset('trade')">💱 Trade Safety</button>
+              <button class="btn btn-ghost btn-sm" onclick="loadEmbedPreset('warning')">🚨 Scam Warning</button>
+              <button class="btn btn-ghost btn-sm" onclick="loadEmbedPreset('mm')">📦 Middleman Verify</button>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-lbl" for="eb-title">Embed Title</label>
+            <input type="text" id="eb-title" class="mod-input" style="width:100%;" value="🛡️ Server Security Notice" oninput="updateEmbedPreview()" />
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-lbl" for="eb-color">Sidebar Accent Color</label>
+              <select id="eb-color" class="mod-select" style="width:100%;" onchange="updateEmbedPreview()">
+                <option value="#ef4444">🔴 Red (Alert / Warning)</option>
+                <option value="#10b981" selected>🟢 Green (Safe / Verified)</option>
+                <option value="#f59e0b">🟡 Amber (Notice)</option>
+                <option value="#5865f2">🔵 Blurple (Official)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="eb-ping">Message Content Ping</label>
+              <select id="eb-ping" class="mod-select" style="width:100%;">
+                <option value="">No Ping</option>
+                <option value="@everyone">@everyone</option>
+                <option value="@here">@here</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-lbl" for="eb-desc">Embed Description</label>
+            <textarea id="eb-desc" class="mod-textarea" style="min-height:110px;" oninput="updateEmbedPreview()">Welcome to our community! To ensure safe trades and interactions, staff will NEVER DM you asking for passwords, gift cards, or crypto transfers.</textarea>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-lbl" for="eb-footer">Footer Text</label>
+            <input type="text" id="eb-footer" class="mod-input" style="width:100%;" value="Protected by BaitBreaker Anti-Scam Shield" oninput="updateEmbedPreview()" />
+          </div>
+          <div style="margin-bottom:14px;">
+            <label class="field-lbl" for="eb-img">Optional Banner Image URL</label>
+            <input type="text" id="eb-img" class="mod-input" style="width:100%;" placeholder="https://..." oninput="updateEmbedPreview()" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="copyEmbedMarkdown()">📋 Copy Discord Markdown</button>
+          <div id="eb-copy-status" style="text-align:center; font-size:0.82rem; margin-top:8px; font-weight:650;"></div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:0; background:#080b11;">
+          <h3 style="font-size:1.05rem; margin-bottom:12px;">👁️ Live Discord Preview</h3>
+          <div class="discord-preview-box">
+            <div class="dp-header">
+              <div class="dp-bot-avatar">BB</div>
+              <div><strong>BaitBreaker Bot</strong> <span class="dp-bot-tag">BOT</span></div>
+            </div>
+            <div id="dp-content-ping" style="font-size:0.88rem; margin-bottom:6px; color:#f1f5f9; display:none;"></div>
+            <div class="discord-embed-card" id="dp-card">
+              <div class="dp-sidebar" id="dp-sidebar"></div>
+              <div class="dp-body">
+                <div class="dp-title" id="dp-title">🛡️ Server Security Notice</div>
+                <div class="dp-desc" id="dp-desc">Welcome to our community! To ensure safe trades and interactions, staff will NEVER DM you asking for passwords, gift cards, or crypto transfers.</div>
+                <div class="dp-footer" id="dp-footer">Protected by BaitBreaker Anti-Scam Shield</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
   <!-- TAB 2: PUBLIC SCAMMER REPORT FORM -->
   <main id="tab-report" class="page-view">
     <div class="container" style="max-width:860px;">
@@ -245,7 +362,6 @@
           <textarea id="rep-links" class="mod-textarea" style="min-height:66px;" placeholder="https://... (phishing links, profile URLs, clip links)"></textarea>
         </div>
         <div style="margin-bottom:16px;">
-          <!-- Associated label linked to rep-files input -->
           <label class="field-lbl" for="rep-files">Screenshot Proof (Max 5 images, 5 MB each — Private to Threat Team)</label>
           <div class="upload-box" onclick="document.getElementById('rep-files').click()">
             <div style="font-weight:700; font-size:0.9rem;">📸 Click to attach screenshots</div>
@@ -292,7 +408,7 @@
       <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
       <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions (including <strong>View Audit Log</strong> &amp; <strong>Manage Roles</strong>), and drag the <strong>BaitBreaker</strong> role above your Member, Verified, Quarantine, and Staff roles in <em>Server Settings → Roles</em>.</p></div>
       <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
-      <div class="legal-card"><h3>3. Build Your Hardened Security Preset Automatically</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to preview a custom server image &amp; plan, then click <strong>Build &amp; Apply</strong> to let BaitBreaker create categories, channels, verify gate, staff/member roles, and AutoMod rules automatically.</p></div>
+      <div class="legal-card"><h3>3. Build Your Hardened Security Preset Automatically</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to preview a custom server image &amp; plan, then click <strong>Build &amp; Apply</strong> to let BaitBreaker create categories, channels, verify gate, roles, and AutoMod rules automatically.</p></div>
       <div class="legal-card"><h3>4. Enable Fake Staff &amp; Role Verification Guards</h3><p>Keep <strong>Fake Staff / Impersonator Detector</strong>, <strong>Sensitive Role Change Verification</strong>, <strong>Auto-Link Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> active to stop impersonators, rogue staff grants, and scam raids.</p></div>
     </div>
   </main>

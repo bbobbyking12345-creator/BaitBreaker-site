@@ -18,6 +18,8 @@ let latestAuditData = null;
 let latestPresetOpts = null;
 let introFadeTimer = null;
 let introHideTimer = null;
+let authRetryTimer = null;
+let authRetryAttempts = 0;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, function(c) {
@@ -76,7 +78,6 @@ function replayIntroSplash() {
 
 function initSplashIntro() {
   const rawHash = window.location.hash || "";
-  // Skip intro automatically if returning from OAuth or opening a deep-linked tab/ticket
   const isDeepLink = rawHash.includes("access_token") ||
     rawHash.startsWith("#ticket=") ||
     rawHash === "#dashboard" ||
@@ -219,12 +220,28 @@ function attachProfileDropdown(isReviewer, isOwner) {
   navAuth.appendChild(dd);
 }
 
+// =============================================================================
+// AUTHENTICATION INITIALIZATION WITH RENDER COLD-START RECOVERY
+// =============================================================================
+async function probeBackendHealth() {
+  try {
+    const res = await fetch(API_BASE + "/api/health", { cache: "no-store" });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function initAuth() {
+  if (authRetryTimer) {
+    clearTimeout(authRetryTimer);
+    authRetryTimer = null;
+  }
+
   const rawHash = window.location.hash || "";
   const hashParams = new URLSearchParams(rawHash.slice(1));
   let token = hashParams.get("access_token") || localStorage.getItem("bb_token");
 
-  // Only honour pending ticket if coming directly from Discord OAuth OR explicitly via #ticket= URL hash
   let pendingTicket = "";
   if (hashParams.get("access_token")) {
     pendingTicket = (sessionStorage.getItem("bb_pending_ticket") || "").trim();
@@ -254,44 +271,91 @@ async function initAuth() {
   }
   currentToken = token;
 
+  const srvGrid = document.getElementById("servers-grid");
+  if (srvGrid) {
+    srvGrid.innerHTML =
+      '<div style="grid-column:1/-1; text-align:center; padding:32px 16px; color:var(--muted); font-weight:650;">' +
+        '<div style="font-size:1.5rem; margin-bottom:8px;">⏳</div>' +
+        '<div>Connecting to BaitBreaker API &amp; syncing servers...</div>' +
+        '<div style="font-size:0.78rem; opacity:0.75; margin-top:4px;">(If Render is waking from sleep, this connects automatically)</div>' +
+      '</div>';
+  }
+
   try {
-    const srvGrid = document.getElementById("servers-grid");
-    if (srvGrid) {
-      srvGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--muted); font-weight:650;">⏳ Connecting to BaitBreaker API &amp; loading your servers...</div>';
-    }
-
-    const [uRes, gRes, meRes] = await Promise.all([
+    // 1. Fetch user & guilds from Discord directly
+    const [uRes, gRes] = await Promise.all([
       fetch(DISCORD_BASE + "/api/v10/users/@me", { headers: { Authorization: "Bearer " + token } }),
-      fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } }),
-      fetch(API_BASE + "/api/me", { headers: { Authorization: "Bearer " + token } }).catch(() => null)
+      fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } })
     ]);
-    if (!uRes.ok || !gRes.ok) return logoutDiscord();
 
-    const user = await uRes.json();
-    const guilds = await gRes.json();
-    currentUserMe = (meRes && meRes.ok) ? await meRes.json() : { id: user.id, is_owner: false, is_reviewer: false };
-
-    let botIds = [];
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const botRes = await fetch(API_BASE + "/api/bot-guilds", {
-        headers: { Authorization: "Bearer " + token }
-      }).catch(() => null);
-      if (botRes && botRes.ok) {
-        const botData = await botRes.json().catch(() => ({}));
-        if (Array.isArray(botData.guild_ids) && botData.guild_ids.length > 0) {
-          botIds = botData.guild_ids;
-          break;
-        }
-      }
-      await new Promise(r => setTimeout(r, 1500));
+    if (uRes.status === 401 || gRes.status === 401) {
+      return logoutDiscord();
     }
-    const botSet = new Set(botIds);
 
+    const user = uRes.ok ? await uRes.json() : null;
+    const guilds = gRes.ok ? await gRes.json() : [];
+
+    if (!user) {
+      console.warn("[Auth] Discord user fetch failed, retrying in 3s...");
+      authRetryTimer = setTimeout(initAuth, 3000);
+      return;
+    }
+
+    // Render user chip in nav bar right away
     const av = user.avatar
       ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"
       : DISCORD_CDN + "/embed/avatars/0.png";
     document.getElementById("nav-auth").innerHTML =
       '<div class="user-chip"><img src="' + esc(av) + '" alt="" /><span>' + esc(user.global_name || user.username) + '</span></div>';
+
+    // 2. Probe /api/me to check if Render backend is awake
+    let meRes = null;
+    try {
+      meRes = await fetch(API_BASE + "/api/me", { headers: { Authorization: "Bearer " + token } });
+    } catch (e) {
+      meRes = null;
+    }
+
+    if (!meRes || meRes.status === 503 || meRes.status === 502) {
+      authRetryAttempts++;
+      const waitSec = Math.min(8, 2 + authRetryAttempts * 2);
+      if (srvGrid) {
+        srvGrid.innerHTML =
+          '<div style="grid-column:1/-1; text-align:center; padding:32px 16px; color:#fbbf24; font-weight:650;">' +
+            '<div style="font-size:1.6rem; margin-bottom:8px;">⏳</div>' +
+            '<div>BaitBreaker API is waking up on Render...</div>' +
+            '<div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Retrying automatically in ' + waitSec + ' seconds (attempt ' + authRetryAttempts + ')</div>' +
+          '</div>';
+      }
+      authRetryTimer = setTimeout(initAuth, waitSec * 1000);
+      return;
+    }
+
+    authRetryAttempts = 0;
+    currentUserMe = meRes.ok ? await meRes.json() : { id: user.id, is_owner: false, is_reviewer: false };
+
+    // 3. Fetch bot guilds with safe retry
+    let botIds = [];
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const botRes = await fetch(API_BASE + "/api/bot-guilds", {
+          headers: { Authorization: "Bearer " + token }
+        });
+        if (botRes.ok) {
+          const botData = await botRes.json().catch(() => ({}));
+          if (Array.isArray(botData.guild_ids)) {
+            botIds = botData.guild_ids;
+            break;
+          }
+        } else if (botRes.status === 503) {
+          await new Promise(r => setTimeout(r, 2000));
+          continue;
+        }
+      } catch (err) {
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+    const botSet = new Set(botIds);
 
     const isOwner = Boolean(currentUserMe && (currentUserMe.is_owner || String(user.id) === "928841219730182184"));
     const isRev = Boolean(isOwner || (currentUserMe && currentUserMe.is_reviewer));
@@ -323,7 +387,9 @@ async function initAuth() {
     document.getElementById("dash-locked").style.display = "none";
     document.getElementById("dash-unlocked").style.display = "block";
 
-    if (typeof checkOwnerAccess === "function") await checkOwnerAccess();
+    if (typeof checkOwnerAccess === "function") {
+      checkOwnerAccess().catch(() => {});
+    }
 
     if (pendingTicket) {
       if (isRev && typeof openReviewerTab === "function") {
@@ -336,7 +402,8 @@ async function initAuth() {
       loadMyTickets();
     }
   } catch (e) {
-    console.error(e);
+    console.error("[initAuth] Failed:", e);
+    authRetryTimer = setTimeout(initAuth, 5000);
   }
 }
 

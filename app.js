@@ -16,6 +16,8 @@ let replySelectedFiles = [];
 let activeBlobUrls = [];
 let latestAuditData = null;
 let latestPresetOpts = null;
+let introFadeTimer = null;
+let introHideTimer = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, function(c) {
@@ -31,6 +33,59 @@ function safeUrl(u) {
 function fmtDate(iso) {
   if (!iso) return "—";
   try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
+}
+
+// =============================================================================
+// HOOK-SNAP SPLASH INTRO ANIMATION
+// =============================================================================
+function clearIntroTimers() {
+  if (introFadeTimer) { clearTimeout(introFadeTimer); introFadeTimer = null; }
+  if (introHideTimer) { clearTimeout(introHideTimer); introHideTimer = null; }
+}
+
+function playIntroSplash() {
+  const splash = document.getElementById("bb-intro-splash");
+  if (!splash) return;
+  clearIntroTimers();
+  splash.classList.remove("intro-fade-out", "is-playing", "active");
+  void splash.offsetWidth;
+  splash.classList.add("active", "is-playing");
+
+  introFadeTimer = setTimeout(function() {
+    splash.classList.add("intro-fade-out");
+  }, 2550);
+
+  introHideTimer = setTimeout(function() {
+    splash.classList.remove("active", "is-playing", "intro-fade-out");
+  }, 3020);
+}
+
+function skipIntroSplash() {
+  const splash = document.getElementById("bb-intro-splash");
+  if (!splash) return;
+  clearIntroTimers();
+  splash.classList.add("intro-fade-out");
+  introHideTimer = setTimeout(function() {
+    splash.classList.remove("active", "is-playing", "intro-fade-out");
+  }, 350);
+}
+
+function replayIntroSplash() {
+  playIntroSplash();
+}
+
+function initSplashIntro() {
+  const rawHash = window.location.hash || "";
+  // Skip intro automatically if returning from OAuth or opening a deep-linked tab/ticket
+  const isDeepLink = rawHash.includes("access_token") ||
+    rawHash.startsWith("#ticket=") ||
+    rawHash === "#dashboard" ||
+    rawHash === "#report" ||
+    rawHash === "#mytickets" ||
+    rawHash === "#reviewer";
+  if (!isDeepLink) {
+    playIntroSplash();
+  }
 }
 
 function statusBadge(st) {
@@ -116,6 +171,8 @@ function openShowcaseVideo(e) {
 function loginWithDiscord() {
   if (window.location.hash.startsWith("#ticket=")) {
     sessionStorage.setItem("bb_pending_ticket", window.location.hash.slice(8));
+  } else {
+    sessionStorage.removeItem("bb_pending_ticket");
   }
   const url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID +
     "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
@@ -167,21 +224,25 @@ async function initAuth() {
   const hashParams = new URLSearchParams(rawHash.slice(1));
   let token = hashParams.get("access_token") || localStorage.getItem("bb_token");
 
-  let pendingTicket = sessionStorage.getItem("bb_pending_ticket") || "";
-  if (rawHash.startsWith("#ticket=")) {
-    pendingTicket = decodeURIComponent(rawHash.slice(8));
-  }
-
+  // Only honour pending ticket if coming directly from Discord OAuth OR explicitly via #ticket= URL hash
+  let pendingTicket = "";
   if (hashParams.get("access_token")) {
+    pendingTicket = (sessionStorage.getItem("bb_pending_ticket") || "").trim();
+    sessionStorage.removeItem("bb_pending_ticket");
     localStorage.setItem("bb_token", token);
     history.replaceState(null, "", window.location.pathname + (pendingTicket ? "#ticket=" + encodeURIComponent(pendingTicket) : "#dashboard"));
     if (!pendingTicket) switchTab("dashboard");
-  } else if (rawHash === "#dashboard") {
-    switchTab("dashboard");
-  } else if (rawHash === "#report") {
-    switchTab("report");
-  } else if (rawHash === "#mytickets") {
-    switchTab("mytickets");
+  } else {
+    sessionStorage.removeItem("bb_pending_ticket");
+    if (rawHash.startsWith("#ticket=")) {
+      pendingTicket = decodeURIComponent(rawHash.slice(8)).trim();
+    } else if (rawHash === "#dashboard") {
+      switchTab("dashboard");
+    } else if (rawHash === "#report") {
+      switchTab("report");
+    } else if (rawHash === "#mytickets") {
+      switchTab("mytickets");
+    }
   }
 
   if (!token) {
@@ -265,7 +326,6 @@ async function initAuth() {
     if (typeof checkOwnerAccess === "function") await checkOwnerAccess();
 
     if (pendingTicket) {
-      sessionStorage.removeItem("bb_pending_ticket");
       if (isRev && typeof openReviewerTab === "function") {
         openReviewerTab("inbox");
       } else {
@@ -282,8 +342,8 @@ async function initAuth() {
 
 window.addEventListener("hashchange", function() {
   const h = window.location.hash || "";
-  if (h.startsWith("#ticket=") && currentToken) {
-    openTicketModal(decodeURIComponent(h.slice(8)));
+  if (h.startsWith("#ticket=") && h.slice(8).trim() && currentToken) {
+    openTicketModal(decodeURIComponent(h.slice(8)).trim());
   }
 });
 
@@ -1150,10 +1210,24 @@ function renderEvidenceCards(items) {
 
 function openLightbox(url) { document.getElementById("lightbox-img").src = url; document.getElementById("img-lightbox").classList.add("open"); }
 function closeLightbox() { document.getElementById("img-lightbox").classList.remove("open"); document.getElementById("lightbox-img").src = ""; }
-function closeTicketModal() { document.getElementById("ticket-modal").classList.remove("open"); revokeBlobUrls(); activeTicketRef = null; activeTicketData = null; replySelectedFiles = []; renderReplyChips(); }
+
+function closeTicketModal() {
+  document.getElementById("ticket-modal").classList.remove("open");
+  revokeBlobUrls();
+  activeTicketRef = null;
+  activeTicketData = null;
+  replySelectedFiles = [];
+  renderReplyChips();
+  sessionStorage.removeItem("bb_pending_ticket");
+  if ((window.location.hash || "").startsWith("#ticket=")) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
 
 async function openTicketModal(ticketRef) {
+  if (!ticketRef || !String(ticketRef).trim()) return;
   if (!currentToken) return loginWithDiscord();
+  sessionStorage.removeItem("bb_pending_ticket");
   revokeBlobUrls();
   activeTicketRef = ticketRef;
   document.getElementById("ticket-modal").classList.add("open");
@@ -1212,6 +1286,7 @@ async function sendTicketReply(e) {
   } finally { btn.disabled = false; }
 }
 
+initSplashIntro();
 loadPublicStats();
 loadPublicRadar();
 initAuth();

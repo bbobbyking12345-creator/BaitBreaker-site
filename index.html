@@ -53,7 +53,7 @@
         <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
         <div class="pill">🚨 Snap the hook before you take the bait.</div>
         <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-        <p>Scan suspicious messages and images, audit server security vulnerabilities, intercept unauthorized role changes, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites, and protect your server 24/7.</p>
+        <p>Scan suspicious messages and images, catch fake staff impersonators, audit server security vulnerabilities, intercept unauthorized role changes, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites 24/7.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
           <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
@@ -121,7 +121,7 @@
         <div>
           <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Automated Server Hardening</h3>
           <div class="step-item"><div class="step-num">1</div><div><strong>Full Server Security Audit:</strong> Scan all role permissions, channel overwrites, installed bots, and invite links with 1-click in the dashboard or via <code class="code-pill">/securityaudit</code>.</div></div>
-          <div class="step-item"><div class="step-num">2</div><div><strong>Sensitive Role Verification:</strong> Instantly removes unauthorized Administrator/Manage role grants by non-owners until verified with <strong>ACCEPT / DENY</strong>.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div><strong>Fake Staff &amp; Role Change Guards:</strong> Catches users copying staff avatars/names/roles and instantly blocks unauthorized Administrator role grants.</div></div>
           <div class="step-item"><div class="step-num">3</div><div><strong>Automated Security Preset Builder:</strong> Preview your custom server blueprint, then let BaitBreaker build the categories, channels, verify gate, roles, and AutoMod rules for you.</div></div>
           <div class="step-item"><div class="step-num">4</div><div><strong>Auto-Quarantine &amp; Central Tickets:</strong> Flagged joins and syndicate alts trigger instant quarantine and tracked <code class="code-pill">#BB-00001</code> tickets.</div></div>
         </div>
@@ -243,7 +243,7 @@
       <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions (including <strong>View Audit Log</strong> &amp; <strong>Manage Roles</strong>), and drag the <strong>BaitBreaker</strong> role above your Member, Verified, Quarantine, and Staff roles in <em>Server Settings → Roles</em>.</p></div>
       <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
       <div class="legal-card"><h3>3. Build Your Hardened Security Preset Automatically</h3><p>Use the <strong>Security Preset Builder</strong> in the Server Dashboard to preview a custom server image &amp; plan, then click <strong>Build &amp; Apply</strong> to let BaitBreaker create categories, channels, verify gate, staff/member roles, and AutoMod rules automatically.</p></div>
-      <div class="legal-card"><h3>4. Configure Role Verification &amp; Auto-Guards</h3><p>Keep <strong>Sensitive Role Change Verification</strong>, <strong>Auto-Link Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> active to stop rogue staff grants and scam raids.</p></div>
+      <div class="legal-card"><h3>4. Enable Fake Staff &amp; Role Verification Guards</h3><p>Keep <strong>Fake Staff / Impersonator Detector</strong>, <strong>Sensitive Role Change Verification</strong>, <strong>Auto-Link Guard</strong>, and <strong>Join Risk Screening (&gt;30 pts)</strong> active to stop impersonators, rogue staff grants, and scam raids.</p></div>
     </div>
   </main>
 
@@ -542,7 +542,7 @@
               <button class="sb-item" data-sec="audit" onclick="openSection('audit', this)"><span>🛡️ Security Audit Scanner</span><span id="dot-audit" class="dot-on"></span></button>
               <button class="sb-item" data-sec="presets" onclick="openSection('presets', this)"><span>🎛️ Security Preset Builder</span></button>
               <div class="sb-cat">Protection Guards</div>
-              <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Link &amp; NSFW</span><span id="dot-guards" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Impersonators</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
               <div class="sb-cat">Channels &amp; Roles</div>
@@ -574,7 +574,7 @@
                   <div style="font-size:1.3rem; font-weight:850; color:#f87171;" id="ov-pct">60%</div>
                 </div>
                 <div class="shield-bar-track"><div id="ov-bar" class="shield-bar-fill" style="width:60%;"></div></div>
-                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 6 defense layers configured</div>
+                <div id="ov-count" style="font-size:0.85rem; color:var(--muted);">3 of 7 defense layers configured</div>
                 <div id="ov-matrix" class="status-matrix"></div>
               </div>
             </div>
@@ -642,12 +642,10 @@
                   </div>
                 </div>
 
-                <!-- Red Disclaimer Banner -->
                 <div class="preset-disclaimer-red">
                   ⚠️ <strong>IMPORTANT NOTICE:</strong> This builder is <strong>NOT intended to build your entire Discord server from scratch</strong> — it is specifically designed to set up BaitBreaker's security categories, verification gate, staff/member roles, honeypot trap, and protection settings to match your server's preferences.
                 </div>
 
-                <!-- Mode 1: Guided Questionnaire -->
                 <div id="preset-wizard-box">
                   <div class="preset-questions-grid">
                     <div class="pq-card">
@@ -696,7 +694,6 @@
                   </div>
                 </div>
 
-                <!-- Mode 2: Fixed Preset Templates -->
                 <div id="preset-templates-box" style="display:none;">
                   <div class="preset-tpl-grid">
                     <div class="preset-tpl-card" onclick="loadFixedPreset('trading')">
@@ -722,7 +719,6 @@
                   </div>
                 </div>
 
-                <!-- Output: Visual Server Preview Image + Pre-Build Manifest + Execute Button -->
                 <div id="preset-output-box" style="display:none; margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
                   <div class="preset-out-header">
                     <div>
@@ -736,7 +732,6 @@
                     </div>
                   </div>
 
-                  <!-- Live Generated Server Preview Image -->
                   <div class="server-preview-frame">
                     <div class="spf-bar">
                       <span>🖼️ Live Server Blueprint Preview (Categories, Channels, Verify Gate, Roles &amp; AutoMod)</span>
@@ -745,7 +740,6 @@
                     <img id="preset-preview-img" alt="Server Security Preview Blueprint" onclick="openLightbox(this.src)" />
                   </div>
 
-                  <!-- Everything BaitBreaker Will Add / Modify (Toggleable before Build) -->
                   <div class="pg-section" style="margin-top:16px;">
                     <h4 style="margin-bottom:6px;">🛠️ Everything BaitBreaker Will Automatically Create &amp; Configure:</h4>
                     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Uncheck anything you want to skip, then click <strong>⚡ Build &amp; Apply on Server</strong> and BaitBreaker will execute it for you.</p>
@@ -795,14 +789,13 @@
                     </div>
                   </div>
 
-                  <!-- Live Execution Results Log -->
                   <div id="preset-exec-results" style="display:none; margin-top:16px;" class="pg-section"></div>
                 </div>
               </div>
             </div>
 
             <!-- SECTION: PROTECTION GUARDS -->
-            <div id="sec-guards" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🛡️ Auto-Link &amp; NSFW Guards</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message &amp; attachment scanning inside your server.</p><div class="mod-row"><div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
+            <div id="sec-guards" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🛡️ Auto-Guards &amp; Fake Staff Detector</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Real-time message, media, and staff impersonation protection inside your server.</p><div class="mod-row"><div><strong>🔗 Auto-Link Phishing Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes high-risk scam and phishing links posted in channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autolink" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔞 Auto-NSFW Media Guard</strong><div style="color:var(--muted); font-size:0.84rem;">Blocks explicit/NSFW attachments in non-age-restricted channels.</div></div><label class="switch"><input type="checkbox" id="cfg-autonsfw" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🎭 Fake Staff / Impersonator Detector</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically flags users copying staff avatars, usernames, nicknames, or role titles and sends Quarantine/Kick/Ban alerts.</div></div><label class="switch"><input type="checkbox" id="cfg-impersonator" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
             
             <!-- SECTION: HONEYPOT BAIT CHANNEL -->
             <div id="sec-bait" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🪤 Honeypot Bait Channel Trap</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Create a tempting trap channel (like <code class="code-pill">#free-nitro</code>) that normal members ignore.</p><div class="mod-row"><div><strong>🪤 Enable Bait Channel Trap</strong><div style="color:var(--muted); font-size:0.84rem;">Automatically deletes messages and punishes scam accounts that post in the trap channel.</div></div><label class="switch"><input type="checkbox" id="cfg-bait-enabled" onchange="refreshOverview()" /><span class="slider"></span></label></div><div class="mod-row"><div><strong>📢 Trap Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Select the channel BaitBreaker will monitor as a honeypot.</div></div><select id="cfg-bait-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>⚡ Trap Punishment</strong><div style="color:var(--muted); font-size:0.84rem;">Action taken immediately when someone posts in the trap channel.</div></div><select id="cfg-bait-action" class="mod-select"><option value="quarantine">🔒 Quarantine + Alert Staff</option><option value="ban">🔨 Instant Ban + Purge Messages</option></select></div></div></div>
@@ -811,10 +804,10 @@
             <div id="sec-welcome" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🚨 Join Screening &amp; Welcome</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Screens incoming members against global blacklists &amp; BaitNet syndicate fingerprints.</p><div class="mod-row"><div><strong>🛡️ Join Risk Screening (&gt;30 pts)</strong><div style="color:var(--muted); font-size:0.84rem;">Quarantines flagged accounts on join and alerts Threat Reviewers.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomescreen" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>👋 Public Welcome Messages</strong><div style="color:var(--muted); font-size:0.84rem;">Posts welcome cards for verified low-risk joins in your welcome channel.</div></div><label class="switch"><input type="checkbox" id="cfg-welcomemsg" onchange="refreshOverview()" checked /><span class="slider"></span></label></div></div></div>
             
             <!-- SECTION: ALERT CHANNELS -->
-            <div id="sec-channels" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p><div class="mod-row"><div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins and Approve/Kick buttons are sent.</div></div><select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div><select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🔐 Role Change Verification Log Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where unauthorized sensitive role grants &amp; ACCEPT/DENY buttons are sent (defaults to Staff Review Channel).</div></div><select id="cfg-role-verify-chan" class="mod-select" onchange="refreshOverview()"><option value="">Use Staff Review Channel</option></select></div></div></div>
+            <div id="sec-channels" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">📢 Alert &amp; Welcome Channels</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Pick channels directly from your server.</p><div class="mod-row"><div><strong>🚨 Staff Review Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where quarantined joins, impersonators, and Approve/Kick buttons are sent.</div></div><select id="cfg-review-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>👋 Public Welcome Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where safe join welcome cards are posted.</div></div><select id="cfg-welcome-chan" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🔐 Role Change Verification Log Channel</strong><div style="color:var(--muted); font-size:0.84rem;">Where unauthorized sensitive role grants &amp; ACCEPT/DENY buttons are sent (defaults to Staff Review Channel).</div></div><select id="cfg-role-verify-chan" class="mod-select" onchange="refreshOverview()"><option value="">Use Staff Review Channel</option></select></div></div></div>
             
             <!-- SECTION: ROLES & ROLE GUARD -->
-            <div id="sec-roles" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🧑‍⚖️ Staff Roles &amp; Sensitive Role Guard</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and enable real-time role change verification.</p><div class="mod-row"><div><strong>🔐 Sensitive Role Change Verification</strong><div style="color:var(--muted); font-size:0.84rem;">Instantly removes Administrator / Manage / Kick / Ban roles assigned by non-owners until verified with ACCEPT / DENY.</div></div><label class="switch"><input type="checkbox" id="cfg-role-verify-enabled" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div><select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div><select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🧑‍⚖️ Threat Reviewer / Admin Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins and allowed to approve/deny verifications.</div></div><select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
+            <div id="sec-roles" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🧑‍⚖️ Staff Roles &amp; Sensitive Role Guard</h3><p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">Assign roles for quarantine isolation and enable real-time role change verification.</p><div class="mod-row"><div><strong>🔐 Sensitive Role Change Verification</strong><div style="color:var(--muted); font-size:0.84rem;">Instantly removes Administrator / Manage / Kick / Ban roles assigned by non-owners until verified with ACCEPT / DENY.</div></div><label class="switch"><input type="checkbox" id="cfg-role-verify-enabled" onchange="refreshOverview()" checked /><span class="slider"></span></label></div><div class="mod-row"><div><strong>🔒 Quarantine Role</strong><div style="color:var(--muted); font-size:0.84rem;">Assigned automatically to flagged members on join.</div></div><select id="cfg-quarantine-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>✅ Verified Member Role</strong><div style="color:var(--muted); font-size:0.84rem;">Granted when a user passes verification or is approved.</div></div><select id="cfg-verified-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div><div class="mod-row"><div><strong>🧑‍⚖️ Threat Reviewer / Admin Role</strong><div style="color:var(--muted); font-size:0.84rem;">Role pinged on flagged joins, impersonators, and allowed to approve/deny verifications.</div></div><select id="cfg-reviewer-role" class="mod-select" onchange="refreshOverview()"><option value="">None selected</option></select></div></div></div>
             
             <!-- SECTION: OWNER BLACKLIST DB -->
             <div id="sec-ownerbl" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div></div>

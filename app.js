@@ -355,6 +355,7 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";
     document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
     document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
+    document.getElementById("cfg-impersonator").checked = cfg.impersonator_guard !== false;
     document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
     document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
     document.getElementById("cfg-role-verify-enabled").checked = cfg.role_verify_enabled !== false;
@@ -396,6 +397,7 @@ function refreshOverview() {
   const checks = [
     { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
     { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
+    { ok: document.getElementById("cfg-impersonator").checked, label: "Fake Staff / Impersonator Detector", sec: "guards" },
     { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
     { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
@@ -409,10 +411,10 @@ function refreshOverview() {
   document.getElementById("ov-count").textContent = active + " of " + checks.length + " defense layers configured";
   document.getElementById("ov-banner-title").textContent = active === checks.length ? "All Core Defenses Active" : (checks.length - active) + " Defense Layer(s) Need Setup";
 
-  document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok) ? "dot-on" : "dot-off";
-  document.getElementById("dot-welcome").className = checks[2].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-channels").className = checks[4].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-roles").className = (checks[3].ok && checks[5].ok) ? "dot-on" : "dot-off";
+  document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok && checks[2].ok) ? "dot-on" : "dot-off";
+  document.getElementById("dot-welcome").className = checks[3].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-channels").className = checks[5].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-roles").className = (checks[4].ok && checks[6].ok) ? "dot-on" : "dot-off";
   const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
   document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
 
@@ -432,6 +434,7 @@ async function saveServerConfig() {
   const payload = {
     auto_link: document.getElementById("cfg-autolink").checked,
     auto_nsfw: document.getElementById("cfg-autonsfw").checked,
+    impersonator_guard: document.getElementById("cfg-impersonator").checked,
     welcome_screen: document.getElementById("cfg-welcomescreen").checked,
     welcome_msg: document.getElementById("cfg-welcomemsg").checked,
     review_chan_id: document.getElementById("cfg-review-chan").value,
@@ -512,11 +515,9 @@ function renderPresetServerPreviewImage(opts) {
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
 
-  // Outer Discord Window Frame
   ctx.fillStyle = "#111319";
   ctx.fillRect(0, 0, W, H);
 
-  // Leftmost Server Rail
   ctx.fillStyle = "#1e1f22";
   ctx.fillRect(0, 0, 68, H);
   ctx.fillStyle = "#5865f2";
@@ -536,11 +537,9 @@ function renderPresetServerPreviewImage(opts) {
   ctx.fillText("🛡️", 34, 94);
   ctx.textAlign = "left";
 
-  // Channels Sidebar
   ctx.fillStyle = "#2b2d31";
   ctx.fillRect(68, 0, 275, H);
 
-  // Server Title Header
   ctx.fillStyle = "#232428";
   ctx.fillRect(68, 0, 275, 48);
   ctx.fillStyle = "#f2f3f5";
@@ -595,7 +594,6 @@ function renderPresetServerPreviewImage(opts) {
     drawChan("🪤", "free-nitro", "0 CAUGHT", "rgba(239,68,68,0.26)", "#fca5a5");
   }
 
-  // Main Panel Right Area
   ctx.fillStyle = "#313338";
   ctx.fillRect(343, 0, W - 343, H);
 
@@ -613,7 +611,6 @@ function renderPresetServerPreviewImage(opts) {
   ctx.font = "800 10px sans-serif";
   ctx.fillText("● " + vLvl, W - 166, 28);
 
-  // Card 1: Full Staff & Member Role Hierarchy
   ctx.fillStyle = "#232428";
   _roundRect(ctx, 360, 64, 600, 268, 12);
   ctx.fill();
@@ -665,7 +662,6 @@ function renderPresetServerPreviewImage(opts) {
     drawRoleRow("#64748b", "@everyone", "Existing permissions kept unchanged", "UNCHANGED", "rgba(100,116,139,0.2)", "#94a3b8");
   }
 
-  // Card 2: Active Protection Shields & AutoMod
   ctx.fillStyle = "#232428";
   _roundRect(ctx, 360, 346, 600, 198, 12);
   ctx.fill();
@@ -678,7 +674,7 @@ function renderPresetServerPreviewImage(opts) {
 
   const shields = [
     { on: chkAutomod, title: "🤖 Discord AutoMod Rule", sub: "Blocks .exe, .scr, .bat & scam phrases" },
-    { on: chkModules, title: "🔐 Role Change Guard", sub: "Removes non-owner Admin grants instantly" },
+    { on: chkModules, title: "🔐 Role & Impersonator Guard", sub: "Blocks rogue Admin grants & staff clones" },
     { on: chkChannels, title: "🛡️ Verify Gate + #welcome-joins", sub: "Verify Identity button & Join Embeds" },
     { on: chkHoneypot, title: "🪤 Honeypot #free-nitro", sub: "Posts trap notice + live catch counter" }
   ];
@@ -739,7 +735,7 @@ function buildSecurityPresetPlan(opts) {
   document.getElementById("pb-desc-channels").textContent = "Creates categories '🛡️ BAITBREAKER SECURITY' & '💬 COMMUNITY & VERIFICATION', puts #bb-staff-review, #bb-role-verification, #quarantine-review, #welcome-joins (Join Embeds), and #verify-here (Verify Identity button) inside them" + (opts.giveaways ? ", plus hardened #giveaways" : "") + ".";
   document.getElementById("pb-desc-automod").textContent = "Creates native Discord AutoMod keyword rule blocking .exe, .scr, .bat files & common phishing lures.";
   document.getElementById("pb-desc-honeypot").textContent = "Creates #free-nitro inside Community category, posts a warning embed ('Do NOT post here') with a live count of kicked/quarantined threats.";
-  document.getElementById("pb-desc-bbmodules").textContent = "Hooks up #welcome-joins, #verify-here, Staff Review, Role Guard, and Honeypot into BaitBreaker DB and enables Auto-Guards.";
+  document.getElementById("pb-desc-bbmodules").textContent = "Hooks up #welcome-joins, #verify-here, Staff Review, Role Guard, Fake Staff / Impersonator Detector, and Honeypot into BaitBreaker DB and enables Auto-Guards.";
 
   document.getElementById("pb-chk-everyone").checked = true;
   document.getElementById("pb-chk-roles").checked = true;

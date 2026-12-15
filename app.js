@@ -1172,6 +1172,43 @@ async function sendTicketReply(e) {
   }
 }
 
+async function triggerServerAuditScan() {
+  if (!activeGuild || !currentToken) return;
+
+  const btn = document.querySelector('button[onclick*="triggerServerAuditScan"]');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Scanning Server...';
+  }
+
+  try {
+    const res = await fetch(API_BASE + "/api/audit/scan/" + activeGuild, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json", 
+        "Authorization": "Bearer " + currentToken 
+      }
+    });
+    
+    if (res.ok) {
+      latestAuditData = await res.json();
+      // Call your existing render function if it exists
+      if (typeof renderAuditResults === 'function') {
+        renderAuditResults(latestAuditData);
+      }
+    } else {
+      console.error("Audit scan failed:", await res.text());
+    }
+  } catch (e) {
+    console.error("Network error during audit scan:", e);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '🔍 Run Full Security Audit';
+    }
+  }
+}
+
 initSplashIntro();
 initChristmasSnow();
 loadPublicStats();

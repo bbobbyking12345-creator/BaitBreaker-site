@@ -21,6 +21,10 @@ let introHideTimer = null;
 let authRetryTimer = null;
 let authRetryAttempts = 0;
 
+// Christmas Snow Particle System
+let snowParticles = [];
+let snowAnimFrame = null;
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, function(c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
@@ -84,6 +88,59 @@ function initSplashIntro() {
   if (!isDeepLink) {
     playIntroSplash();
   }
+}
+
+// =============================================================================
+// CHRISTMAS FALLING SNOW SIMULATION
+// =============================================================================
+function initChristmasSnow() {
+  const canvas = document.getElementById("xmas-snow-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  const particleCount = Math.min(55, Math.floor(window.innerWidth / 24));
+  snowParticles = [];
+  for (let i = 0; i < particleCount; i++) {
+    snowParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 2.2 + 0.8,
+      density: Math.random() * particleCount,
+      speedY: Math.random() * 0.9 + 0.4,
+      speedX: Math.random() * 0.6 - 0.3,
+      alpha: Math.random() * 0.6 + 0.25
+    });
+  }
+
+  function renderSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < snowParticles.length; i++) {
+      const p = snowParticles[i];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2, false);
+      ctx.fillStyle = "rgba(255, 255, 255, " + p.alpha + ")";
+      ctx.fill();
+
+      p.y += p.speedY;
+      p.x += Math.sin(p.y * 0.015) * 0.5 + p.speedX;
+
+      if (p.y > canvas.height + 5) {
+        p.y = -5;
+        p.x = Math.random() * canvas.width;
+      }
+      if (p.x > canvas.width + 5) p.x = -5;
+      else if (p.x < -5) p.x = canvas.width + 5;
+    }
+    snowAnimFrame = requestAnimationFrame(renderSnow);
+  }
+  renderSnow();
 }
 
 function statusBadge(st) {
@@ -1496,6 +1553,7 @@ async function sendTicketReply(e) {
 }
 
 initSplashIntro();
+initChristmasSnow();
 loadPublicStats();
 loadPublicRadar();
 initAuth();

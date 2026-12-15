@@ -322,6 +322,57 @@ async function loadLatestUpdate() {
   } catch (e) {}
 }
 
+async function loadPublicStats() {
+  try {
+    const res = await fetch(API_BASE + "/api/public-stats");
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("pub-servers").textContent = (data.server_count || 0).toLocaleString();
+    document.getElementById("pub-members").textContent = (data.total_members || 0).toLocaleString();
+    document.getElementById("pub-blacklisted").textContent = (data.total_blacklisted || 0).toLocaleString();
+
+    if (data.servers && data.servers.length) {
+      const pillsHtml = data.servers.map(function(s) {
+        const initials = esc(s.name.slice(0, 2).toUpperCase());
+        const img = s.icon ? '<img src="' + esc(s.icon) + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />' : '<div class="srv-pill-fb">' + initials + '</div>';
+        return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + esc(s.name) + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
+      }).join("");
+      document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;
+      document.getElementById("pub-marquee-wrap").style.display = "block";
+    }
+
+    const badgesEl = document.getElementById("pub-threat-badges");
+    badgesEl.innerHTML = (data.threat_summary && data.threat_summary.length)
+      ? data.threat_summary.map(function(t) { return '<span class="threat-badge">🚨 ' + t.count.toLocaleString() + ' ' + esc(t.platform) + '</span>'; }).join("")
+      : '<span class="threat-badge">🛡️ 0 ACTIVE THREATS</span>';
+
+    const listEl = document.getElementById("pub-threat-list");
+    if (data.recent_threats && data.recent_threats.length) {
+      listEl.innerHTML = data.recent_threats.map(function(r) {
+        return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + esc(r.platform) + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + esc(r.reason) + '</div></div>';
+      }).join("");
+    }
+  } catch (e) { console.error(e); }
+}
+
+async function loadPublicRadar() {
+  try {
+    const res = await fetch(API_BASE + "/api/public-radar");
+    if (!res.ok) return;
+    const d = await res.json();
+    const gs = d.graph_stats || {};
+    document.getElementById("pub-radar-stats").textContent =
+      "🕸️ " + (gs.total_nodes || 0).toLocaleString() + " Graph Nodes • " + (gs.syndicate_rings || 0) + " Syndicate Rings • " + (gs.domains || 0).toLocaleString() + " Domains";
+    document.getElementById("pub-radar-trends").innerHTML = (d.trends && d.trends.length) ? d.trends.map(function(t) {
+      const badge = t.delta_pct > 0 ? '<span style="color:#f87171;font-weight:800;">▲ +' + t.delta_pct + '%</span>' : (t.delta_pct < 0 ? '<span style="color:#34d399;font-weight:800;">▼ ' + t.delta_pct + '%</span>' : '<span style="color:var(--muted);">● Steady</span>');
+      return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span>' + esc(t.category) + ' <span style="color:var(--muted);">(' + t.this_week + ')</span></span>' + badge + '</div>';
+    }).join("") : '<div style="color:var(--muted);">No recent reports logged yet.</div>';
+    document.getElementById("pub-radar-domains").innerHTML = (d.top_domains && d.top_domains.length) ? d.top_domains.map(function(dm) {
+      return '<div style="display:flex;justify-content:space-between;gap:8px;"><code class="code-pill">' + esc(dm.domain) + '</code><span style="color:#fca5a5;font-weight:700;">' + dm.linked_profiles + ' hit(s)</span></div>';
+    }).join("") : '<div style="color:var(--muted);">No malicious domains indexed yet.</div>';
+  } catch (e) { console.error(e); }
+}
+
 async function initAuth() {
   if (authRetryTimer) {
     clearTimeout(authRetryTimer);
@@ -995,6 +1046,127 @@ async function saveServerConfig() {
       msg.textContent = "❌ Save failed.";
     }
     refreshOverview();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function openTicketModal(ticketRef) {
+  if (!ticketRef || !String(ticketRef).trim()) return;
+  if (!currentToken) return loginWithDiscord();
+  sessionStorage.removeItem("bb_pending_ticket");
+  revokeBlobUrls();
+  activeTicketRef = ticketRef;
+  const modalEl = document.getElementById("ticket-modal");
+  if (modalEl) modalEl.classList.add("open");
+  const cleanRef = String(ticketRef).replace(/^#/, "").trim();
+  const numEl = document.getElementById("tm-number");
+  if (numEl) numEl.textContent = ticketRef.startsWith("#") ? ticketRef : ("#" + cleanRef);
+  const titleEl = document.getElementById("tm-title");
+  if (titleEl) titleEl.textContent = "Loading ticket details...";
+  const chatEl = document.getElementById("tm-chat");
+  if (chatEl) chatEl.innerHTML = '<div style="color:var(--muted);">⏳ Loading chat...</div>';
+  try {
+    const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef), { headers: { Authorization: "Bearer " + currentToken } });
+    const t = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (titleEl) titleEl.textContent = "❌ " + (t.detail || "Could not load ticket.");
+      return;
+    }
+    activeTicketData = t;
+    renderTicketModal(t);
+    if (t.viewer_is_reviewer && document.getElementById("tab-reviewer") && document.getElementById("tab-reviewer").classList.contains("active") && typeof loadReviewerInbox === "function") {
+      loadReviewerInbox();
+    }
+  } catch (e) {
+    if (titleEl) titleEl.textContent = "❌ Network error loading ticket.";
+  }
+}
+
+function renderTicketModal(t) {
+  const numEl = document.getElementById("tm-number");
+  if (numEl) numEl.textContent = t.ticket_number;
+  const stEl = document.getElementById("tm-status");
+  if (stEl) stEl.outerHTML = '<span id="tm-status">' + statusBadge(t.status) + '</span>';
+  const srcEl = document.getElementById("tm-source");
+  if (srcEl) srcEl.textContent = sourceLabel(t.source);
+  const titleEl = document.getElementById("tm-title");
+  if (titleEl) titleEl.textContent = t.category + " — " + (t.target_name || t.target_id);
+  const metaEl = document.getElementById("tm-meta");
+  if (metaEl) metaEl.innerHTML = 'Platform: <code class="code-pill">' + esc(t.platform.toUpperCase()) + '</code> • Target: <code class="code-pill">' + esc(t.target_id) + '</code> • Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong> • Created: ' + esc(fmtDate(t.created_at));
+  
+  let detailsHtml = '<div><strong>Explanation:</strong></div><div style="white-space:pre-wrap;color:#cbd5e1;margin-top:4px;">' + esc(t.explanation || "No explanation provided.") + '</div>';
+  if (t.origin_guild_name) detailsHtml += '<div style="margin-top:8px;font-size:0.82rem;color:var(--muted);">Origin Server: <strong>' + esc(t.origin_guild_name) + '</strong> (' + esc(t.origin_guild_id) + ')</div>';
+  if (t.auto_risk_score > 0) detailsHtml += '<div style="margin-top:6px;"><span class="threat-badge">AutoScan Risk: ' + t.auto_risk_score + '/100</span></div>';
+  
+  const detEl = document.getElementById("tm-details");
+  if (detEl) detEl.innerHTML = detailsHtml;
+  
+  const flagsEl = document.getElementById("tm-scan-flags");
+  if (flagsEl) {
+    flagsEl.innerHTML = (t.scan_flags && t.scan_flags.length) ? '<div style="font-size:0.78rem;color:#fca5a5;margin-top:6px;"><strong>AutoScan Flags:</strong><ul style="padding-left:18px;margin-top:3px;">' + t.scan_flags.map(function(f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></div>' : "";
+  }
+  
+  const evBox = document.getElementById("tm-evidence");
+  if (evBox) {
+    evBox.innerHTML = renderEvidenceCards(t.evidence);
+    loadProtectedEvidenceImages(evBox, "/api/evidence/", t.evidence);
+  }
+  
+  const chatBox = document.getElementById("tm-chat");
+  if (chatBox) {
+    chatBox.innerHTML = (t.messages && t.messages.length) ? t.messages.map(function(m) {
+      return '<div class="chat-msg role-' + esc(m.sender_role) + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);"><strong>' + esc(m.sender_name || m.sender_id) + ' (' + esc(m.sender_role.toUpperCase()) + ')</strong><span>' + esc(fmtDate(m.created_at)) + '</span></div><div style="white-space:pre-wrap;">' + esc(m.body) + '</div></div>';
+    }).join("") : '<div style="color:var(--muted);">No messages yet.</div>';
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  
+  const notifyWrap = document.getElementById("tm-notify-wrap");
+  if (notifyWrap) notifyWrap.style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
+  
+  if (t.viewer_is_reviewer && typeof renderReviewerTicketControls === "function") {
+    renderReviewerTicketControls(t);
+  } else {
+    const rightCol = document.getElementById("tm-right-col");
+    if (rightCol) rightCol.innerHTML = '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:15px;"><h4 style="margin-bottom:8px;">📋 Ticket Summary</h4><div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;"><div><strong>Ticket #:</strong> <code class="code-pill">' + esc(t.ticket_number) + '</code></div><div><strong>Status:</strong> ' + statusBadge(t.status) + '</div><div><strong>Assigned Reviewer:</strong> ' + esc(t.assigned_reviewer_name || "Awaiting assignment") + '</div></div></div>';
+  }
+}
+
+async function sendTicketReply(e) {
+  e.preventDefault();
+  if (!activeTicketRef) return;
+  const bodyEl = document.getElementById("tm-reply-body");
+  const linksEl = document.getElementById("tm-reply-links");
+  const body = bodyEl ? bodyEl.value.trim() : "";
+  const links = linksEl ? linksEl.value.trim() : "";
+  if (!body && !links && !replySelectedFiles.length) return;
+  
+  const btn = document.getElementById("tm-reply-btn");
+  if (btn) btn.disabled = true;
+  
+  const fd = new FormData();
+  fd.append("body", body);
+  fd.append("evidence_links", links);
+  const notifyEl = document.getElementById("tm-reply-notify");
+  fd.append("notify_reporter", notifyEl && notifyEl.checked ? "true" : "false");
+  replySelectedFiles.forEach(function(f) { fd.append("files", f); });
+  
+  try {
+    const cleanRef = String(activeTicketRef).replace(/^#/, "").trim();
+    const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef) + "/messages", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + currentToken },
+      body: fd
+    });
+    if (res.ok) {
+      if (bodyEl) bodyEl.value = "";
+      if (linksEl) linksEl.value = "";
+      replySelectedFiles = [];
+      renderReplyChips();
+      await openTicketModal(activeTicketRef);
+    } else {
+      alert(((await res.json().catch(() => ({}))).detail) || "Failed to send reply");
+    }
   } finally {
     if (btn) btn.disabled = false;
   }

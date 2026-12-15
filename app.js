@@ -944,61 +944,119 @@ async function openTicketModal(ticketRef) {
   sessionStorage.removeItem("bb_pending_ticket");
   revokeBlobUrls();
   activeTicketRef = ticketRef;
-  document.getElementById("ticket-modal").classList.add("open");
+  const modalEl = document.getElementById("ticket-modal");
+  if (modalEl) modalEl.classList.add("open");
   const cleanRef = String(ticketRef).replace(/^#/, "").trim();
-  document.getElementById("tm-number").textContent = ticketRef.startsWith("#") ? ticketRef : ("#" + cleanRef);
-  document.getElementById("tm-title").textContent = "Loading ticket details...";
-  document.getElementById("tm-chat").innerHTML = '<div style="color:var(--muted);">⏳ Loading chat...</div>';
+  const numEl = document.getElementById("tm-number");
+  if (numEl) numEl.textContent = ticketRef.startsWith("#") ? ticketRef : ("#" + cleanRef);
+  const titleEl = document.getElementById("tm-title");
+  if (titleEl) titleEl.textContent = "Loading ticket details...";
+  const chatEl = document.getElementById("tm-chat");
+  if (chatEl) chatEl.innerHTML = '<div style="color:var(--muted);">⏳ Loading chat...</div>';
   try {
     const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef), { headers: { Authorization: "Bearer " + currentToken } });
     const t = await res.json().catch(() => ({}));
-    if (!res.ok) { document.getElementById("tm-title").textContent = "❌ " + (t.detail || "Could not load ticket."); return; }
+    if (!res.ok) {
+      if (titleEl) titleEl.textContent = "❌ " + (t.detail || "Could not load ticket.");
+      return;
+    }
     activeTicketData = t;
     renderTicketModal(t);
-    if (t.viewer_is_reviewer && document.getElementById("tab-reviewer").classList.contains("active") && typeof loadReviewerInbox === "function") loadReviewerInbox();
-  } catch (e) { document.getElementById("tm-title").textContent = "❌ Network error loading ticket."; }
+    if (t.viewer_is_reviewer && document.getElementById("tab-reviewer") && document.getElementById("tab-reviewer").classList.contains("active") && typeof loadReviewerInbox === "function") {
+      loadReviewerInbox();
+    }
+  } catch (e) {
+    if (titleEl) titleEl.textContent = "❌ Network error loading ticket.";
+  }
 }
 
 function renderTicketModal(t) {
-  document.getElementById("tm-number").textContent = t.ticket_number;
-  document.getElementById("tm-status").outerHTML = '<span id="tm-status">' + statusBadge(t.status) + '</span>';
-  document.getElementById("tm-source").textContent = sourceLabel(t.source);
-  document.getElementById("tm-title").textContent = t.category + " — " + (t.target_name || t.target_id);
-  document.getElementById("tm-meta").innerHTML = 'Platform: <code class="code-pill">' + esc(t.platform.toUpperCase()) + '</code> • Target: <code class="code-pill">' + esc(t.target_id) + '</code> • Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong> • Created: ' + esc(fmtDate(t.created_at));
+  const numEl = document.getElementById("tm-number");
+  if (numEl) numEl.textContent = t.ticket_number;
+  const stEl = document.getElementById("tm-status");
+  if (stEl) stEl.outerHTML = '<span id="tm-status">' + statusBadge(t.status) + '</span>';
+  const srcEl = document.getElementById("tm-source");
+  if (srcEl) srcEl.textContent = sourceLabel(t.source);
+  const titleEl = document.getElementById("tm-title");
+  if (titleEl) titleEl.textContent = t.category + " — " + (t.target_name || t.target_id);
+  const metaEl = document.getElementById("tm-meta");
+  if (metaEl) metaEl.innerHTML = 'Platform: <code class="code-pill">' + esc(t.platform.toUpperCase()) + '</code> • Target: <code class="code-pill">' + esc(t.target_id) + '</code> • Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong> • Created: ' + esc(fmtDate(t.created_at));
+  
   let detailsHtml = '<div><strong>Explanation:</strong></div><div style="white-space:pre-wrap;color:#cbd5e1;margin-top:4px;">' + esc(t.explanation || "No explanation provided.") + '</div>';
   if (t.origin_guild_name) detailsHtml += '<div style="margin-top:8px;font-size:0.82rem;color:var(--muted);">Origin Server: <strong>' + esc(t.origin_guild_name) + '</strong> (' + esc(t.origin_guild_id) + ')</div>';
   if (t.auto_risk_score > 0) detailsHtml += '<div style="margin-top:6px;"><span class="threat-badge">AutoScan Risk: ' + t.auto_risk_score + '/100</span></div>';
-  document.getElementById("tm-details").innerHTML = detailsHtml;
-  document.getElementById("tm-scan-flags").innerHTML = (t.scan_flags && t.scan_flags.length) ? '<div style="font-size:0.78rem;color:#fca5a5;margin-top:6px;"><strong>AutoScan Flags:</strong><ul style="padding-left:18px;margin-top:3px;">' + t.scan_flags.map(function(f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></div>' : "";
+  
+  const detEl = document.getElementById("tm-details");
+  if (detEl) detEl.innerHTML = detailsHtml;
+  
+  const flagsEl = document.getElementById("tm-scan-flags");
+  if (flagsEl) {
+    flagsEl.innerHTML = (t.scan_flags && t.scan_flags.length) ? '<div style="font-size:0.78rem;color:#fca5a5;margin-top:6px;"><strong>AutoScan Flags:</strong><ul style="padding-left:18px;margin-top:3px;">' + t.scan_flags.map(function(f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></div>' : "";
+  }
+  
   const evBox = document.getElementById("tm-evidence");
-  evBox.innerHTML = renderEvidenceCards(t.evidence);
-  loadProtectedEvidenceImages(evBox, "/api/evidence/", t.evidence);
+  if (evBox) {
+    evBox.innerHTML = renderEvidenceCards(t.evidence);
+    loadProtectedEvidenceImages(evBox, "/api/evidence/", t.evidence);
+  }
+  
   const chatBox = document.getElementById("tm-chat");
-  chatBox.innerHTML = (t.messages && t.messages.length) ? t.messages.map(function(m) {
-    return '<div class="chat-msg role-' + esc(m.sender_role) + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);"><strong>' + esc(m.sender_name || m.sender_id) + ' (' + esc(m.sender_role.toUpperCase()) + ')</strong><span>' + esc(fmtDate(m.created_at)) + '</span></div><div style="white-space:pre-wrap;">' + esc(m.body) + '</div></div>';
-  }).join("") : '<div style="color:var(--muted);">No messages yet.</div>';
-  chatBox.scrollTop = chatBox.scrollHeight;
-  document.getElementById("tm-notify-wrap").style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
-  if (t.viewer_is_reviewer && typeof renderReviewerTicketControls === "function") renderReviewerTicketControls(t);
-  else document.getElementById("tm-right-col").innerHTML = '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:15px;"><h4 style="margin-bottom:8px;">📋 Ticket Summary</h4><div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;"><div><strong>Ticket #:</strong> <code class="code-pill">' + esc(t.ticket_number) + '</code></div><div><strong>Status:</strong> ' + statusBadge(t.status) + '</div><div><strong>Assigned Reviewer:</strong> ' + esc(t.assigned_reviewer_name || "Awaiting assignment") + '</div></div></div>';
+  if (chatBox) {
+    chatBox.innerHTML = (t.messages && t.messages.length) ? t.messages.map(function(m) {
+      return '<div class="chat-msg role-' + esc(m.sender_role) + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);"><strong>' + esc(m.sender_name || m.sender_id) + ' (' + esc(m.sender_role.toUpperCase()) + ')</strong><span>' + esc(fmtDate(m.created_at)) + '</span></div><div style="white-space:pre-wrap;">' + esc(m.body) + '</div></div>';
+    }).join("") : '<div style="color:var(--muted);">No messages yet.</div>';
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  
+  const notifyWrap = document.getElementById("tm-notify-wrap");
+  if (notifyWrap) notifyWrap.style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
+  
+  if (t.viewer_is_reviewer && typeof renderReviewerTicketControls === "function") {
+    renderReviewerTicketControls(t);
+  } else {
+    const rightCol = document.getElementById("tm-right-col");
+    if (rightCol) rightCol.innerHTML = '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:15px;"><h4 style="margin-bottom:8px;">📋 Ticket Summary</h4><div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;"><div><strong>Ticket #:</strong> <code class="code-pill">' + esc(t.ticket_number) + '</code></div><div><strong>Status:</strong> ' + statusBadge(t.status) + '</div><div><strong>Assigned Reviewer:</strong> ' + esc(t.assigned_reviewer_name || "Awaiting assignment") + '</div></div></div>';
+  }
 }
 
 async function sendTicketReply(e) {
   e.preventDefault();
   if (!activeTicketRef) return;
-  const body = document.getElementById("tm-reply-body").value.trim();
-  const links = document.getElementById("tm-reply-links").value.trim();
+  const bodyEl = document.getElementById("tm-reply-body");
+  const linksEl = document.getElementById("tm-reply-links");
+  const body = bodyEl ? bodyEl.value.trim() : "";
+  const links = linksEl ? linksEl.value.trim() : "";
   if (!body && !links && !replySelectedFiles.length) return;
+  
   const btn = document.getElementById("tm-reply-btn");
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
+  
   const fd = new FormData();
-  fd.append("body", body); fd.append("evidence_links", links); fd.append("notify_reporter", document.getElementById("tm-reply-notify").checked ? "true" : "false");
+  fd.append("body", body);
+  fd.append("evidence_links", links);
+  const notifyEl = document.getElementById("tm-reply-notify");
+  fd.append("notify_reporter", notifyEl && notifyEl.checked ? "true" : "false");
   replySelectedFiles.forEach(function(f) { fd.append("files", f); });
+  
   try {
-    const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(String(activeTicketRef).replace(/^#/, "")) + "/messages", { method: "POST", headers: { Authorization: "Bearer " + currentToken }, body: fd });
-    if (res.ok) { document.getElementById("tm-reply-body").value = ""; document.getElementById("tm-reply-links").value = ""; replySelectedFiles = []; renderReplyChips(); await openTicketModal(activeTicketRef); }
-    else { alert(((await res.json().catch(() => ({}))).detail) || "Failed to send reply"); }
-  } finally { btn.disabled = false; }
+    const cleanRef = String(activeTicketRef).replace(/^#/, "").trim();
+    const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef) + "/messages", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + currentToken },
+      body: fd
+    });
+    if (res.ok) {
+      if (bodyEl) bodyEl.value = "";
+      if (linksEl) linksEl.value = "";
+      replySelectedFiles = [];
+      renderReplyChips();
+      await openTicketModal(activeTicketRef);
+    } else {
+      alert(((await res.json().catch(() => ({}))).detail) || "Failed to send reply");
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 initSplashIntro();

@@ -322,57 +322,6 @@ async function loadLatestUpdate() {
   } catch (e) {}
 }
 
-async function loadPublicStats() {
-  try {
-    const res = await fetch(API_BASE + "/api/public-stats");
-    if (!res.ok) return;
-    const data = await res.json();
-    document.getElementById("pub-servers").textContent = (data.server_count || 0).toLocaleString();
-    document.getElementById("pub-members").textContent = (data.total_members || 0).toLocaleString();
-    document.getElementById("pub-blacklisted").textContent = (data.total_blacklisted || 0).toLocaleString();
-
-    if (data.servers && data.servers.length) {
-      const pillsHtml = data.servers.map(function(s) {
-        const initials = esc(s.name.slice(0, 2).toUpperCase());
-        const img = s.icon ? '<img src="' + esc(s.icon) + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />' : '<div class="srv-pill-fb">' + initials + '</div>';
-        return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + esc(s.name) + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
-      }).join("");
-      document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;
-      document.getElementById("pub-marquee-wrap").style.display = "block";
-    }
-
-    const badgesEl = document.getElementById("pub-threat-badges");
-    badgesEl.innerHTML = (data.threat_summary && data.threat_summary.length)
-      ? data.threat_summary.map(function(t) { return '<span class="threat-badge">🚨 ' + t.count.toLocaleString() + ' ' + esc(t.platform) + '</span>'; }).join("")
-      : '<span class="threat-badge">🛡️ 0 ACTIVE THREATS</span>';
-
-    const listEl = document.getElementById("pub-threat-list");
-    if (data.recent_threats && data.recent_threats.length) {
-      listEl.innerHTML = data.recent_threats.map(function(r) {
-        return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + esc(r.platform) + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + esc(r.reason) + '</div></div>';
-      }).join("");
-    }
-  } catch (e) { console.error(e); }
-}
-
-async function loadPublicRadar() {
-  try {
-    const res = await fetch(API_BASE + "/api/public-radar");
-    if (!res.ok) return;
-    const d = await res.json();
-    const gs = d.graph_stats || {};
-    document.getElementById("pub-radar-stats").textContent =
-      "🕸️ " + (gs.total_nodes || 0).toLocaleString() + " Graph Nodes • " + (gs.syndicate_rings || 0) + " Syndicate Rings • " + (gs.domains || 0).toLocaleString() + " Domains";
-    document.getElementById("pub-radar-trends").innerHTML = (d.trends && d.trends.length) ? d.trends.map(function(t) {
-      const badge = t.delta_pct > 0 ? '<span style="color:#f87171;font-weight:800;">▲ +' + t.delta_pct + '%</span>' : (t.delta_pct < 0 ? '<span style="color:#34d399;font-weight:800;">▼ ' + t.delta_pct + '%</span>' : '<span style="color:var(--muted);">● Steady</span>');
-      return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span>' + esc(t.category) + ' <span style="color:var(--muted);">(' + t.this_week + ')</span></span>' + badge + '</div>';
-    }).join("") : '<div style="color:var(--muted);">No recent reports logged yet.</div>';
-    document.getElementById("pub-radar-domains").innerHTML = (d.top_domains && d.top_domains.length) ? d.top_domains.map(function(dm) {
-      return '<div style="display:flex;justify-content:space-between;gap:8px;"><code class="code-pill">' + esc(dm.domain) + '</code><span style="color:#fca5a5;font-weight:700;">' + dm.linked_profiles + ' hit(s)</span></div>';
-    }).join("") : '<div style="color:var(--muted);">No malicious domains indexed yet.</div>';
-  } catch (e) { console.error(e); }
-}
-
 async function initAuth() {
   if (authRetryTimer) {
     clearTimeout(authRetryTimer);

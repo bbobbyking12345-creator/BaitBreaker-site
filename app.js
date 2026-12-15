@@ -37,9 +37,6 @@ function fmtDate(iso) {
   try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
 }
 
-// =============================================================================
-// HOOK-SNAP SPLASH INTRO ANIMATION
-// =============================================================================
 function clearIntroTimers() {
   if (introFadeTimer) { clearTimeout(introFadeTimer); introFadeTimer = null; }
   if (introHideTimer) { clearTimeout(introHideTimer); introHideTimer = null; }
@@ -220,18 +217,6 @@ function attachProfileDropdown(isReviewer, isOwner) {
   navAuth.appendChild(dd);
 }
 
-// =============================================================================
-// AUTHENTICATION INITIALIZATION WITH RENDER COLD-START RECOVERY
-// =============================================================================
-async function probeBackendHealth() {
-  try {
-    const res = await fetch(API_BASE + "/api/health", { cache: "no-store" });
-    return res.ok;
-  } catch (e) {
-    return false;
-  }
-}
-
 async function initAuth() {
   if (authRetryTimer) {
     clearTimeout(authRetryTimer);
@@ -282,7 +267,6 @@ async function initAuth() {
   }
 
   try {
-    // 1. Fetch user & guilds from Discord directly
     const [uRes, gRes] = await Promise.all([
       fetch(DISCORD_BASE + "/api/v10/users/@me", { headers: { Authorization: "Bearer " + token } }),
       fetch(DISCORD_BASE + "/api/v10/users/@me/guilds", { headers: { Authorization: "Bearer " + token } })
@@ -296,19 +280,16 @@ async function initAuth() {
     const guilds = gRes.ok ? await gRes.json() : [];
 
     if (!user) {
-      console.warn("[Auth] Discord user fetch failed, retrying in 3s...");
       authRetryTimer = setTimeout(initAuth, 3000);
       return;
     }
 
-    // Render user chip in nav bar right away
     const av = user.avatar
       ? DISCORD_CDN + "/avatars/" + user.id + "/" + user.avatar + ".png"
       : DISCORD_CDN + "/embed/avatars/0.png";
     document.getElementById("nav-auth").innerHTML =
       '<div class="user-chip"><img src="' + esc(av) + '" alt="" /><span>' + esc(user.global_name || user.username) + '</span></div>';
 
-    // 2. Probe /api/me to check if Render backend is awake
     let meRes = null;
     try {
       meRes = await fetch(API_BASE + "/api/me", { headers: { Authorization: "Bearer " + token } });
@@ -334,7 +315,6 @@ async function initAuth() {
     authRetryAttempts = 0;
     currentUserMe = meRes.ok ? await meRes.json() : { id: user.id, is_owner: false, is_reviewer: false };
 
-    // 3. Fetch bot guilds with safe retry
     let botIds = [];
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -402,7 +382,6 @@ async function initAuth() {
       loadMyTickets();
     }
   } catch (e) {
-    console.error("[initAuth] Failed:", e);
     authRetryTimer = setTimeout(initAuth, 5000);
   }
 }
@@ -414,7 +393,6 @@ window.addEventListener("hashchange", function() {
   }
 });
 
-// SERVER DASHBOARD
 function renderServersGrid(guilds, botSet) {
   const grid = document.getElementById("servers-grid");
   grid.innerHTML = guilds.map(function(g) {
@@ -452,6 +430,9 @@ function openSection(secId, btn) {
   if (secId === "audit" && !latestAuditData && activeGuild) {
     triggerServerAuditScan();
   }
+  if (secId === "verify") {
+    updateVerifyPreview();
+  }
 }
 
 function filterSidebar(q) {
@@ -459,6 +440,133 @@ function filterSidebar(q) {
   document.querySelectorAll(".sb-item").forEach(function(i) {
     i.style.display = i.textContent.toLowerCase().includes(q) ? "flex" : "none";
   });
+}
+
+function markSettingsDirty() {
+  const bar = document.querySelector(".dash-save-bar");
+  const dot = document.getElementById("save-dot");
+  const msg = document.getElementById("save-msg");
+  if (bar) bar.classList.add("is-dirty");
+  if (dot) dot.className = "save-dot dirty";
+  if (msg) {
+    msg.style.color = "#fbbf24";
+    msg.textContent = "Unsaved changes — click Save All Changes";
+  }
+}
+
+function setSettingsSynced(text) {
+  const bar = document.querySelector(".dash-save-bar");
+  const dot = document.getElementById("save-dot");
+  const msg = document.getElementById("save-msg");
+  if (bar) bar.classList.remove("is-dirty");
+  if (dot) dot.className = "save-dot synced";
+  if (msg) {
+    msg.style.color = "#6ee7b7";
+    msg.textContent = text || "All server settings synced";
+  }
+}
+
+function syncVerifiedRoleFromVerify(val) {
+  const mainSel = document.getElementById("cfg-verified-role");
+  if (mainSel) mainSel.value = val;
+  markSettingsDirty();
+  refreshOverview();
+}
+
+function syncVerifyRoleFromSettings(val) {
+  const verSel = document.getElementById("cfg-verify-role-sync");
+  if (verSel) verSel.value = val;
+}
+
+function updateVerifyPreview() {
+  const srvName = (document.getElementById("sb-name") ? document.getElementById("sb-name").textContent : "this server").trim() || "this server";
+  const titleEl = document.getElementById("ver-emb-title");
+  const btnEl = document.getElementById("ver-emb-btn");
+  const colorEl = document.getElementById("ver-emb-color");
+  const descEl = document.getElementById("ver-emb-desc");
+
+  const title = (titleEl ? titleEl.value.trim() : "") || "🛡️ BaitBreaker Security Checkpoint";
+  const btnTxt = (btnEl ? btnEl.value.trim() : "") || "Verify Identity";
+  const color = colorEl ? colorEl.value : "#2b2d31";
+  const customDesc = descEl ? descEl.value.trim() : "";
+
+  const defaultDesc =
+    "Welcome to " + srvName + "! To keep our community safe from automated raid bots, token grabbers, and scammers, please complete a quick verification check.\n\n" +
+    "Active Security Layers:\n" +
+    "• 🔍 Global Threat Database Check\n" +
+    "• ⏳ Account & Quarantine Screening\n" +
+    "• 🔐 4-Digit Anti-Bot Challenge\n\n" +
+    "Click 🛡️ " + btnTxt + " below to unlock full server access.";
+
+  const vpTitle = document.getElementById("vp-title");
+  const vpDesc = document.getElementById("vp-desc");
+  const vpBtn = document.getElementById("vp-btn-lbl");
+  const vpCard = document.getElementById("vp-card");
+
+  if (vpTitle) vpTitle.textContent = title;
+  if (vpDesc) vpDesc.textContent = customDesc || defaultDesc;
+  if (vpBtn) vpBtn.textContent = btnTxt;
+  if (vpCard) vpCard.style.borderLeftColor = color;
+}
+
+async function sendVerificationMessage() {
+  if (!activeGuild || !currentToken) return;
+  const chanId = document.getElementById("cfg-verify-chan").value;
+  const vRoleId = document.getElementById("cfg-verify-role-sync").value;
+  const statusEl = document.getElementById("ver-send-status");
+  const btn = document.getElementById("btn-send-verify");
+
+  if (!chanId) {
+    statusEl.style.color = "#fbbf24";
+    statusEl.textContent = "⚠️ Select a Target Channel first.";
+    return;
+  }
+  if (!vRoleId) {
+    statusEl.style.color = "#fbbf24";
+    statusEl.textContent = "⚠️ Select a Verified Role to grant when users pass the check.";
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Sending interactive verification embed to Discord...";
+
+  const body = {
+    channel_id: chanId,
+    verified_role_id: vRoleId,
+    title: document.getElementById("ver-emb-title").value.trim() || "🛡️ BaitBreaker Security Checkpoint",
+    description: document.getElementById("ver-emb-desc").value.trim(),
+    color: document.getElementById("ver-emb-color").value,
+    button_label: document.getElementById("ver-emb-btn").value.trim() || "Verify Identity",
+    lock_channel: document.getElementById("ver-lock-chan").checked
+  };
+
+  try {
+    const res = await fetch(API_BASE + "/api/verify/send/" + activeGuild, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "❌ " + (data.detail || "Failed to send verification message.");
+      return;
+    }
+
+    document.getElementById("cfg-verify-enabled").checked = true;
+    document.getElementById("cfg-verified-role").value = vRoleId;
+    const lockNote = data.channel_locked ? " (Channel locked read-only for @everyone)" : "";
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "✅ Verification panel sent to channel and saved!" + lockNote;
+    setSettingsSynced("Verification module deployed & synced");
+    refreshOverview();
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Network error sending verification message.";
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function refreshWorkspaceMetaAndConfig(gid) {
@@ -473,20 +581,29 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
     fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
     fillSelect("cfg-bait-chan", meta.channels || [], "#", cfg.bait_chan_id);
+    fillSelect("cfg-verify-chan", meta.channels || [], "#", cfg.verify_chan_id, "Select verification channel...");
     fillSelect("cfg-role-verify-chan", meta.channels || [], "#", cfg.role_verify_chan_id, "Use Staff Review Channel");
     fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
     fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
+    fillSelect("cfg-verify-role-sync", meta.roles || [], "@", cfg.verified_role_id, "Select Verified role...");
     fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
 
     document.getElementById("cfg-bait-enabled").checked = Boolean(cfg.bait_enabled);
     document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";
+    document.getElementById("cfg-verify-enabled").checked = Boolean(cfg.verify_enabled);
     document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
     document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
     document.getElementById("cfg-impersonator").checked = cfg.impersonator_guard !== false;
     document.getElementById("cfg-welcomescreen").checked = cfg.welcome_screen !== false;
     document.getElementById("cfg-welcomemsg").checked = cfg.welcome_msg !== false;
     document.getElementById("cfg-role-verify-enabled").checked = cfg.role_verify_enabled !== false;
-    document.getElementById("save-msg").textContent = metaRes.ok ? "" : "⚠️ Could not load server channels/roles.";
+
+    if (metaRes.ok) {
+      setSettingsSynced("All server settings synced");
+    } else {
+      document.getElementById("save-msg").textContent = "⚠️ Could not load server channels/roles.";
+    }
+    updateVerifyPreview();
     refreshOverview();
   } catch (e) {
     document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
@@ -501,6 +618,8 @@ async function openWorkspace(gid, name, iconUrl) {
   document.getElementById("audit-loading").style.display = "none";
   document.getElementById("preset-output-box").style.display = "none";
   document.getElementById("preset-exec-results").style.display = "none";
+  const verStatusEl = document.getElementById("ver-send-status");
+  if (verStatusEl) verStatusEl.textContent = "";
 
   document.getElementById("sb-name").textContent = name;
   document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
@@ -521,10 +640,15 @@ function fillSelect(elId, items, prefix, selectedVal, defaultLabel) {
 }
 
 function refreshOverview() {
+  const verifyReady = document.getElementById("cfg-verify-enabled").checked &&
+    Boolean(document.getElementById("cfg-verify-chan").value) &&
+    Boolean(document.getElementById("cfg-verified-role").value);
+
   const checks = [
     { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
     { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
     { ok: document.getElementById("cfg-impersonator").checked, label: "Fake Staff / Impersonator Detector", sec: "guards" },
+    { ok: verifyReady, label: "Verification Gate Channel", sec: "verify" },
     { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
     { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
@@ -539,11 +663,23 @@ function refreshOverview() {
   document.getElementById("ov-banner-title").textContent = active === checks.length ? "All Core Defenses Active" : (checks.length - active) + " Defense Layer(s) Need Setup";
 
   document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok && checks[2].ok) ? "dot-on" : "dot-off";
-  document.getElementById("dot-welcome").className = checks[3].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-channels").className = checks[5].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-roles").className = (checks[4].ok && checks[6].ok) ? "dot-on" : "dot-off";
+  document.getElementById("dot-verify").className = verifyReady ? "dot-on" : "dot-off";
+  document.getElementById("dot-welcome").className = checks[4].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-channels").className = checks[6].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-roles").className = (checks[5].ok && checks[7].ok) ? "dot-on" : "dot-off";
   const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
   document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
+
+  const verPill = document.getElementById("ver-status-pill");
+  if (verPill) {
+    if (verifyReady) {
+      verPill.className = "st-badge st-approved";
+      verPill.textContent = "● Verification Active";
+    } else {
+      verPill.className = "st-badge st-dismissed";
+      verPill.textContent = "Not Deployed";
+    }
+  }
 
   document.getElementById("ov-matrix").innerHTML = checks.map(function(c) {
     return '<div class="matrix-tile">' +
@@ -557,7 +693,11 @@ function refreshOverview() {
 async function saveServerConfig() {
   if (!activeGuild) return;
   const msg = document.getElementById("save-msg");
+  const btn = document.getElementById("btn-save-cfg");
+  msg.style.color = "#94a3b8";
   msg.textContent = "⏳ Saving to Neon database...";
+  if (btn) btn.disabled = true;
+
   const payload = {
     auto_link: document.getElementById("cfg-autolink").checked,
     auto_nsfw: document.getElementById("cfg-autonsfw").checked,
@@ -573,20 +713,28 @@ async function saveServerConfig() {
     bait_chan_id: document.getElementById("cfg-bait-chan").value,
     bait_action: document.getElementById("cfg-bait-action").value,
     role_verify_enabled: document.getElementById("cfg-role-verify-enabled").checked,
-    role_verify_chan_id: document.getElementById("cfg-role-verify-chan").value
+    role_verify_chan_id: document.getElementById("cfg-role-verify-chan").value,
+    verify_enabled: document.getElementById("cfg-verify-enabled").checked,
+    verify_chan_id: document.getElementById("cfg-verify-chan").value
   };
-  const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-    body: JSON.stringify(payload)
-  });
-  msg.textContent = res.ok ? "✅ Saved live to BaitBreaker!" : "❌ Save failed.";
-  refreshOverview();
+  try {
+    const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      setSettingsSynced("✅ Saved live to BaitBreaker!");
+    } else {
+      msg.style.color = "#f87171";
+      msg.textContent = "❌ Save failed.";
+    }
+    refreshOverview();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
-// =============================================================================
-// AUTOMATED SECURITY PRESET BUILDER & SERVER PREVIEW IMAGE GENERATOR
-// =============================================================================
 function switchPresetMode(mode) {
   document.getElementById("pm-btn-wizard").classList.toggle("active", mode === "wizard");
   document.getElementById("pm-btn-templates").classList.toggle("active", mode === "templates");
@@ -940,9 +1088,6 @@ async function executeSecurityPresetBuild() {
   }
 }
 
-// =============================================================================
-// FLAGSHIP FULL SERVER SECURITY AUDIT SCANNER
-// =============================================================================
 async function triggerServerAuditScan() {
   if (!activeGuild || !currentToken) return;
 
@@ -1086,7 +1231,6 @@ function renderAuditFindingsList(filterType) {
   listEl.innerHTML = html;
 }
 
-// PUBLIC STATS, RADAR & CHECKER
 async function loadPublicStats() {
   try {
     const res = await fetch(API_BASE + "/api/public-stats");
@@ -1167,7 +1311,6 @@ async function runPublicCheck() {
   }
 }
 
-// REPORT FORM & MY TICKETS
 function toggleCustomCategory(val) {
   document.getElementById("rep-custom-cat-wrap").style.display = val === "__custom__" ? "block" : "none";
 }
@@ -1242,7 +1385,6 @@ async function loadMyTickets() {
   } catch (e) { box.innerHTML = '<div class="panel-card" style="color:#f87171;">❌ Network error loading tickets.</div>'; }
 }
 
-// TICKET MODAL & PROTECTED EVIDENCE
 function onReplyFilesSelected(input) { replySelectedFiles = replySelectedFiles.concat(Array.from(input.files || [])).slice(0, 5); input.value = ""; renderReplyChips(); }
 function removeReplyFile(idx) { replySelectedFiles.splice(idx, 1); renderReplyChips(); }
 function renderReplyChips() {

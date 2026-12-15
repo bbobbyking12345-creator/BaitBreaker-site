@@ -21,7 +21,6 @@ let introHideTimer = null;
 let authRetryTimer = null;
 let authRetryAttempts = 0;
 
-// Christmas Snow Particle System
 let snowParticles = [];
 let snowAnimFrame = null;
 
@@ -90,9 +89,6 @@ function initSplashIntro() {
   }
 }
 
-// =============================================================================
-// CHRISTMAS FALLING SNOW SIMULATION
-// =============================================================================
 function initChristmasSnow() {
   const canvas = document.getElementById("xmas-snow-canvas");
   if (!canvas) return;
@@ -490,6 +486,9 @@ function openSection(secId, btn) {
   if (secId === "verify") {
     updateVerifyPreview();
   }
+  if (secId === "splitlogs" && activeGuild) {
+    loadLiveServerLogs();
+  }
 }
 
 function filterSidebar(q) {
@@ -626,6 +625,77 @@ async function sendVerificationMessage() {
   }
 }
 
+async function loadLiveServerLogs() {
+  if (!activeGuild || !currentToken) return;
+  const listEl = document.getElementById("live-server-logs-list");
+  const filterCat = document.getElementById("splitlog-filter-cat") ? document.getElementById("splitlog-filter-cat").value : "";
+  listEl.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">⏳ Fetching live server events...</div>';
+
+  try {
+    const url = API_BASE + "/api/logs/" + activeGuild + (filterCat ? "?category=" + encodeURIComponent(filterCat) : "");
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + currentToken } });
+    if (!res.ok) {
+      listEl.innerHTML = '<div style="color:#f87171;font-size:0.84rem;">Could not load logs. Verify bot permissions.</div>';
+      return;
+    }
+    const data = await res.json();
+    const logs = data.logs || [];
+    if (!logs.length) {
+      listEl.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">No server events logged yet in this category. Events appear in real-time as changes occur.</div>';
+      return;
+    }
+
+    const catBadges = {
+      perms: '<span class="plat-pill" style="color:#fca5a5;">🛡️ PERMS</span>',
+      channels: '<span class="plat-pill" style="color:#93c5fd;">📁 CHANNELS</span>',
+      messages: '<span class="plat-pill" style="color:#f87171;">🗑️ MESSAGES</span>',
+      members: '<span class="plat-pill" style="color:#fde047;">👋 MEMBERS</span>',
+      bots: '<span class="plat-pill" style="color:#c084fc;">🤖 BOTS</span>',
+      internal: '<span class="plat-pill" style="color:#34d399;">⚡ BAITBREAKER</span>'
+    };
+
+    listEl.innerHTML = logs.map(function(ev) {
+      const badge = catBadges[ev.category] || '<span class="plat-pill">' + esc(ev.category.toUpperCase()) + '</span>';
+      const actorTxt = ev.actor_name ? '<strong>' + esc(ev.actor_name) + '</strong> (' + esc(ev.actor_id) + ')' : 'Discord / System';
+      const detailsTxt = JSON.stringify(ev.details || {});
+      return '<div class="live-log-item">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">' +
+          '<div style="display:flex;align-items:center;gap:6px;">' + badge + '<strong style="font-size:0.86rem;color:#f1f5f9;">' + esc(ev.event_type) + '</strong></div>' +
+          '<span style="font-size:0.75rem;color:var(--muted);">' + esc(fmtDate(ev.created_at)) + '</span>' +
+        '</div>' +
+        '<div style="font-size:0.8rem;color:var(--muted);margin-bottom:3px;">Actor: ' + actorTxt + (ev.target_name ? ' • Target: <strong>' + esc(ev.target_name) + '</strong>' : '') + '</div>' +
+        '<div class="live-log-details">' + esc(detailsTxt) + '</div>' +
+      '</div>';
+    }).join("");
+  } catch (e) {
+    listEl.innerHTML = '<div style="color:#f87171;font-size:0.84rem;">Network error fetching live server logs.</div>';
+  }
+}
+
+async function exportServerLogs(format) {
+  if (!activeGuild || !currentToken) return;
+  const ext = format === "json" ? "json" : "txt";
+  const url = API_BASE + "/api/logs/" + activeGuild + "/export?format=" + ext;
+  try {
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + currentToken } });
+    if (!res.ok) {
+      alert("Failed to export logs. Verify permissions.");
+      return;
+    }
+    const blob = await res.blob();
+    const downloadUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = "baitbreaker-audit-logs-" + activeGuild + "." + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(downloadUrl); }, 1500);
+  } catch (e) {
+    alert("Network error exporting logs.");
+  }
+}
+
 async function refreshWorkspaceMetaAndConfig(gid) {
   try {
     const [metaRes, cfgRes] = await Promise.all([
@@ -644,6 +714,13 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
     fillSelect("cfg-verify-role-sync", meta.roles || [], "@", cfg.verified_role_id, "Select Verified role...");
     fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
+
+    fillSelect("cfg-log-perms", meta.channels || [], "#", cfg.log_perms_chan_id, "Disable category");
+    fillSelect("cfg-log-channels", meta.channels || [], "#", cfg.log_channels_chan_id, "Disable category");
+    fillSelect("cfg-log-messages", meta.channels || [], "#", cfg.log_messages_chan_id, "Disable category");
+    fillSelect("cfg-log-members", meta.channels || [], "#", cfg.log_members_chan_id, "Disable category");
+    fillSelect("cfg-log-bots", meta.channels || [], "#", cfg.log_bots_chan_id, "Disable category");
+    fillSelect("cfg-log-internal", meta.channels || [], "#", cfg.log_internal_chan_id, "Use Staff Review Channel");
 
     document.getElementById("cfg-bait-enabled").checked = Boolean(cfg.bait_enabled);
     document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";
@@ -701,11 +778,21 @@ function refreshOverview() {
     Boolean(document.getElementById("cfg-verify-chan").value) &&
     Boolean(document.getElementById("cfg-verified-role").value);
 
+  const splitLogsReady = Boolean(
+    document.getElementById("cfg-log-perms").value ||
+    document.getElementById("cfg-log-channels").value ||
+    document.getElementById("cfg-log-messages").value ||
+    document.getElementById("cfg-log-members").value ||
+    document.getElementById("cfg-log-bots").value ||
+    document.getElementById("cfg-log-internal").value
+  );
+
   const checks = [
     { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
     { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
     { ok: document.getElementById("cfg-impersonator").checked, label: "Fake Staff / Impersonator Detector", sec: "guards" },
     { ok: verifyReady, label: "Verification Gate Channel", sec: "verify" },
+    { ok: splitLogsReady, label: "Split Logging Channels", sec: "splitlogs" },
     { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
     { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
@@ -721,9 +808,10 @@ function refreshOverview() {
 
   document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok && checks[2].ok) ? "dot-on" : "dot-off";
   document.getElementById("dot-verify").className = verifyReady ? "dot-on" : "dot-off";
-  document.getElementById("dot-welcome").className = checks[4].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-channels").className = checks[6].ok ? "dot-on" : "dot-off";
-  document.getElementById("dot-roles").className = (checks[5].ok && checks[7].ok) ? "dot-on" : "dot-off";
+  document.getElementById("dot-splitlogs").className = splitLogsReady ? "dot-on" : "dot-off";
+  document.getElementById("dot-welcome").className = checks[5].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-channels").className = checks[7].ok ? "dot-on" : "dot-off";
+  document.getElementById("dot-roles").className = (checks[6].ok && checks[8].ok) ? "dot-on" : "dot-off";
   const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
   document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
 
@@ -772,8 +860,15 @@ async function saveServerConfig() {
     role_verify_enabled: document.getElementById("cfg-role-verify-enabled").checked,
     role_verify_chan_id: document.getElementById("cfg-role-verify-chan").value,
     verify_enabled: document.getElementById("cfg-verify-enabled").checked,
-    verify_chan_id: document.getElementById("cfg-verify-chan").value
+    verify_chan_id: document.getElementById("cfg-verify-chan").value,
+    log_perms_chan_id: document.getElementById("cfg-log-perms").value,
+    log_channels_chan_id: document.getElementById("cfg-log-channels").value,
+    log_messages_chan_id: document.getElementById("cfg-log-messages").value,
+    log_members_chan_id: document.getElementById("cfg-log-members").value,
+    log_bots_chan_id: document.getElementById("cfg-log-bots").value,
+    log_internal_chan_id: document.getElementById("cfg-log-internal").value
   };
+
   try {
     const res = await fetch(API_BASE + "/api/config/" + activeGuild, {
       method: "POST",

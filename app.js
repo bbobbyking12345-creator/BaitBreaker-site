@@ -265,7 +265,7 @@ function attachProfileDropdown(isReviewer, isOwner) {
   dd.style.cssText = "display:none; position:absolute; right:0; top:46px; min-width:225px; background:#0d121d; border:1px solid var(--border); border-radius:12px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.75); z-index:999;";
   dd.innerHTML =
     (isReviewer ? '<button type="button" style="width:100%; text-align:left; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'analytics\'); toggleProfileMenu(false);">🛡️ Threat Team Panel</button>' : '') +
-    (isOwner ? '<button type="button" style="width:100%; text-align:left; background:rgba(88,101,242,0.15); border:1px solid rgba(88,101,242,0.35); color:#a5b4fc; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'profiles\'); toggleOwnerAnnouncer(); toggleProfileMenu(false);">📢 Owner Embed Announcer</button>' : '') +
+    (isOwner ? '<button type="button" style="width:100%; text-align:left; background:rgba(88,101,242,0.15); border:1px solid rgba(88,101,242,0.35); color:#a5b4fc; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'profiles\'); toggleOwnerAnnouncer(); toggleProfileMenu(false);">📢 Owner Update Announcer</button>' : '') +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'mytickets\'); toggleProfileMenu(false);">🎫 My Tickets</button>' +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'dashboard\'); toggleProfileMenu(false);">⚙️ Server Dashboard</button>' +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#f87171; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="logoutDiscord()">🚪 Logout</button>';
@@ -677,6 +677,41 @@ async function sendVerificationMessage() {
   }
 }
 
+function toggleDigestChannelPicker() {
+  const target = document.getElementById("cfg-digest-target").value;
+  const wrap = document.getElementById("digest-chan-wrap");
+  if (wrap) wrap.style.display = target === "channel" ? "block" : "none";
+}
+
+async function sendTestDigestNow() {
+  if (!activeGuild || !currentToken) return;
+  const statusEl = document.getElementById("digest-test-status");
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Generating & sending test Weekly Safety Digest...";
+
+  const target = document.getElementById("cfg-digest-target").value;
+  const chanId = document.getElementById("cfg-digest-chan").value;
+
+  try {
+    const res = await fetch(API_BASE + "/api/digest/test/" + activeGuild, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+      body: JSON.stringify({ digest_target: target, digest_chan_id: chanId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      statusEl.style.color = "#34d399";
+      statusEl.textContent = "✅ Test digest successfully delivered to " + (data.destination || "destination") + "!";
+    } else {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "❌ " + (data.detail || "Failed to send test digest.");
+    }
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Network error sending test digest.";
+  }
+}
+
 async function loadLiveServerLogs() {
   if (!activeGuild || !currentToken) return;
   const listEl = document.getElementById("live-server-logs-list");
@@ -762,6 +797,7 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
     fillSelect("cfg-bait-chan", meta.channels || [], "#", cfg.bait_chan_id);
     fillSelect("cfg-verify-chan", meta.channels || [], "#", cfg.verify_chan_id, "Select verification channel...");
+    fillSelect("cfg-digest-chan", meta.channels || [], "#", cfg.digest_chan_id, "Select digest channel...");
     fillSelect("cfg-role-verify-chan", meta.channels || [], "#", cfg.role_verify_chan_id, "Use Staff Review Channel");
     fillSelect("cfg-quarantine-role", meta.roles || [], "@", cfg.quarantine_role_id);
     fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
@@ -778,6 +814,10 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     document.getElementById("cfg-bait-enabled").checked = Boolean(cfg.bait_enabled);
     document.getElementById("cfg-bait-action").value = cfg.bait_action || "quarantine";
     document.getElementById("cfg-verify-enabled").checked = Boolean(cfg.verify_enabled);
+    document.getElementById("cfg-digest-enabled").checked = cfg.digest_enabled !== false;
+    document.getElementById("cfg-digest-target").value = cfg.digest_target || "owner_dm";
+    toggleDigestChannelPicker();
+
     document.getElementById("cfg-autolink").checked = cfg.auto_link !== false;
     document.getElementById("cfg-autonsfw").checked = cfg.auto_nsfw !== false;
     document.getElementById("cfg-impersonator").checked = cfg.impersonator_guard !== false;
@@ -807,6 +847,8 @@ async function openWorkspace(gid, name, iconUrl) {
   document.getElementById("preset-exec-results").style.display = "none";
   const verStatusEl = document.getElementById("ver-send-status");
   if (verStatusEl) verStatusEl.textContent = "";
+  const digestStatusEl = document.getElementById("digest-test-status");
+  if (digestStatusEl) digestStatusEl.textContent = "";
 
   document.getElementById("sb-name").textContent = name;
   document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
@@ -840,12 +882,15 @@ function refreshOverview() {
     document.getElementById("cfg-log-internal").value
   );
 
+  const digestReady = document.getElementById("cfg-digest-enabled").checked;
+
   const checks = [
     { ok: document.getElementById("cfg-autolink").checked, label: "Auto-Link Phishing Guard", sec: "guards" },
     { ok: document.getElementById("cfg-autonsfw").checked, label: "Auto-NSFW Media Guard", sec: "guards" },
     { ok: document.getElementById("cfg-impersonator").checked, label: "Fake Staff / Impersonator Detector", sec: "guards" },
     { ok: verifyReady, label: "Verification Gate Channel", sec: "verify" },
     { ok: splitLogsReady, label: "Split Logging Channels", sec: "splitlogs" },
+    { ok: digestReady, label: "Weekly Safety Digest", sec: "digest" },
     { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
     { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
@@ -862,6 +907,7 @@ function refreshOverview() {
   document.getElementById("dot-guards").className = (checks[0].ok && checks[1].ok && checks[2].ok) ? "dot-on" : "dot-off";
   document.getElementById("dot-verify").className = verifyReady ? "dot-on" : "dot-off";
   document.getElementById("dot-splitlogs").className = splitLogsReady ? "dot-on" : "dot-off";
+  document.getElementById("dot-digest").className = digestReady ? "dot-on" : "dot-off";
   document.getElementById("dot-welcome").className = checks[5].ok ? "dot-on" : "dot-off";
   document.getElementById("dot-channels").className = checks[7].ok ? "dot-on" : "dot-off";
   document.getElementById("dot-roles").className = (checks[6].ok && checks[8].ok) ? "dot-on" : "dot-off";
@@ -876,6 +922,17 @@ function refreshOverview() {
     } else {
       verPill.className = "st-badge st-dismissed";
       verPill.textContent = "Not Deployed";
+    }
+  }
+
+  const digestPill = document.getElementById("digest-status-pill");
+  if (digestPill) {
+    if (digestReady) {
+      digestPill.className = "st-badge st-approved";
+      digestPill.textContent = "● Active By Default";
+    } else {
+      digestPill.className = "st-badge st-dismissed";
+      digestPill.textContent = "Disabled";
     }
   }
 
@@ -919,7 +976,10 @@ async function saveServerConfig() {
     log_messages_chan_id: document.getElementById("cfg-log-messages").value,
     log_members_chan_id: document.getElementById("cfg-log-members").value,
     log_bots_chan_id: document.getElementById("cfg-log-bots").value,
-    log_internal_chan_id: document.getElementById("cfg-log-internal").value
+    log_internal_chan_id: document.getElementById("cfg-log-internal").value,
+    digest_enabled: document.getElementById("cfg-digest-enabled").checked,
+    digest_target: document.getElementById("cfg-digest-target").value,
+    digest_chan_id: document.getElementById("cfg-digest-chan").value
   };
 
   try {
@@ -935,851 +995,6 @@ async function saveServerConfig() {
       msg.textContent = "❌ Save failed.";
     }
     refreshOverview();
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-function switchPresetMode(mode) {
-  document.getElementById("pm-btn-wizard").classList.toggle("active", mode === "wizard");
-  document.getElementById("pm-btn-templates").classList.toggle("active", mode === "templates");
-  document.getElementById("preset-wizard-box").style.display = mode === "wizard" ? "block" : "none";
-  document.getElementById("preset-templates-box").style.display = mode === "templates" ? "block" : "none";
-}
-
-function generateCustomSecurityPreset() {
-  const purpose = document.getElementById("pq-purpose").value;
-  const size = document.getElementById("pq-size").value;
-  const giveaways = document.getElementById("pq-giveaways").value === "yes";
-  const media = document.getElementById("pq-media").value === "yes";
-  const middlemen = document.getElementById("pq-middlemen").value === "yes";
-  buildSecurityPresetPlan({ purpose, size, giveaways, media, middlemen, sourceName: "Custom Guided Build" });
-}
-
-function loadFixedPreset(tpl) {
-  const map = {
-    trading: { purpose: "trading", size: "medium", giveaways: true, media: false, middlemen: true, sourceName: "Trading Fortress Preset" },
-    fivem: { purpose: "fivem", size: "medium", giveaways: false, media: true, middlemen: false, sourceName: "FiveM RP Shield Preset" },
-    roblox: { purpose: "roblox", size: "large", giveaways: true, media: false, middlemen: true, sourceName: "Roblox Beam Guard Preset" },
-    community: { purpose: "community", size: "medium", giveaways: true, media: true, middlemen: false, sourceName: "General Community Safe Preset" }
-  };
-  buildSecurityPresetPlan(map[tpl] || map.community);
-}
-
-function _roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function renderPresetServerPreviewImage(opts) {
-  const imgEl = document.getElementById("preset-preview-img");
-  if (!imgEl || !opts) return;
-
-  const chkEveryone = document.getElementById("pb-chk-everyone").checked;
-  const chkRoles = document.getElementById("pb-chk-roles").checked;
-  const chkChannels = document.getElementById("pb-chk-channels").checked;
-  const chkAutomod = document.getElementById("pb-chk-automod").checked;
-  const chkHoneypot = document.getElementById("pb-chk-honeypot").checked;
-  const chkModules = document.getElementById("pb-chk-bbmodules").checked;
-
-  const W = 980, H = 560;
-  const dpr = 2;
-  const canvas = document.createElement("canvas");
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);
-
-  ctx.fillStyle = "#111319";
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.fillStyle = "#1e1f22";
-  ctx.fillRect(0, 0, 68, H);
-  ctx.fillStyle = "#5865f2";
-  _roundRect(ctx, 14, 16, 40, 40, 14);
-  ctx.fill();
-  const srvName = (document.getElementById("sb-name").textContent || "Server").trim();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 15px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(srvName.slice(0, 2).toUpperCase(), 34, 41);
-
-  ctx.fillStyle = "#ef4444";
-  _roundRect(ctx, 16, 70, 36, 36, 18);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 16px sans-serif";
-  ctx.fillText("🛡️", 34, 94);
-  ctx.textAlign = "left";
-
-  ctx.fillStyle = "#2b2d31";
-  ctx.fillRect(68, 0, 275, H);
-
-  ctx.fillStyle = "#232428";
-  ctx.fillRect(68, 0, 275, 48);
-  ctx.fillStyle = "#f2f3f5";
-  ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(srvName.slice(0, 22), 82, 29);
-
-  let cy = 70;
-  function drawCat(title) {
-    ctx.fillStyle = "#949ba4";
-    ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("▾ " + title, 78, cy);
-    cy += 18;
-  }
-  function drawChan(icon, name, badge, badgeBg, badgeColor) {
-    ctx.fillStyle = "#35373c";
-    _roundRect(ctx, 78, cy - 14, 255, 26, 6);
-    ctx.fill();
-    ctx.fillStyle = "#dbdee1";
-    ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(icon + " " + name, 86, cy + 3);
-    if (badge) {
-      ctx.font = "700 9px sans-serif";
-      const bw = ctx.measureText(badge).width + 10;
-      ctx.fillStyle = badgeBg;
-      _roundRect(ctx, 327 - bw, cy - 10, bw, 17, 4);
-      ctx.fill();
-      ctx.fillStyle = badgeColor;
-      ctx.fillText(badge, 332 - bw, cy + 2);
-    }
-    cy += 31;
-  }
-
-  if (chkChannels) {
-    drawCat("🛡️ BAITBREAKER SECURITY");
-    drawChan("🔒", "bb-staff-review", "STAFF ONLY", "rgba(239,68,68,0.22)", "#fca5a5");
-    drawChan("🔒", "bb-role-verification", "ROLE GUARD", "rgba(88,101,242,0.25)", "#a5b4fc");
-    if (chkRoles) {
-      drawChan("🛡️", "quarantine-review", "ISOLATED", "rgba(245,158,11,0.22)", "#fbbf24");
-    }
-    cy += 8;
-  }
-
-  drawCat("💬 COMMUNITY & VERIFICATION");
-  if (chkChannels) {
-    drawChan("👋", "welcome-joins", "JOIN EMBED", "rgba(16,185,129,0.2)", "#34d399");
-    drawChan("🛡️", "verify-here", "VERIFY BTN", "rgba(16,185,129,0.25)", "#34d399");
-  }
-  if (opts.giveaways && chkChannels) {
-    drawChan("🎉", "giveaways", "READ-ONLY", "rgba(59,130,246,0.22)", "#93c5fd");
-  }
-  if (chkHoneypot) {
-    drawChan("🪤", "free-nitro", "0 CAUGHT", "rgba(239,68,68,0.26)", "#fca5a5");
-  }
-
-  ctx.fillStyle = "#313338";
-  ctx.fillRect(343, 0, W - 343, H);
-
-  ctx.fillStyle = "#2b2d31";
-  ctx.fillRect(343, 0, W - 343, 48);
-  ctx.fillStyle = "#f2f3f5";
-  ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("🛡️ BaitBreaker Security Architecture Preview", 360, 29);
-
-  const vLvl = (opts.size === "large" || opts.size === "massive" || opts.purpose === "trading") ? "MEDIUM VERIFICATION" : "LOW VERIFICATION";
-  ctx.fillStyle = "rgba(16,185,129,0.2)";
-  _roundRect(ctx, W - 175, 13, 155, 22, 6);
-  ctx.fill();
-  ctx.fillStyle = "#34d399";
-  ctx.font = "800 10px sans-serif";
-  ctx.fillText("● " + vLvl, W - 166, 28);
-
-  ctx.fillStyle = "#232428";
-  _roundRect(ctx, 360, 64, 600, 268, 12);
-  ctx.fill();
-  ctx.strokeStyle = "#3f4147";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.fillStyle = "#949ba4";
-  ctx.font = "800 11px sans-serif";
-  ctx.fillText("STAFF & MEMBER ROLE HIERARCHY", 378, 86);
-
-  let ry = 98;
-  function drawRoleRow(dotColor, roleName, permSummary, tagText, tagBg, tagCol) {
-    ctx.fillStyle = "#2b2d31";
-    _roundRect(ctx, 378, ry, 564, 31, 7);
-    ctx.fill();
-    ctx.fillStyle = dotColor;
-    ctx.beginPath(); ctx.arc(393, ry + 15.5, 5.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f2f3f5";
-    ctx.font = "700 12px sans-serif";
-    ctx.fillText(roleName, 406, ry + 19.5);
-    ctx.fillStyle = "#949ba4";
-    ctx.font = "500 11px sans-serif";
-    ctx.fillText(permSummary, 550, ry + 19.5);
-    ctx.fillStyle = tagBg;
-    _roundRect(ctx, 842, ry + 6, 92, 19, 5);
-    ctx.fill();
-    ctx.fillStyle = tagCol;
-    ctx.font = "800 9px sans-serif";
-    ctx.fillText(tagText, 850, ry + 18.5);
-    ry += 36;
-  }
-
-  drawRoleRow("#fbbf24", "👑 Server Owner", "Full Authority (Exempt from Role Guard)", "OWNER", "rgba(245,158,11,0.2)", "#fbbf24");
-
-  if (chkRoles) {
-    drawRoleRow("#ef4444", "@Server Admin", "Administrator Staff Rank", "ADMIN", "rgba(239,68,68,0.2)", "#fca5a5");
-    drawRoleRow("#5865f2", "@Threat Moderator", "Kick / Ban / Audit + Reviewer Alerts", "MOD / REV", "rgba(88,101,242,0.22)", "#a5b4fc");
-    if (opts.middlemen || opts.purpose === "trading") {
-      drawRoleRow("#f59e0b", "@Trusted Middleman", "Zero Admin / Zero Manage Perms", "ISOLATED", "rgba(245,158,11,0.2)", "#fbbf24");
-    }
-    drawRoleRow("#10b981", "@Verified Member", opts.media ? "Safe Chat + Media Access" : "Text Chat Only (No Files)", "VERIFIED", "rgba(16,185,129,0.2)", "#34d399");
-    drawRoleRow("#dc2626", "@Quarantined", "Denied View/Send in Public Channels", "LOCKED OUT", "rgba(239,68,68,0.2)", "#fca5a5");
-  }
-
-  if (chkEveryone) {
-    drawRoleRow("#94a3b8", "@everyone", "Admin, Manage, Webhooks, @everyone STRIPPED", "HARDENED", "rgba(88,101,242,0.24)", "#a5b4fc");
-  } else {
-    drawRoleRow("#64748b", "@everyone", "Existing permissions kept unchanged", "UNCHANGED", "rgba(100,116,139,0.2)", "#94a3b8");
-  }
-
-  ctx.fillStyle = "#232428";
-  _roundRect(ctx, 360, 346, 600, 198, 12);
-  ctx.fill();
-  ctx.strokeStyle = "#3f4147";
-  ctx.stroke();
-
-  ctx.fillStyle = "#949ba4";
-  ctx.font = "800 11px sans-serif";
-  ctx.fillText("AUTOMOD, VERIFY BUTTON & HONEYPOT TRAP", 378, 370);
-
-  const shields = [
-    { on: chkAutomod, title: "🤖 Discord AutoMod Rule", sub: "Blocks .exe, .scr, .bat & scam phrases" },
-    { on: chkModules, title: "🔐 Role & Impersonator Guard", sub: "Blocks rogue Admin grants & staff clones" },
-    { on: chkChannels, title: "🛡️ Verify Gate + #welcome-joins", sub: "Verify Identity button & Join Embeds" },
-    { on: chkHoneypot, title: "🪤 Honeypot #free-nitro", sub: "Posts trap notice + live catch counter" }
-  ];
-
-  shields.forEach(function(sh, idx) {
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const sx = 378 + col * 286;
-    const sy = 386 + row * 72;
-    ctx.fillStyle = "#2b2d31";
-    _roundRect(ctx, sx, sy, 274, 60, 9);
-    ctx.fill();
-    ctx.strokeStyle = sh.on ? "rgba(16,185,129,0.45)" : "rgba(148,163,184,0.2)";
-    ctx.stroke();
-
-    ctx.fillStyle = sh.on ? "#34d399" : "#949ba4";
-    ctx.font = "800 12px sans-serif";
-    ctx.fillText((sh.on ? "● " : "○ ") + sh.title, sx + 12, sy + 23);
-    ctx.fillStyle = "#b5bac1";
-    ctx.font = "500 11px sans-serif";
-    ctx.fillText(sh.sub, sx + 12, sy + 43);
-  });
-
-  imgEl.src = canvas.toDataURL("image/png");
-}
-
-function downloadPresetPreviewImage() {
-  const img = document.getElementById("preset-preview-img");
-  if (!img || !img.src) return;
-  const a = document.createElement("a");
-  a.href = img.src;
-  a.download = "baitbreaker-server-preview.png";
-  a.click();
-}
-
-function buildSecurityPresetPlan(opts) {
-  latestPresetOpts = opts;
-  const purposeLabels = {
-    trading: "Trading & Marketplace",
-    community: "General Community",
-    fivem: "FiveM / Roleplay",
-    roblox: "Roblox Community",
-    other: "Gaming / Creator Server"
-  };
-  const sizeLabels = {
-    small: "< 100 members",
-    medium: "100 – 1,000 members",
-    large: "1,000 – 10,000 members",
-    massive: "10,000+ members"
-  };
-
-  document.getElementById("po-title").textContent = opts.sourceName + " — " + (purposeLabels[opts.purpose] || "Server") + " (" + (sizeLabels[opts.size] || "") + ")";
-  document.getElementById("po-summary").textContent = "Review the preview image and actions below. When ready, click Build & Apply on Server and BaitBreaker will set everything up automatically.";
-
-  const stripExtra = (!opts.media || opts.purpose === "trading") ? " + Attach Files & Embed Links" : "";
-  document.getElementById("pb-desc-everyone").textContent = "Strips Administrator, Manage Server/Roles/Channels, Webhooks, @everyone pings, and Invites" + stripExtra + ".";
-  document.getElementById("pb-desc-roles").textContent = "Creates @Server Admin, @Threat Moderator, @Verified Member, @Quarantined" + ((opts.middlemen || opts.purpose === "trading") ? ", and @Trusted Middleman" : "") + " if missing.";
-  document.getElementById("pb-desc-channels").textContent = "Creates categories '🛡️ BAITBREAKER SECURITY' & '💬 COMMUNITY & VERIFICATION', puts #bb-staff-review, #bb-role-verification, #quarantine-review, #welcome-joins (Join Embeds), and #verify-here (Verify Identity button) inside them" + (opts.giveaways ? ", plus hardened #giveaways" : "") + ".";
-  document.getElementById("pb-desc-automod").textContent = "Creates native Discord AutoMod keyword rule blocking .exe, .scr, .bat files & common phishing lures.";
-  document.getElementById("pb-desc-honeypot").textContent = "Creates #free-nitro inside Community category, posts a warning embed ('Do NOT post here') with a live count of kicked/quarantined threats.";
-  document.getElementById("pb-desc-bbmodules").textContent = "Hooks up #welcome-joins, #verify-here, Staff Review, Role Guard, Fake Staff / Impersonator Detector, and Honeypot into BaitBreaker DB and enables Auto-Guards.";
-
-  document.getElementById("pb-chk-everyone").checked = true;
-  document.getElementById("pb-chk-roles").checked = true;
-  document.getElementById("pb-chk-channels").checked = true;
-  document.getElementById("pb-chk-automod").checked = true;
-  document.getElementById("pb-chk-honeypot").checked = true;
-  document.getElementById("pb-chk-bbmodules").checked = true;
-
-  ["pb-chk-everyone", "pb-chk-roles", "pb-chk-channels", "pb-chk-automod", "pb-chk-honeypot", "pb-chk-bbmodules"].forEach(function(id) {
-    document.getElementById(id).onchange = function() {
-      renderPresetServerPreviewImage(latestPresetOpts);
-    };
-  });
-
-  document.getElementById("preset-exec-results").style.display = "none";
-  renderPresetServerPreviewImage(opts);
-
-  const outBox = document.getElementById("preset-output-box");
-  outBox.style.display = "block";
-  outBox.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-async function executeSecurityPresetBuild() {
-  if (!activeGuild || !currentToken || !latestPresetOpts) return;
-
-  const btn = document.getElementById("btn-exec-preset");
-  const resBox = document.getElementById("preset-exec-results");
-  btn.disabled = true;
-  resBox.style.display = "block";
-  resBox.innerHTML = '<div style="color:#94a3b8;font-weight:700;">⏳ BaitBreaker is creating categories, channels, verify button, roles, AutoMod &amp; hooking up your server...</div>';
-
-  const body = {
-    purpose: latestPresetOpts.purpose,
-    size: latestPresetOpts.size,
-    giveaways: Boolean(latestPresetOpts.giveaways),
-    media: Boolean(latestPresetOpts.media),
-    middlemen: Boolean(latestPresetOpts.middlemen),
-    harden_everyone: document.getElementById("pb-chk-everyone").checked,
-    setup_roles: document.getElementById("pb-chk-roles").checked,
-    setup_channels: document.getElementById("pb-chk-channels").checked,
-    setup_automod: document.getElementById("pb-chk-automod").checked,
-    setup_honeypot: document.getElementById("pb-chk-honeypot").checked,
-    apply_bb_modules: document.getElementById("pb-chk-bbmodules").checked
-  };
-
-  try {
-    const resp = await fetch(API_BASE + "/api/presets/apply/" + activeGuild, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
-      body: JSON.stringify(body)
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      resBox.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ ' + esc(data.detail || "Could not apply security setup.") + '</div>';
-      return;
-    }
-
-    const doneHtml = (data.actions_done || []).map(function(a) {
-      return '<div style="padding:6px 10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:0.84rem;color:#e2e8f0;">✅ ' + esc(a) + '</div>';
-    }).join("");
-    const warnHtml = (data.warnings || []).map(function(w) {
-      return '<div style="padding:6px 10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:8px;font-size:0.84rem;color:#fbbf24;">⚠️ ' + esc(w) + '</div>';
-    }).join("");
-
-    resBox.innerHTML =
-      '<h4 style="color:#34d399;margin-bottom:10px;">🎉 BaitBreaker Security Setup Built on Your Server!</h4>' +
-      '<div style="display:flex;flex-direction:column;gap:7px;">' + doneHtml + warnHtml + '</div>';
-
-    latestAuditData = null;
-    await refreshWorkspaceMetaAndConfig(activeGuild);
-  } catch (e) {
-    resBox.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ Network error applying preset setup.</div>';
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function triggerServerAuditScan() {
-  if (!activeGuild || !currentToken) return;
-
-  const auditBtn = document.querySelector('.sb-item[data-sec="audit"]');
-  if (document.getElementById("sec-audit").style.display === "none") {
-    document.querySelectorAll(".sb-item").forEach(function(i) { i.classList.remove("active"); });
-    if (auditBtn) auditBtn.classList.add("active");
-    document.querySelectorAll(".ws-sec").forEach(function(s) { s.style.display = s.id === "sec-audit" ? "block" : "none"; });
-  }
-
-  const loadEl = document.getElementById("audit-loading");
-  const resEl = document.getElementById("audit-results");
-  const scanBtn = document.getElementById("btn-run-audit");
-  loadEl.style.display = "block";
-  resEl.style.display = "none";
-  if (scanBtn) scanBtn.disabled = true;
-
-  try {
-    const resp = await fetch(API_BASE + "/api/audit/" + activeGuild, {
-      headers: { Authorization: "Bearer " + currentToken }
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      loadEl.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ ' + esc(data.detail || "Could not complete server security audit.") + '</div>';
-      return;
-    }
-    latestAuditData = data;
-    loadEl.style.display = "none";
-    resEl.style.display = "block";
-    renderAuditReport(data);
-  } catch (e) {
-    loadEl.innerHTML = '<div style="color:#f87171;font-weight:700;">❌ Network error contacting BaitBreaker Audit API.</div>';
-  } finally {
-    if (scanBtn) scanBtn.disabled = false;
-  }
-}
-
-function renderAuditReport(data) {
-  const score = Number(data.score ?? 0);
-  const gauge = document.querySelector(".audit-score-gauge");
-  const numEl = document.getElementById("audit-score-num");
-  const titleEl = document.getElementById("audit-rating-title");
-  const descEl = document.getElementById("audit-rating-desc");
-
-  numEl.textContent = score + "/100";
-  gauge.classList.remove("score-high", "score-mid", "score-low");
-  if (score >= 80) {
-    gauge.classList.add("score-high");
-    numEl.style.color = "#34d399";
-    titleEl.textContent = "🟢 Strong Security Posture";
-    descEl.textContent = "Your server is well protected against common scams, privilege escalation, and raid traps.";
-  } else if (score >= 50) {
-    gauge.classList.add("score-mid");
-    numEl.style.color = "#fbbf24";
-    titleEl.textContent = "🟡 Moderate Vulnerabilities Detected";
-    descEl.textContent = "Several permissions or BaitBreaker modules need hardening to protect against server raids.";
-  } else {
-    gauge.classList.add("score-low");
-    numEl.style.color = "#ef4444";
-    titleEl.textContent = "🔴 Critical Exposure — Immediate Action Required";
-    descEl.textContent = "High-risk permission misconfigurations leave this server exposed to takeovers or spam attacks.";
-  }
-
-  const critCount = (data.critical_findings || []).length;
-  const warnCount = (data.warning_findings || []).length;
-  const safeCount = (data.safe_findings || []).length;
-
-  document.getElementById("stat-badge-crit").textContent = critCount + " Critical";
-  document.getElementById("stat-badge-warn").textContent = warnCount + " Warnings";
-  document.getElementById("stat-badge-safe").textContent = safeCount + " Hardened";
-  document.getElementById("stat-badge-bots").textContent = (data.bot_count || 0) + " Bots (" + (data.admin_bot_count || 0) + " Admin)";
-
-  document.getElementById("cnt-f-crit").textContent = critCount;
-  document.getElementById("cnt-f-warn").textContent = warnCount;
-  document.getElementById("cnt-f-safe").textContent = safeCount;
-
-  const dotAudit = document.getElementById("dot-audit");
-  if (dotAudit) {
-    dotAudit.className = critCount === 0 ? "dot-on" : "dot-off";
-  }
-
-  const allBtn = document.querySelector('.audit-filter-btn[data-audit-filter="all"]');
-  filterAuditFindings("all", allBtn);
-}
-
-function filterAuditFindings(filterType, btn) {
-  document.querySelectorAll(".audit-filter-btn").forEach(function(b) { b.classList.remove("active"); });
-  if (btn) btn.classList.add("active");
-  renderAuditFindingsList(filterType);
-}
-
-function renderAuditFindingsList(filterType) {
-  if (!latestAuditData) return;
-  const listEl = document.getElementById("audit-findings-list");
-  let html = "";
-
-  const crits = latestAuditData.critical_findings || [];
-  const warns = latestAuditData.warning_findings || [];
-  const safes = latestAuditData.safe_findings || [];
-
-  if (filterType === "all" || filterType === "critical") {
-    html += crits.map(function(c) {
-      return '<div class="audit-finding-card finding-critical">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
-          '<strong style="color:#fca5a5; font-size:0.96rem;">🚨 ' + esc(c.title) + '</strong>' +
-          '<span class="aud-stat-badge stat-crit">CRITICAL</span>' +
-        '</div>' +
-        '<div style="font-size:0.86rem; color:var(--muted);">' + esc(c.desc) + '</div>' +
-        '<div class="finding-fix-box"><strong style="color:#34d399;">🛠️ How to Fix:</strong> ' + esc(c.fix) + '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  if (filterType === "all" || filterType === "warning") {
-    html += warns.map(function(w) {
-      return '<div class="audit-finding-card finding-warning">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
-          '<strong style="color:#fbbf24; font-size:0.95rem;">⚠️ ' + esc(w.title) + '</strong>' +
-          '<span class="aud-stat-badge stat-warn">WARNING</span>' +
-        '</div>' +
-        '<div style="font-size:0.86rem; color:var(--muted);">' + esc(w.desc) + '</div>' +
-        '<div class="finding-fix-box"><strong style="color:#34d399;">🛠️ Recommended Step:</strong> ' + esc(w.fix) + '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  if (filterType === "all" || filterType === "safe") {
-    html += safes.map(function(s) {
-      return '<div class="audit-finding-card finding-safe">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-          '<span style="font-size:0.88rem; font-weight:650; color:#e2e8f0;">✅ ' + esc(s) + '</span>' +
-          '<span class="aud-stat-badge stat-safe">HARDENED</span>' +
-        '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  if (!html) {
-    html = '<div style="text-align:center; padding:24px; color:var(--muted); font-size:0.88rem;">No findings in this category!</div>';
-  }
-  listEl.innerHTML = html;
-}
-
-async function loadPublicStats() {
-  try {
-    const res = await fetch(API_BASE + "/api/public-stats");
-    if (!res.ok) return;
-    const data = await res.json();
-    document.getElementById("pub-servers").textContent = (data.server_count || 0).toLocaleString();
-    document.getElementById("pub-members").textContent = (data.total_members || 0).toLocaleString();
-    document.getElementById("pub-blacklisted").textContent = (data.total_blacklisted || 0).toLocaleString();
-
-    if (data.servers && data.servers.length) {
-      const pillsHtml = data.servers.map(function(s) {
-        const initials = esc(s.name.slice(0, 2).toUpperCase());
-        const img = s.icon ? '<img src="' + esc(s.icon) + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />' : '<div class="srv-pill-fb">' + initials + '</div>';
-        return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + esc(s.name) + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
-      }).join("");
-      document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;
-      document.getElementById("pub-marquee-wrap").style.display = "block";
-    }
-
-    const badgesEl = document.getElementById("pub-threat-badges");
-    badgesEl.innerHTML = (data.threat_summary && data.threat_summary.length)
-      ? data.threat_summary.map(function(t) { return '<span class="threat-badge">🚨 ' + t.count.toLocaleString() + ' ' + esc(t.platform) + '</span>'; }).join("")
-      : '<span class="threat-badge">🛡️ 0 ACTIVE THREATS</span>';
-
-    const listEl = document.getElementById("pub-threat-list");
-    if (data.recent_threats && data.recent_threats.length) {
-      listEl.innerHTML = data.recent_threats.map(function(r) {
-        return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + esc(r.platform) + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + esc(r.reason) + '</div></div>';
-      }).join("");
-    }
-  } catch (e) { console.error(e); }
-}
-
-async function loadPublicRadar() {
-  try {
-    const res = await fetch(API_BASE + "/api/public-radar");
-    if (!res.ok) return;
-    const d = await res.json();
-    const gs = d.graph_stats || {};
-    document.getElementById("pub-radar-stats").textContent =
-      "🕸️ " + (gs.total_nodes || 0).toLocaleString() + " Graph Nodes • " + (gs.syndicate_rings || 0) + " Syndicate Rings • " + (gs.domains || 0).toLocaleString() + " Domains";
-    document.getElementById("pub-radar-trends").innerHTML = (d.trends && d.trends.length) ? d.trends.map(function(t) {
-      const badge = t.delta_pct > 0 ? '<span style="color:#f87171;font-weight:800;">▲ +' + t.delta_pct + '%</span>' : (t.delta_pct < 0 ? '<span style="color:#34d399;font-weight:800;">▼ ' + t.delta_pct + '%</span>' : '<span style="color:var(--muted);">● Steady</span>');
-      return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span>' + esc(t.category) + ' <span style="color:var(--muted);">(' + t.this_week + ')</span></span>' + badge + '</div>';
-    }).join("") : '<div style="color:var(--muted);">No recent reports logged yet.</div>';
-    document.getElementById("pub-radar-domains").innerHTML = (d.top_domains && d.top_domains.length) ? d.top_domains.map(function(dm) {
-      return '<div style="display:flex;justify-content:space-between;gap:8px;"><code class="code-pill">' + esc(dm.domain) + '</code><span style="color:#fca5a5;font-weight:700;">' + dm.linked_profiles + ' hit(s)</span></div>';
-    }).join("") : '<div style="color:var(--muted);">No malicious domains indexed yet.</div>';
-  } catch (e) { console.error(e); }
-}
-
-async function runPublicCheck() {
-  const out = document.getElementById("pub-check-result");
-  const id = document.getElementById("pub-check-input").value.trim();
-  if (!id) {
-    out.innerHTML = '<div style="color:#fbbf24;font-size:0.86rem;font-weight:700;">⚠️ Please enter an ID or URL first.</div>';
-    return;
-  }
-  out.innerHTML = '<div style="color:#94a3b8;font-size:0.86rem;">⏳ Searching BaitBreaker Global Threat Database...</div>';
-  try {
-    const res = await fetch(API_BASE + "/api/check/" + encodeURIComponent(id));
-    if (!res.ok) throw new Error("Lookup failed");
-    const data = await res.json();
-    if (data.flagged) {
-      const linkedBadges = (data.linked_accounts || []).map(function(a) { return '<span class="plat-pill">' + esc(a.platform) + ': ' + esc(a.account_name || a.account_id) + '</span>'; }).join(" ");
-      out.innerHTML =
-        '<div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);border-radius:12px;padding:14px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;"><strong style="color:#f87171;font-size:0.96rem;">🚨 HIGH RISK — BLACKLISTED (' + esc(data.platform) + ')</strong><span style="background:#ef4444;color:#fff;font-weight:800;font-size:0.78rem;padding:3px 9px;border-radius:6px;">Threat Score: ' + data.score + '/100</span></div>' +
-          '<div style="font-size:0.85rem;color:#fecaca;margin-bottom:4px;"><strong>Target:</strong> <code class="code-pill">' + esc(data.target_id) + '</code>' + (data.ticket_number ? ' • Report <code class="code-pill">' + esc(data.ticket_number) + '</code>' : '') + '</div>' +
-          '<div style="font-size:0.85rem;color:#fff;margin-bottom:6px;"><strong>Reason:</strong> ' + esc(data.reason) + '</div>' +
-          (linkedBadges ? '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + linkedBadges + '</div>' : '') +
-        '</div>';
-    } else {
-      out.innerHTML = '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);border-radius:12px;padding:13px;"><strong style="color:#34d399;font-size:0.95rem;">✅ NO THREATS FOUND</strong><div style="font-size:0.84rem;color:var(--muted);margin-top:3px;"><code class="code-pill">' + esc(data.target_id) + '</code> is not currently listed in BaitBreaker\'s global blacklist.</div></div>';
-    }
-  } catch (e) {
-    out.innerHTML = '<div style="color:#f87171;font-size:0.86rem;">❌ Could not reach lookup API right now.</div>';
-  }
-}
-
-function toggleCustomCategory(val) {
-  document.getElementById("rep-custom-cat-wrap").style.display = val === "__custom__" ? "block" : "none";
-}
-
-function onReportFilesSelected(input) {
-  reportSelectedFiles = reportSelectedFiles.concat(Array.from(input.files || [])).slice(0, 5);
-  input.value = "";
-  renderReportChips();
-}
-
-function removeReportFile(idx) {
-  reportSelectedFiles.splice(idx, 1);
-  renderReportChips();
-}
-
-function renderReportChips() {
-  document.getElementById("rep-file-chips").innerHTML = reportSelectedFiles.map(function(f, idx) {
-    return '<div class="file-chip"><span>🖼️ ' + esc(f.name) + ' (' + Math.round(f.size / 1024) + ' KB)</span><button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:800;" onclick="removeReportFile(' + idx + ')">✕</button></div>';
-  }).join("");
-}
-
-async function submitWebsiteReport(e) {
-  e.preventDefault();
-  if (!currentToken) return loginWithDiscord();
-  const btn = document.getElementById("rep-submit-btn");
-  const statusEl = document.getElementById("rep-submit-status");
-  const catSel = document.getElementById("rep-category").value;
-  const category = catSel === "__custom__" ? document.getElementById("rep-custom-cat").value.trim() : catSel;
-  if (!category) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "⚠️ Please specify your custom category."; return; }
-
-  const fd = new FormData();
-  fd.append("platform", document.getElementById("rep-platform").value);
-  fd.append("target_id", document.getElementById("rep-target-id").value.trim());
-  fd.append("target_name", document.getElementById("rep-target-name").value.trim());
-  fd.append("category", category);
-  fd.append("explanation", document.getElementById("rep-explanation").value.trim());
-  fd.append("evidence_links", document.getElementById("rep-links").value.trim());
-  reportSelectedFiles.forEach(function(f) { fd.append("files", f); });
-
-  btn.disabled = true;
-  statusEl.style.color = "#94a3b8";
-  statusEl.textContent = "⏳ Submitting protected report ticket...";
-  try {
-    const res = await fetch(API_BASE + "/api/tickets", { method: "POST", headers: { Authorization: "Bearer " + currentToken }, body: fd });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ " + (data.detail || "Failed to submit report."); }
-    else {
-      statusEl.style.color = "#34d399";
-      statusEl.innerHTML = '✅ Ticket <strong>' + esc(data.ticket_number) + '</strong> submitted &amp; queued! <button type="button" class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="openTicketModal(\'' + esc(data.ticket_number) + '\')">Open Ticket Chat →</button>';
-      document.getElementById("rep-target-id").value = ""; document.getElementById("rep-target-name").value = ""; document.getElementById("rep-custom-cat").value = ""; document.getElementById("rep-explanation").value = ""; document.getElementById("rep-links").value = "";
-      reportSelectedFiles = []; renderReportChips();
-    }
-  } catch (err) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ Network error submitting report."; }
-  finally { btn.disabled = false; }
-}
-
-async function loadMyTickets() {
-  const box = document.getElementById("mytickets-list");
-  box.innerHTML = '<div class="panel-card" style="color:var(--muted);">⏳ Loading your tickets...</div>';
-  try {
-    const res = await fetch(API_BASE + "/api/tickets/mine", { headers: { Authorization: "Bearer " + currentToken } });
-    if (!res.ok) { box.innerHTML = '<div class="panel-card" style="color:#f87171;">❌ Could not load your tickets.</div>'; return; }
-    const rows = await res.json();
-    if (!rows.length) { box.innerHTML = '<div class="panel-card" style="text-align:center; color:var(--muted);">You have not submitted any report tickets yet.</div>'; return; }
-    box.innerHTML = rows.map(function(t) {
-      return '<div class="ticket-card" onclick="openTicketModal(\'' + esc(t.ticket_number) + '\')">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="color:#fca5a5;">' + esc(t.ticket_number) + '</strong>' + statusBadge(t.status) + '<span class="plat-pill">' + esc(t.platform.toUpperCase()) + '</span></div><span style="font-size:0.78rem; color:var(--muted);">' + esc(fmtDate(t.created_at)) + '</span></div>' +
-        '<div style="font-weight:750; font-size:0.95rem;">' + esc(t.category) + ' — <span style="color:#cbd5e1;">' + esc(t.target_name || t.target_id) + '</span> <code class="code-pill">' + esc(t.target_id) + '</code></div>' +
-        '<div style="display:flex; gap:12px; flex-wrap:wrap; font-size:0.8rem; color:var(--muted);"><span>📸 Evidence: ' + t.evidence_count + '</span><span>💬 Messages: ' + t.message_count + '</span><span>🧑‍⚖️ Reviewer: ' + esc(t.assigned_reviewer_name || "Unassigned") + '</span></div>' +
-      '</div>';
-    }).join("");
-  } catch (e) { box.innerHTML = '<div class="panel-card" style="color:#f87171;">❌ Network error loading tickets.</div>'; }
-}
-
-function onReplyFilesSelected(input) {
-  replySelectedFiles = replySelectedFiles.concat(Array.from(input.files || [])).slice(0, 5);
-  input.value = "";
-  renderReplyChips();
-}
-
-function removeReplyFile(idx) {
-  replySelectedFiles.splice(idx, 1);
-  renderReplyChips();
-}
-
-function renderReplyChips() {
-  const el = document.getElementById("tm-reply-chips");
-  if (!el) return;
-  el.innerHTML = replySelectedFiles.map(function(f, idx) {
-    return '<div class="file-chip"><span>🖼️ ' + esc(f.name) + '</span><button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:800;" onclick="removeReplyFile(' + idx + ')">✕</button></div>';
-  }).join("");
-}
-
-async function loadProtectedEvidenceImages(containerEl, endpointPrefix, items) {
-  for (const item of items) {
-    if (!item.has_file) continue;
-    const imgEl = containerEl.querySelector('[data-ev-img="' + item.id + '"]');
-    if (!imgEl) continue;
-    try {
-      const res = await fetch(API_BASE + endpointPrefix + item.id, { headers: { Authorization: "Bearer " + currentToken } });
-      if (res.ok) {
-        const objUrl = URL.createObjectURL(await res.blob());
-        activeBlobUrls.push(objUrl);
-        imgEl.src = objUrl;
-        imgEl.onclick = function() { openLightbox(objUrl); };
-      } else {
-        imgEl.alt = "Access denied";
-      }
-    } catch (e) {
-      imgEl.alt = "Failed to load";
-    }
-  }
-}
-
-function renderEvidenceCards(items) {
-  if (!items || !items.length) return '<div style="color:var(--muted); font-size:0.84rem;">No evidence attached yet.</div>';
-  return items.map(function(e) {
-    if (e.evidence_type === "image") return '<div class="ev-item"><img class="ev-thumb" data-ev-img="' + e.id + '" alt="Loading..." /><div style="color:var(--muted);">' + esc(e.filename || "screenshot.png") + '</div></div>';
-    if (e.evidence_type === "link") { const href = safeUrl(e.url); return '<div class="ev-item"><div style="font-weight:700;color:#93c5fd;margin-bottom:3px;">🔗 Link</div>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">' + esc(e.url) + '</a>' : esc(e.url)) + '</div>'; }
-    return '<div class="ev-item"><div style="font-weight:700;color:#fbbf24;margin-bottom:3px;">📝 ' + esc(e.evidence_type.toUpperCase()) + '</div><div style="white-space:pre-wrap;">' + esc(e.content) + '</div></div>';
-  }).join("");
-}
-
-function openLightbox(url) {
-  document.getElementById("lightbox-img").src = url;
-  document.getElementById("img-lightbox").classList.add("open");
-}
-
-function closeLightbox() {
-  document.getElementById("img-lightbox").classList.remove("open");
-  document.getElementById("lightbox-img").src = "";
-}
-
-function closeTicketModal() {
-  const modal = document.getElementById("ticket-modal");
-  if (modal) modal.classList.remove("open");
-  revokeBlobUrls();
-  activeTicketRef = null;
-  activeTicketData = null;
-  replySelectedFiles = [];
-  renderReplyChips();
-  sessionStorage.removeItem("bb_pending_ticket");
-  if ((window.location.hash || "").startsWith("#ticket=")) {
-    history.replaceState(null, "", window.location.pathname + window.location.search);
-  }
-}
-
-async function openTicketModal(ticketRef) {
-  if (!ticketRef || !String(ticketRef).trim()) return;
-  if (!currentToken) return loginWithDiscord();
-  sessionStorage.removeItem("bb_pending_ticket");
-  revokeBlobUrls();
-  activeTicketRef = ticketRef;
-  const modalEl = document.getElementById("ticket-modal");
-  if (modalEl) modalEl.classList.add("open");
-  const cleanRef = String(ticketRef).replace(/^#/, "").trim();
-  const numEl = document.getElementById("tm-number");
-  if (numEl) numEl.textContent = ticketRef.startsWith("#") ? ticketRef : ("#" + cleanRef);
-  const titleEl = document.getElementById("tm-title");
-  if (titleEl) titleEl.textContent = "Loading ticket details...";
-  const chatEl = document.getElementById("tm-chat");
-  if (chatEl) chatEl.innerHTML = '<div style="color:var(--muted);">⏳ Loading chat...</div>';
-  try {
-    const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef), { headers: { Authorization: "Bearer " + currentToken } });
-    const t = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (titleEl) titleEl.textContent = "❌ " + (t.detail || "Could not load ticket.");
-      return;
-    }
-    activeTicketData = t;
-    renderTicketModal(t);
-    if (t.viewer_is_reviewer && document.getElementById("tab-reviewer") && document.getElementById("tab-reviewer").classList.contains("active") && typeof loadReviewerInbox === "function") {
-      loadReviewerInbox();
-    }
-  } catch (e) {
-    console.error("[openTicketModal] Error:", e);
-    if (titleEl) titleEl.textContent = "❌ Error loading ticket.";
-  }
-}
-
-function renderTicketModal(t) {
-  const numEl = document.getElementById("tm-number");
-  if (numEl) numEl.textContent = t.ticket_number;
-  const stEl = document.getElementById("tm-status");
-  if (stEl) stEl.outerHTML = '<span id="tm-status">' + statusBadge(t.status) + '</span>';
-  const srcEl = document.getElementById("tm-source");
-  if (srcEl) srcEl.textContent = sourceLabel(t.source);
-  const titleEl = document.getElementById("tm-title");
-  if (titleEl) titleEl.textContent = t.category + " — " + (t.target_name || t.target_id);
-  const metaEl = document.getElementById("tm-meta");
-  if (metaEl) metaEl.innerHTML = 'Platform: <code class="code-pill">' + esc(t.platform.toUpperCase()) + '</code> • Target: <code class="code-pill">' + esc(t.target_id) + '</code> • Reporter: <strong>' + esc(t.reporter_name || t.reporter_id) + '</strong> • Created: ' + esc(fmtDate(t.created_at));
-  
-  let detailsHtml = '<div><strong>Explanation:</strong></div><div style="white-space:pre-wrap;color:#cbd5e1;margin-top:4px;">' + esc(t.explanation || "No explanation provided.") + '</div>';
-  if (t.origin_guild_name) detailsHtml += '<div style="margin-top:8px;font-size:0.82rem;color:var(--muted);">Origin Server: <strong>' + esc(t.origin_guild_name) + '</strong> (' + esc(t.origin_guild_id) + ')</div>';
-  if (t.auto_risk_score > 0) detailsHtml += '<div style="margin-top:6px;"><span class="threat-badge">AutoScan Risk: ' + t.auto_risk_score + '/100</span></div>';
-  
-  const detEl = document.getElementById("tm-details");
-  if (detEl) detEl.innerHTML = detailsHtml;
-  
-  const flagsEl = document.getElementById("tm-scan-flags");
-  if (flagsEl) {
-    flagsEl.innerHTML = (t.scan_flags && t.scan_flags.length) ? '<div style="font-size:0.78rem;color:#fca5a5;margin-top:6px;"><strong>AutoScan Flags:</strong><ul style="padding-left:18px;margin-top:3px;">' + t.scan_flags.map(function(f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></div>' : "";
-  }
-  
-  const evBox = document.getElementById("tm-evidence");
-  if (evBox) {
-    evBox.innerHTML = renderEvidenceCards(t.evidence);
-    loadProtectedEvidenceImages(evBox, "/api/evidence/", t.evidence);
-  }
-  
-  const chatBox = document.getElementById("tm-chat");
-  if (chatBox) {
-    chatBox.innerHTML = (t.messages && t.messages.length) ? t.messages.map(function(m) {
-      return '<div class="chat-msg role-' + esc(m.sender_role) + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);"><strong>' + esc(m.sender_name || m.sender_id) + ' (' + esc(m.sender_role.toUpperCase()) + ')</strong><span>' + esc(fmtDate(m.created_at)) + '</span></div><div style="white-space:pre-wrap;">' + esc(m.body) + '</div></div>';
-    }).join("") : '<div style="color:var(--muted);">No messages yet.</div>';
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-  
-  const notifyWrap = document.getElementById("tm-notify-wrap");
-  if (notifyWrap) notifyWrap.style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
-  
-  if (t.viewer_is_reviewer && typeof renderReviewerTicketControls === "function") {
-    renderReviewerTicketControls(t);
-  } else {
-    const rightCol = document.getElementById("tm-right-col");
-    if (rightCol) rightCol.innerHTML = '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:15px;"><h4 style="margin-bottom:8px;">📋 Ticket Summary</h4><div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;"><div><strong>Ticket #:</strong> <code class="code-pill">' + esc(t.ticket_number) + '</code></div><div><strong>Status:</strong> ' + statusBadge(t.status) + '</div><div><strong>Assigned Reviewer:</strong> ' + esc(t.assigned_reviewer_name || "Awaiting assignment") + '</div></div></div>';
-  }
-}
-
-async function sendTicketReply(e) {
-  e.preventDefault();
-  if (!activeTicketRef) return;
-  const bodyEl = document.getElementById("tm-reply-body");
-  const linksEl = document.getElementById("tm-reply-links");
-  const body = bodyEl ? bodyEl.value.trim() : "";
-  const links = linksEl ? linksEl.value.trim() : "";
-  if (!body && !links && !replySelectedFiles.length) return;
-  
-  const btn = document.getElementById("tm-reply-btn");
-  if (btn) btn.disabled = true;
-  
-  const fd = new FormData();
-  fd.append("body", body);
-  fd.append("evidence_links", links);
-  const notifyEl = document.getElementById("tm-reply-notify");
-  fd.append("notify_reporter", notifyEl && notifyEl.checked ? "true" : "false");
-  replySelectedFiles.forEach(function(f) { fd.append("files", f); });
-  
-  try {
-    const cleanRef = String(activeTicketRef).replace(/^#/, "").trim();
-    const res = await fetch(API_BASE + "/api/tickets/" + encodeURIComponent(cleanRef) + "/messages", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + currentToken },
-      body: fd
-    });
-    if (res.ok) {
-      if (bodyEl) bodyEl.value = "";
-      if (linksEl) linksEl.value = "";
-      replySelectedFiles = [];
-      renderReplyChips();
-      await openTicketModal(activeTicketRef);
-    } else {
-      alert(((await res.json().catch(() => ({}))).detail) || "Failed to send reply");
-    }
   } finally {
     if (btn) btn.disabled = false;
   }

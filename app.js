@@ -40,6 +40,13 @@ function fmtDate(iso) {
   try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
 }
 
+function formatUpdateMarkdown(raw) {
+  let html = esc(raw || "");
+  html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/`([^`]+)`/g, '<code class="code-pill">$1</code>');
+  return html;
+}
+
 function clearIntroTimers() {
   if (introFadeTimer) { clearTimeout(introFadeTimer); introFadeTimer = null; }
   if (introHideTimer) { clearTimeout(introHideTimer); introHideTimer = null; }
@@ -214,11 +221,6 @@ function openSupport(e) {
   window.open(["https://", "discord", ".gg/QJd9zjSY7U"].join(""), "_blank", "noopener");
 }
 
-function openShowcaseVideo(e) {
-  if (e) e.preventDefault();
-  window.open(["https://", "www.", "tiktok", ".com/@tiktokbaitbreaker/video/7715417503777967363"].join(""), "_blank", "noopener");
-}
-
 function loginWithDiscord() {
   if (window.location.hash.startsWith("#ticket=")) {
     sessionStorage.setItem("bb_pending_ticket", window.location.hash.slice(8));
@@ -268,6 +270,56 @@ function attachProfileDropdown(isReviewer, isOwner) {
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'dashboard\'); toggleProfileMenu(false);">⚙️ Server Dashboard</button>' +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#f87171; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="logoutDiscord()">🚪 Logout</button>';
   navAuth.appendChild(dd);
+}
+
+function renderLatestUpdateCard(u) {
+  if (!u) return;
+  const card = document.getElementById("latest-update-card");
+  if (!card) return;
+  const titleEl = document.getElementById("lu-title");
+  const descEl = document.getElementById("lu-desc");
+  const dateEl = document.getElementById("lu-date");
+  const footerEl = document.getElementById("lu-footer");
+  const imgEl = document.getElementById("lu-img");
+
+  const col = /^#[0-9a-f]{6}$/i.test(String(u.color || "")) ? u.color : "#ef4444";
+  card.style.borderLeftColor = col;
+
+  if (titleEl) titleEl.textContent = u.title || "📢 Latest Update";
+  if (descEl) descEl.innerHTML = formatUpdateMarkdown(u.description || "");
+  if (dateEl) dateEl.textContent = u.updated_at ? fmtDate(u.updated_at) : "Live";
+  if (footerEl) footerEl.textContent = u.footer || "BaitBreaker Official Update";
+
+  const imgHref = safeUrl(u.image_url);
+  if (imgEl) {
+    if (imgHref) {
+      imgEl.src = imgHref;
+      imgEl.style.display = "block";
+    } else {
+      imgEl.style.display = "none";
+      imgEl.src = "";
+    }
+  }
+}
+
+async function loadLatestUpdate() {
+  try {
+    const res = await fetch(API_BASE + "/api/latest-update");
+    if (!res.ok) return;
+    const u = await res.json();
+    renderLatestUpdateCard(u);
+
+    const chanInput = document.getElementById("emb-chan");
+    const titleInput = document.getElementById("emb-title");
+    const descInput = document.getElementById("emb-desc");
+    const footerInput = document.getElementById("emb-footer");
+    const imgInput = document.getElementById("emb-img");
+    if (chanInput && !chanInput.value && u.auto_sync_channel_id) chanInput.value = u.auto_sync_channel_id;
+    if (titleInput && !titleInput.value && u.title) titleInput.value = u.title;
+    if (descInput && !descInput.value && u.description) descInput.value = u.description;
+    if (footerInput && u.footer) footerInput.value = u.footer;
+    if (imgInput && !imgInput.value && u.image_url) imgInput.value = u.image_url;
+  } catch (e) {}
 }
 
 async function initAuth() {
@@ -1737,4 +1789,5 @@ initSplashIntro();
 initChristmasSnow();
 loadPublicStats();
 loadPublicRadar();
+loadLatestUpdate();
 initAuth();

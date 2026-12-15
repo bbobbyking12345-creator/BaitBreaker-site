@@ -7,7 +7,6 @@ let domainsPage = 1;
 let domainsTotal = 0;
 let selectedTicketIds = new Set();
 
-// BaitNet Graph State
 let graphNodes = [];
 let graphEdges = [];
 let graphNodeMap = {};
@@ -98,7 +97,6 @@ async function approveTicketFromDetail() {
   else { alert(((await res.json().catch(() => ({}))).detail) || "Failed to approve ticket."); }
 }
 
-// INBOX & REAL BULK DELETE / PURGE
 function toggleSelectAllTickets(master) {
   selectedTicketIds.clear();
   document.querySelectorAll(".ticket-checkbox").forEach(function(cb) {
@@ -156,7 +154,6 @@ async function purgeTicketsByMode() {
   } else alert("Purge failed.");
 }
 
-// REVIEWER TABS & ANALYTICS
 function openReviewerTab(sub) {
   document.querySelectorAll(".page-view").forEach(function(v) { v.classList.remove("active"); });
   document.querySelectorAll(".top-tab").forEach(function(t) { t.classList.toggle("active", t.dataset.tab === "reviewer"); });
@@ -251,7 +248,6 @@ async function loadReviewerInbox() {
   }).join("");
 }
 
-// BAITNET SCAM GRAPH
 function resizeBaitNetCanvas() {
   const canvas = document.getElementById("baitnet-canvas");
   if (!canvas || !canvas.parentElement) return;
@@ -444,7 +440,6 @@ function bindBaitNetEvents() {
   canvas.addEventListener("wheel", function(e) { e.preventDefault(); zoomGraph(e.deltaY < 0 ? 1.12 : 0.9); }, { passive: false });
 }
 
-// BLACKLIST DIRECTORY (PROFILES PAGINATION + WEBSITES SIDEBAR PAGINATION)
 function toggleManualBlacklistBox() {
   const box = document.getElementById("manual-bl-box");
   box.style.display = box.style.display === "none" ? "block" : "none";
@@ -524,7 +519,6 @@ async function deleteDomainEntry(id) {
   if (res.ok) { loadBlacklistedDomainsSidebar(); loadPublicStats(); }
 }
 
-// PROFILE MODAL
 function closeProfileModal() { document.getElementById("profile-modal").classList.remove("open"); revokeBlobUrls(); activeProfileId = null; }
 
 async function openScammerProfile(profileRef) {
@@ -602,7 +596,6 @@ async function loadAuditLogs() {
   }).join("") : '<div style="color:var(--muted);">No audit entries found.</div>';
 }
 
-// OWNER TOOLS (RESTORED!)
 async function checkOwnerAccess() {
   const res = await fetch(API_BASE + "/api/blacklist", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
   if (!res || !res.ok) return;
@@ -626,10 +619,104 @@ async function deleteBlacklistEntry(id) {
 }
 
 async function sendOwnerEmbed() {
-  const status = document.getElementById("emb-status"), channel_id = document.getElementById("emb-chan").value.trim(), title = document.getElementById("emb-title").value.trim(), description = document.getElementById("emb-desc").value.trim();
-  if (!channel_id || !title || !description) { status.style.color = "#fbbf24"; status.textContent = "⚠️ Channel ID, Title, and Message are required."; return; }
-  status.style.color = "#94a3b8"; status.textContent = "⏳ Sending embed to Discord...";
-  const res = await fetch(API_BASE + "/api/owner/announce", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken }, body: JSON.stringify({ channel_id: channel_id, ping: document.getElementById("emb-ping").value, title: title, color: document.getElementById("emb-color").value, description: description, footer: document.getElementById("emb-footer").value.trim(), image_url: document.getElementById("emb-img").value.trim() }) });
-  if (res.ok) { status.style.color = "#34d399"; status.textContent = "✅ Embed sent to Discord!"; document.getElementById("emb-title").value = ""; document.getElementById("emb-desc").value = ""; }
-  else { status.style.color = "#f87171"; status.textContent = "❌ " + (((await res.json().catch(() => ({}))).detail) || "Failed to send embed."); }
+  const status = document.getElementById("emb-status");
+  const channel_id = document.getElementById("emb-chan").value.trim();
+  const title = document.getElementById("emb-title").value.trim();
+  const description = document.getElementById("emb-desc").value.trim();
+  const pinEl = document.getElementById("emb-pin-site");
+  const pin_to_website = pinEl ? pinEl.checked : true;
+
+  if (!channel_id || !title || !description) {
+    status.style.color = "#fbbf24";
+    status.textContent = "⚠️ Channel ID, Title, and Message are required.";
+    return;
+  }
+  status.style.color = "#94a3b8";
+  status.textContent = "⏳ Sending embed to Discord...";
+  const res = await fetch(API_BASE + "/api/owner/announce", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+    body: JSON.stringify({
+      channel_id: channel_id,
+      ping: document.getElementById("emb-ping").value,
+      title: title,
+      color: document.getElementById("emb-color").value,
+      description: description,
+      footer: document.getElementById("emb-footer").value.trim(),
+      image_url: document.getElementById("emb-img").value.trim(),
+      pin_to_website: pin_to_website
+    })
+  });
+  if (res.ok) {
+    status.style.color = "#34d399";
+    status.textContent = pin_to_website ? "✅ Sent to Discord & pinned to Website Front Page!" : "✅ Embed sent to Discord!";
+    if (pin_to_website && typeof loadLatestUpdate === "function") loadLatestUpdate();
+  } else {
+    status.style.color = "#f87171";
+    status.textContent = "❌ " + (((await res.json().catch(() => ({}))).detail) || "Failed to send embed.");
+  }
+}
+
+async function saveWebsiteLatestUpdateOnly() {
+  const status = document.getElementById("emb-status");
+  const title = document.getElementById("emb-title").value.trim();
+  const description = document.getElementById("emb-desc").value.trim();
+  if (!title || !description) {
+    status.style.color = "#fbbf24";
+    status.textContent = "⚠️ Title and Message are required to update the website.";
+    return;
+  }
+  status.style.color = "#94a3b8";
+  status.textContent = "⏳ Updating Website Front Page...";
+  const res = await fetch(API_BASE + "/api/owner/latest-update", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+    body: JSON.stringify({
+      title: title,
+      description: description,
+      color: document.getElementById("emb-color").value,
+      footer: document.getElementById("emb-footer").value.trim(),
+      image_url: document.getElementById("emb-img").value.trim(),
+      auto_sync_channel_id: document.getElementById("emb-chan").value.trim()
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    status.style.color = "#34d399";
+    status.textContent = "✅ Website Latest Update saved!";
+    if (data.update && typeof renderLatestUpdateCard === "function") renderLatestUpdateCard(data.update);
+  } else {
+    status.style.color = "#f87171";
+    status.textContent = "❌ " + (data.detail || "Failed to update website.");
+  }
+}
+
+async function pullLatestDiscordUpdate() {
+  const status = document.getElementById("emb-status");
+  const channel_id = document.getElementById("emb-chan").value.trim();
+  if (!channel_id) {
+    status.style.color = "#fbbf24";
+    status.textContent = "⚠️ Paste your Discord Updates Channel ID first.";
+    return;
+  }
+  status.style.color = "#94a3b8";
+  status.textContent = "⏳ Pulling latest message/embed from Discord...";
+  const res = await fetch(API_BASE + "/api/owner/latest-update/pull-discord", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+    body: JSON.stringify({ channel_id: channel_id })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok && data.update) {
+    document.getElementById("emb-title").value = data.update.title || "";
+    document.getElementById("emb-desc").value = data.update.description || "";
+    document.getElementById("emb-footer").value = data.update.footer || "BaitBreaker Official Update";
+    document.getElementById("emb-img").value = data.update.image_url || "";
+    status.style.color = "#34d399";
+    status.textContent = "✅ Synced latest Discord update onto the Website Front Page!";
+    if (typeof renderLatestUpdateCard === "function") renderLatestUpdateCard(data.update);
+  } else {
+    status.style.color = "#f87171";
+    status.textContent = "❌ " + (data.detail || "Could not pull from Discord channel.");
+  }
 }

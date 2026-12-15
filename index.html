@@ -648,6 +648,7 @@
               <button class="sb-item" data-sec="presets" onclick="openSection('presets', this)"><span>🎛️ Security Preset Builder</span></button>
               <div class="sb-cat">Audit &amp; Logging</div>
               <button class="sb-item" data-sec="splitlogs" onclick="openSection('splitlogs', this)"><span>📜 Split Logging Channels</span><span id="dot-splitlogs" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="digest" onclick="openSection('digest', this)"><span>📊 Weekly Safety Digest</span><span id="dot-digest" class="dot-on"></span></button>
               <div class="sb-cat">Verification &amp; Onboarding</div>
               <button class="sb-item" data-sec="verify" onclick="openSection('verify', this)"><span>🔐 Verification Gate</span><span id="dot-verify" class="dot-off"></span></button>
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
@@ -668,13 +669,14 @@
                 <div id="save-msg" style="font-size:0.86rem; color:#6ee7b7; font-weight:650;">All server settings synced</div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-ghost btn-sm" onclick="openSection('digest', document.querySelector('.sb-item[data-sec=digest]'))">📊 Weekly Digest</button>
                 <button class="btn btn-ghost btn-sm" onclick="openSection('splitlogs', document.querySelector('.sb-item[data-sec=splitlogs]'))">📜 Split Logs</button>
                 <button class="btn btn-ghost btn-sm" onclick="openSection('verify', document.querySelector('.sb-item[data-sec=verify]'))">🔐 Verify Gate</button>
-                <button class="btn btn-ghost btn-sm" onclick="triggerServerAuditScan()">🔍 Audit</button>
                 <button id="btn-save-cfg" class="btn btn-danger btn-sm" onclick="saveServerConfig()">💾 Save All Changes</button>
               </div>
             </div>
 
+            <!-- SECTION: OVERVIEW -->
             <div id="sec-overview" class="ws-sec">
               <div class="audit-hero-cta">
                 <div style="flex:1; min-width:240px;">
@@ -699,6 +701,93 @@
               </div>
             </div>
 
+            <!-- SECTION: WEEKLY SAFETY DIGEST SETTINGS -->
+            <div id="sec-digest" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(16,185,129,0.38);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#34d399; letter-spacing:0.08em;">AUTOMATED WEEKLY INTELLIGENCE</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">📊 Weekly Safety Digest Settings</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">BaitBreaker automatically sends a 7-day safety report every week covering link scans, alt joins, active network threat alerts, and moderation tips.</p>
+                  </div>
+                  <span id="digest-status-pill" class="st-badge st-approved">● Active By Default</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:16px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Weekly Safety Digest</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Enabled by default on server invite to keep leadership briefed on server and network threat activity.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-digest-enabled" onchange="markSettingsDirty(); refreshOverview()" checked /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="verify-builder-grid">
+                  <div class="verify-form-col">
+                    <div style="margin-bottom:14px;">
+                      <label class="field-lbl" for="cfg-digest-target">Delivery Location</label>
+                      <select id="cfg-digest-target" class="mod-select" style="width:100%;" onchange="toggleDigestChannelPicker(); markSettingsDirty(); refreshOverview()">
+                        <option value="owner_dm" selected>👑 Send directly to Server Owner's DMs (Default)</option>
+                        <option value="channel">📢 Send to a Text Channel inside the Server</option>
+                      </select>
+                    </div>
+
+                    <div id="digest-chan-wrap" style="display:none; margin-bottom:14px;">
+                      <label class="field-lbl" for="cfg-digest-chan">Target Destination Channel</label>
+                      <select id="cfg-digest-chan" class="mod-select" style="width:100%;" onchange="markSettingsDirty(); refreshOverview()">
+                        <option value="">Select a text channel...</option>
+                      </select>
+                    </div>
+
+                    <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-bottom:16px; font-size:0.84rem; color:var(--muted);">
+                      <strong>What's inside every digest:</strong>
+                      <ul style="padding-left:18px; margin-top:4px; display:flex; flex-direction:column; gap:4px;">
+                        <li>📊 Total risky links scanned &amp; alt accounts quarantined</li>
+                        <li>🚨 Current active network phishing &amp; nuke threat intelligence</li>
+                        <li>🛡️ One professional moderation safety tip</li>
+                      </ul>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-success" style="flex:1; min-width:200px;" onclick="sendTestDigestNow()">📨 Send Test Digest Now</button>
+                    </div>
+                    <div id="digest-test-status" style="margin-top:10px; font-size:0.85rem; font-weight:650;"></div>
+                  </div>
+
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">👁️ Live Digest Preview</div>
+                    <div class="discord-preview-box">
+                      <div class="dp-header">
+                        <div class="dp-bot-avatar">BB</div>
+                        <div><strong>BaitBreaker</strong> <span class="dp-bot-tag">APP</span></div>
+                      </div>
+                      <div class="discord-embed-card" style="border-left-color: #2b2d31;">
+                        <div class="dp-body" style="width:100%;">
+                          <div class="dp-title">📊 BaitBreaker Weekly Safety Report for Your Server</div>
+                          <div class="dp-desc">Here is your automated 7-day server safety summary and live network threat briefing.
+
+<strong>📊 Your Server Activity:</strong>
+• Total risky links scanned this week: <code>14</code>
+• Suspicious new / alt accounts that joined: <code>2</code>
+• Automod warnings triggered: <code>16</code>
+
+<strong>🚨 Current Active Network Threat Alert:</strong>
+• <strong>Discord Account / Token Stealer</strong> — <code>4</code> verified reports this week
+• <strong>Recent Phishing Domains:</strong> <code>discorcl-verify.xyz</code>, <code>steam-gift.link</code>
+
+<strong>🛡️ Quick Safety Tip:</strong>
+• Keep BaitBreaker's role positioned above your Member and Moderator roles so it can instantly quarantine threats.</div>
+                          <div class="dp-footer">BaitBreaker Weekly Safety Digest • Automated 7-Day Protection Report</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: SPLIT LOGGING -->
             <div id="sec-splitlogs" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(88,101,242,0.4);">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
@@ -792,6 +881,7 @@
               </div>
             </div>
 
+            <!-- SECTION: VERIFICATION GATE -->
             <div id="sec-verify" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(16,185,129,0.38);">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
@@ -897,6 +987,7 @@
               </div>
             </div>
 
+            <!-- SECTION: SECURITY AUDIT SCANNER -->
             <div id="sec-audit" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(239, 68, 68, 0.35);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
@@ -944,6 +1035,7 @@
               </div>
             </div>
 
+            <!-- SECTION: SECURITY PRESET BUILDER -->
             <div id="sec-presets" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(88, 101, 242, 0.4);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
@@ -1110,6 +1202,7 @@
               </div>
             </div>
 
+            <!-- SECTION: PROTECTION GUARDS -->
             <div id="sec-guards" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <div style="margin-bottom:14px;">
@@ -1143,6 +1236,7 @@
               </div>
             </div>
 
+            <!-- SECTION: HONEYPOT BAIT -->
             <div id="sec-bait" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <div style="margin-bottom:14px;">
@@ -1174,6 +1268,7 @@
               </div>
             </div>
 
+            <!-- SECTION: JOIN SCREENING -->
             <div id="sec-welcome" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <div style="margin-bottom:14px;">
@@ -1198,6 +1293,7 @@
               </div>
             </div>
 
+            <!-- SECTION: ALERT CHANNELS -->
             <div id="sec-channels" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <div style="margin-bottom:14px;">
@@ -1229,6 +1325,7 @@
               </div>
             </div>
 
+            <!-- SECTION: ROLES & ROLE GUARD -->
             <div id="sec-roles" class="ws-sec" style="display:none;">
               <div class="panel-card">
                 <div style="margin-bottom:14px;">
@@ -1267,6 +1364,7 @@
               </div>
             </div>
 
+            <!-- SECTION: OWNER BLACKLIST -->
             <div id="sec-ownerbl" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div></div>
           </div>
         </div>
@@ -1274,6 +1372,7 @@
     </div>
   </main>
 
+  <!-- TICKET DETAIL MODAL -->
   <div id="ticket-modal" class="modal-backdrop" onclick="if(event.target===this) closeTicketModal()">
     <div class="modal-shell">
       <div class="modal-head">
@@ -1301,6 +1400,7 @@
     </div>
   </div>
 
+  <!-- FULL SCAMMER PROFILE MODAL -->
   <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
     <div class="modal-shell">
       <div class="modal-head">

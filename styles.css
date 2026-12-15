@@ -12,6 +12,8 @@
   --green: #10b981;
   --amber: #f59e0b;
   --blurple: #5865f2;
+  --xmas-gold: #fde047;
+  --xmas-pine: #15803d;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,8 +24,9 @@ body {
   color: var(--text);
   line-height: 1.55;
   background-image:
-    radial-gradient(circle at 18% 0%, rgba(239, 68, 68, 0.14), transparent 38%),
-    radial-gradient(circle at 85% 12%, rgba(88, 101, 242, 0.1), transparent 38%);
+    radial-gradient(circle at 18% 0%, rgba(239, 68, 68, 0.16), transparent 38%),
+    radial-gradient(circle at 85% 12%, rgba(21, 128, 61, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(88, 101, 242, 0.08), transparent 50%);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -31,6 +34,75 @@ body {
 
 a { color: inherit; text-decoration: none; }
 .container { max-width: 1320px; margin: 0 auto; padding: 0 20px; width: 100%; }
+
+/* ============================================================================
+   CHRISTMAS SPIRIT: SNOW CANVAS & GARLAND VINES
+   ============================================================================ */
+#xmas-snow-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  width: 100vw;
+  height: 100vh;
+}
+
+.xmas-garland-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  pointer-events: none;
+  z-index: 65;
+  overflow: visible;
+  display: flex;
+  justify-content: space-between;
+}
+
+.xmas-vine-svg {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+
+.xmas-lights-row {
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  z-index: 66;
+}
+
+.xmas-light {
+  width: 7px;
+  height: 9px;
+  border-radius: 50% 50% 40% 40%;
+  animation: xmasTwinkle 2.4s infinite ease-in-out;
+}
+.xmas-light.c-red   { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0s; }
+.xmas-light.c-green { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: 0.6s; }
+.xmas-light.c-gold  { background: #facc15; box-shadow: 0 0 10px #facc15; animation-delay: 1.2s; }
+.xmas-light.c-blue  { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.8s; }
+
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); filter: brightness(1.2); }
+  50%      { opacity: 0.35; transform: scale(0.85); filter: brightness(0.7); }
+}
+
+.xmas-hat {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 22px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 2;
+  transform: rotate(-16deg);
+}
 
 #bb-intro-splash {
   position: fixed;
@@ -283,11 +355,12 @@ a { color: inherit; text-decoration: none; }
 nav {
   position: sticky; top: 0; z-index: 60;
   backdrop-filter: blur(14px);
-  background: rgba(7, 9, 14, 0.92);
+  background: rgba(7, 9, 14, 0.94);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
 }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 10px; }
-.brand { display: flex; align-items: center; gap: 9px; font-weight: 850; font-size: 1.08rem; cursor: pointer; flex-shrink: 0; }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 10px; position: relative; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 850; font-size: 1.08rem; cursor: pointer; flex-shrink: 0; position: relative; }
 .brand-logo { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border); }
 .top-tabs { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
 .top-tab {
@@ -296,7 +369,7 @@ nav {
   cursor: pointer; transition: 0.16s ease; white-space: nowrap;
 }
 .top-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
-.top-tab.active { color: #fff; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); }
+.top-tab.active { color: #fff; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); }
 .top-tab.tab-rev-pill { border-color: rgba(239, 68, 68, 0.25); color: #fca5a5; }
 .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mobile-menu-btn {
@@ -438,7 +511,6 @@ nav {
 .dot-on { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
 .dot-off { width: 8px; height: 8px; border-radius: 50%; background: #475569; flex-shrink: 0; }
 
-/* Upgraded Server Settings Save Bar & Verification Module */
 .dash-save-bar {
   position: sticky;
   top: 76px;

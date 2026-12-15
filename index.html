@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- CHRISTMAS DRIFTING SNOWFALL CANVAS OVERLAY -->
+  <canvas id="xmas-snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- HOOK SNAP SPLASH INTRO -->
   <div id="bb-intro-splash" aria-hidden="true">
     <div class="intro-bg-grid"></div>
     <button type="button" class="intro-skip-btn" onclick="skipIntroSplash()">Skip ↗</button>
@@ -50,11 +54,70 @@
     </div>
   </div>
 
+  <!-- NAVIGATION WITH CHRISTMAS PINE GARLAND & TWINKLING FAIRY LIGHTS -->
   <nav>
+    <div class="xmas-garland-bar" aria-hidden="true">
+      <svg class="xmas-vine-svg" viewBox="0 0 1400 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pineGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#166534" />
+            <stop offset="100%" stop-color="#14532d" />
+          </linearGradient>
+        </defs>
+        <!-- Continuous draping pine branches -->
+        <path d="M0,0 Q100,18 200,6 Q300,22 400,6 Q500,20 600,6 Q700,22 800,6 Q900,20 1000,6 Q1100,22 1200,6 Q1300,20 1400,0 L1400,0 L0,0 Z" fill="url(#pineGrad)" />
+        <path d="M0,2 Q100,22 200,8 Q300,24 400,8 Q500,24 600,8 Q700,24 800,8 Q900,24 1000,8 Q1100,24 1200,8 Q1300,24 1400,2" stroke="#22c55e" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6" />
+        
+        <!-- Clustered Holly Berries -->
+        <circle cx="100" cy="18" r="3.5" fill="#ef4444" />
+        <circle cx="105" cy="16" r="3" fill="#dc2626" />
+        <circle cx="300" cy="22" r="3.5" fill="#ef4444" />
+        <circle cx="305" cy="20" r="3" fill="#dc2626" />
+        <circle cx="500" cy="20" r="3.5" fill="#ef4444" />
+        <circle cx="505" cy="18" r="3" fill="#dc2626" />
+        <circle cx="700" cy="22" r="3.5" fill="#ef4444" />
+        <circle cx="705" cy="20" r="3" fill="#dc2626" />
+        <circle cx="900" cy="20" r="3.5" fill="#ef4444" />
+        <circle cx="905" cy="18" r="3" fill="#dc2626" />
+        <circle cx="1100" cy="22" r="3.5" fill="#ef4444" />
+        <circle cx="1105" cy="20" r="3" fill="#dc2626" />
+        <circle cx="1300" cy="20" r="3.5" fill="#ef4444" />
+        <circle cx="1305" cy="18" r="3" fill="#dc2626" />
+      </svg>
+    </div>
+
+    <!-- Hanging Twinkling Fairy Lights -->
+    <div class="xmas-lights-row" aria-hidden="true">
+      <span class="xmas-light c-red"></span>
+      <span class="xmas-light c-gold"></span>
+      <span class="xmas-light c-green"></span>
+      <span class="xmas-light c-blue"></span>
+      <span class="xmas-light c-red"></span>
+      <span class="xmas-light c-gold"></span>
+      <span class="xmas-light c-green"></span>
+      <span class="xmas-light c-blue"></span>
+      <span class="xmas-light c-red"></span>
+      <span class="xmas-light c-gold"></span>
+      <span class="xmas-light c-green"></span>
+      <span class="xmas-light c-blue"></span>
+      <span class="xmas-light c-red"></span>
+      <span class="xmas-light c-gold"></span>
+      <span class="xmas-light c-green"></span>
+      <span class="xmas-light c-blue"></span>
+      <span class="xmas-light c-red"></span>
+      <span class="xmas-light c-gold"></span>
+    </div>
+
     <div class="container nav-inner">
       <div class="brand" onclick="switchTab('home')">
+        <!-- Cute Santa Hat on Logo -->
+        <svg class="xmas-hat" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30,80 Q50,20 85,25 Q95,45 80,80 Z" fill="#ef4444" />
+          <ellipse cx="55" cy="80" rx="34" ry="10" fill="#f8fafc" />
+          <circle cx="88" cy="26" r="10" fill="#f8fafc" />
+        </svg>
         <img src="logo.png" alt="BaitBreaker" class="brand-logo" onerror="this.style.display='none'" />
-        <span>BaitBreaker</span>
+        <span>BaitBreaker <span style="font-size:0.82rem; color:#f87171;">❄️</span></span>
       </div>
 
       <div class="top-tabs" id="desktop-tabs">
@@ -88,11 +151,12 @@
     </div>
   </nav>
 
+  <!-- TAB 1: SHOWCASE -->
   <main id="tab-home" class="page-view active">
     <div class="container">
       <div class="hero">
         <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
-        <div class="pill" style="cursor:pointer;" title="Replay Hook Snap Intro" onclick="replayIntroSplash()">🪝 Snap the hook before you take the bait. <span style="opacity:0.75;font-size:0.74rem;">(▶ Replay)</span></div>
+        <div class="pill" style="cursor:pointer;" title="Replay Hook Snap Intro" onclick="replayIntroSplash()">🎄 Snap the hook before you take the bait. <span style="opacity:0.75;font-size:0.74rem;">(▶ Replay)</span></div>
         <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
         <p>Scan suspicious messages and images, catch fake staff impersonators, audit server security vulnerabilities, intercept unauthorized role changes, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites 24/7.</p>
         <div class="hero-actions">
@@ -170,6 +234,7 @@
     </div>
   </main>
 
+  <!-- TAB 2: PUBLIC SCAMMER REPORT FORM -->
   <main id="tab-report" class="page-view">
     <div class="container" style="max-width:860px;">
       <div style="margin-bottom:18px;">
@@ -253,6 +318,7 @@
     </div>
   </main>
 
+  <!-- TAB 3: MY TICKETS -->
   <main id="tab-mytickets" class="page-view">
     <div class="container" style="max-width:980px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
@@ -274,6 +340,7 @@
     </div>
   </main>
 
+  <!-- TAB 4: SETUP GUIDE -->
   <main id="tab-guide" class="page-view">
     <div class="container" style="max-width:860px;">
       <h2 style="font-size:1.75rem; margin-bottom:8px;">Quick Setup Guide</h2>
@@ -285,6 +352,7 @@
     </div>
   </main>
 
+  <!-- TAB 5: TERMS & POLICIES -->
   <main id="tab-legal" class="page-view">
     <div class="container" style="max-width:860px;">
       <h2 style="font-size:1.75rem; margin-bottom:8px;">Terms, Privacy &amp; Code of Conduct</h2>
@@ -311,6 +379,7 @@
     </div>
   </main>
 
+  <!-- TAB 6: THREAT REVIEWER & BAITNET OPERATIONS -->
   <main id="tab-reviewer" class="page-view">
     <div class="container">
       <div class="panel-card" style="margin-bottom:16px;">
@@ -1110,6 +1179,7 @@
     </div>
   </main>
 
+  <!-- TICKET DETAIL MODAL -->
   <div id="ticket-modal" class="modal-backdrop" onclick="if(event.target===this) closeTicketModal()">
     <div class="modal-shell">
       <div class="modal-head">
@@ -1137,6 +1207,7 @@
     </div>
   </div>
 
+  <!-- FULL SCAMMER PROFILE MODAL -->
   <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
     <div class="modal-shell">
       <div class="modal-head">
@@ -1161,7 +1232,7 @@
 
   <footer>
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait.</div>
+      <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait. ❄️ Happy Holidays!</div>
       <div><a href="#" onclick="openSupport(event)">Appeal &amp; Support Server ↗</a></div>
     </div>
   </footer>

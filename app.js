@@ -854,6 +854,15 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     fillSelect("cfg-verified-role", meta.roles || [], "@", cfg.verified_role_id);
     fillSelect("cfg-verify-role-sync", meta.roles || [], "@", cfg.verified_role_id, "Select Verified role...");
     fillSelect("cfg-reviewer-role", meta.roles || [], "@", cfg.reviewer_role_ids);
+    fillSelect("cfg-newlock-alert-chan", meta.channels || [], "#", cfg.newlock_alert_chan_id, "Use Role Verification / Staff Review Channel");
+    fillRoleChecklist("newlock-extra-roles", meta.roles || [], cfg.newlock_extra_role_ids);
+    fillRoleChecklist("newlock-exempt-roles", meta.roles || [], cfg.newlock_exempt_role_ids);
+    setNewlockDays(cfg.newlock_days || 7);
+    document.getElementById("cfg-newlock-enabled").checked = Boolean(cfg.newlock_enabled);
+    const nlStatus = document.getElementById("newlock-scan-status");
+    if (nlStatus) nlStatus.textContent = "";
+    const nlResults = document.getElementById("newlock-scan-results");
+    if (nlResults) nlResults.innerHTML = "";
 
     fillSelect("cfg-log-perms", meta.channels || [], "#", cfg.log_perms_chan_id, "Disable category");
     fillSelect("cfg-log-channels", meta.channels || [], "#", cfg.log_channels_chan_id, "Disable category");
@@ -919,6 +928,86 @@ function fillSelect(elId, items, prefix, selectedVal, defaultLabel) {
   }).join("");
 }
 
+function fillRoleChecklist(elId, roles, selectedCsv) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const selected = String(selectedCsv || "").split(",").map(function(x) { return x.trim(); }).filter(Boolean);
+  if (!roles.length) {
+    el.innerHTML = '<span class="nl-empty">No roles found.</span>';
+    return;
+  }
+  el.innerHTML = roles.map(function(r) {
+    return '<label><input type="checkbox" value="' + esc(r.id) + '"' + (selected.indexOf(String(r.id)) !== -1 ? ' checked' : '') + ' onchange="markSettingsDirty()" /> @' + esc(r.name) + '</label>';
+  }).join("");
+}
+
+function readRoleChecklist(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return "";
+  return Array.prototype.map.call(el.querySelectorAll("input[type=checkbox]:checked"), function(i) { return i.value; }).join(",");
+}
+
+function setNewlockDays(days) {
+  const sel = document.getElementById("cfg-newlock-days");
+  const custom = document.getElementById("cfg-newlock-days-custom");
+  const d = String(parseInt(days, 10) || 7);
+  const preset = Array.prototype.some.call(sel.options, function(o) { return o.value === d; });
+  sel.value = preset ? d : "custom";
+  custom.value = d;
+  toggleNewlockCustom();
+}
+
+function toggleNewlockCustom() {
+  const wrap = document.getElementById("newlock-custom-wrap");
+  if (wrap) wrap.style.display = document.getElementById("cfg-newlock-days").value === "custom" ? "flex" : "none";
+}
+
+function readNewlockDays() {
+  const sel = document.getElementById("cfg-newlock-days").value;
+  const raw = sel === "custom" ? document.getElementById("cfg-newlock-days-custom").value : sel;
+  return Math.max(1, Math.min(365, parseInt(raw, 10) || 7));
+}
+
+async function runNewlockScanNow() {
+  if (!activeGuild || !currentToken) return;
+  const statusEl = document.getElementById("newlock-scan-status");
+  const resultsEl = document.getElementById("newlock-scan-results");
+  resultsEl.innerHTML = "";
+  if (!document.getElementById("cfg-newlock-enabled").checked) {
+    statusEl.style.color = "#fbbf24";
+    statusEl.textContent = "Turn the lock on and save first.";
+    return;
+  }
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Checking members...";
+  try {
+    const res = await fetch(API_BASE + "/api/newlock/scan/" + activeGuild, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + currentToken }
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok || data.ok === false) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "❌ " + (data.detail || data.error || "Check failed.");
+      return;
+    }
+    const actions = data.actions || [];
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "✅ Checked " + (data.scanned || 0) + " members. " + (actions.length ? actions.length + " needed action." : "No new member holds a locked role.");
+    resultsEl.innerHTML = actions.map(function(a) {
+      const removed = (a.removed || []).map(function(r) { return "@" + esc(r.name); }).join(", ");
+      const failed = (a.failed || []).map(function(r) { return "@" + esc(r.name) + " (" + esc(r.error) + ")"; }).join(", ");
+      return '<div class="matrix-tile"><strong>' + esc(a.username || a.user_id) + '</strong>' +
+        (removed ? '<div style="color:#34d399;">Removed: ' + removed + '</div>' : '') +
+        (failed ? '<div style="color:#fbbf24;">Could not remove: ' + failed + '</div>' : '') +
+        '<div style="color:var(--muted);">Lock lifts ' + esc(new Date(a.unlock_at).toLocaleString()) + '</div></div>';
+    }).join("");
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Could not reach API.";
+  }
+}
+
 function refreshOverview() {
   const verifyReady = document.getElementById("cfg-verify-enabled").checked &&
     Boolean(document.getElementById("cfg-verify-chan").value) &&
@@ -945,7 +1034,8 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-welcomescreen").checked, label: "Join Risk Screening (>30 pts)", sec: "welcome" },
     { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
-    { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" }
+    { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" },
+    { ok: document.getElementById("cfg-newlock-enabled").checked, label: "New Member Permission Lock", sec: "newlock" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
   const pct = Math.round((active / checks.length) * 100);
@@ -964,6 +1054,13 @@ function refreshOverview() {
   document.getElementById("dot-roles").className = (checks[6].ok && checks[8].ok) ? "dot-on" : "dot-off";
   const baitReady = document.getElementById("cfg-bait-enabled").checked && Boolean(document.getElementById("cfg-bait-chan").value);
   document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
+  const newlockOn = document.getElementById("cfg-newlock-enabled").checked;
+  document.getElementById("dot-newlock").className = newlockOn ? "dot-on" : "dot-off";
+  const nlPill = document.getElementById("newlock-status-pill");
+  if (nlPill) {
+    nlPill.className = newlockOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    nlPill.textContent = newlockOn ? "● Lock Active · " + readNewlockDays() + " days" : "Disabled";
+  }
 
   const verPill = document.getElementById("ver-status-pill");
   if (verPill) {
@@ -1030,7 +1127,12 @@ async function saveServerConfig() {
     log_internal_chan_id: document.getElementById("cfg-log-internal").value,
     digest_enabled: document.getElementById("cfg-digest-enabled").checked,
     digest_target: document.getElementById("cfg-digest-target").value,
-    digest_chan_id: document.getElementById("cfg-digest-chan").value
+    digest_chan_id: document.getElementById("cfg-digest-chan").value,
+    newlock_enabled: document.getElementById("cfg-newlock-enabled").checked,
+    newlock_days: readNewlockDays(),
+    newlock_alert_chan_id: document.getElementById("cfg-newlock-alert-chan").value,
+    newlock_extra_role_ids: readRoleChecklist("newlock-extra-roles"),
+    newlock_exempt_role_ids: readRoleChecklist("newlock-exempt-roles")
   };
 
   try {

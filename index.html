@@ -655,6 +655,7 @@
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Staff</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="newlock" onclick="openSection('newlock', this)"><span>🔒 New Member Lock</span><span id="dot-newlock" class="dot-off"></span></button>
               <div class="sb-cat">Server Settings</div>
               <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
               <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Roles &amp; Role Guard</span><span id="dot-roles" class="dot-off"></span></button>
@@ -1361,6 +1362,85 @@
                   </div>
                   <select id="cfg-reviewer-role" class="mod-select" onchange="markSettingsDirty(); refreshOverview()"><option value="">None selected</option></select>
                 </div>
+              </div>
+            </div>
+
+            <!-- SECTION: NEW MEMBER PERMISSION LOCK -->
+            <div id="sec-newlock" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(245,158,11,0.38);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#fbbf24; letter-spacing:0.08em;">ACCESS CONTROL &amp; PRIVILEGE GUARD</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🔒 New Member Permission Lock</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Brand-new members can't hold sensitive or high-value roles until they've been in the server for the waiting period below. If one gets assigned by accident, BaitBreaker removes it and alerts staff.</p>
+                  </div>
+                  <span id="newlock-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:16px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable New Member Permission Lock</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Checks new members about once a minute. Bots and the server owner are never touched.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-newlock-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="mod-row">
+                  <div>
+                    <strong>⏳ Required Waiting Time</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">How long someone must be in the server before high-risk roles can stick.</div>
+                  </div>
+                  <select id="cfg-newlock-days" class="mod-select" onchange="toggleNewlockCustom(); markSettingsDirty(); refreshOverview()">
+                    <option value="1">1 day</option>
+                    <option value="3">3 days</option>
+                    <option value="7" selected>7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                    <option value="60">60 days</option>
+                    <option value="90">90 days</option>
+                    <option value="custom">Custom...</option>
+                  </select>
+                </div>
+                <div id="newlock-custom-wrap" class="mod-row" style="display:none;">
+                  <div>
+                    <strong>Custom waiting time (days)</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Any whole number from 1 to 365.</div>
+                  </div>
+                  <input type="number" id="cfg-newlock-days-custom" class="mod-input" min="1" max="365" value="7" style="max-width:110px;" oninput="markSettingsDirty(); refreshOverview()" />
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>🚨 Staff Alert Channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Where removal alerts go. Defaults to the Role Change Verification channel, then the Staff Review Channel. Your Threat Reviewer role is pinged.</div>
+                  </div>
+                  <select id="cfg-newlock-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Role Verification / Staff Review Channel</option></select>
+                </div>
+
+                <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin:14px 0; font-size:0.84rem; color:var(--muted);">
+                  <strong>Always treated as high-risk:</strong> any role with Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Ban, Kick, Timeout, Manage Messages, Mention @everyone, View Audit Log, Manage Nicknames, Manage Expressions or Manage Threads.
+                  BaitBreaker can only remove roles that sit below its own highest role.
+                </div>
+
+                <div class="verify-builder-grid">
+                  <div>
+                    <label class="field-lbl">💎 Extra high-value roles to lock</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Roles with no dangerous permissions that are still valuable, such as Trusted, Middleman or VIP.</div>
+                    <div id="newlock-extra-roles" class="newlock-role-list"></div>
+                  </div>
+                  <div>
+                    <label class="field-lbl">🛟 Exempt roles</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Members holding any of these skip the lock, for example a role you give to trusted staff alts.</div>
+                    <div id="newlock-exempt-roles" class="newlock-role-list"></div>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn btn-success" style="flex:1; min-width:200px;" onclick="runNewlockScanNow()">🔍 Check New Members Now</button>
+                </div>
+                <div id="newlock-scan-status" style="margin-top:10px; font-size:0.85rem; font-weight:650;"></div>
+                <div id="newlock-scan-results" style="display:flex; flex-direction:column; gap:8px; margin-top:8px; font-size:0.85rem;"></div>
               </div>
             </div>
 

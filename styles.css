@@ -853,3 +853,7 @@ footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--mute
   .user-chip { max-width: 120px; }
   .graph-canvas-wrap { height: 340px; }
 }
+
+.newlock-role-list { display:flex; flex-direction:column; gap:4px; max-height:220px; overflow-y:auto; background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:0.86rem; }
+.newlock-role-list label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.newlock-role-list .nl-empty { color:var(--muted); }

@@ -170,6 +170,57 @@ function switchRevSub(sub) {
   if (sub === "graph") requestAnimationFrame(function() { loadScamGraph(); });
   if (sub === "profiles") { loadReviewerProfiles(); loadBlacklistedDomainsSidebar(); }
   if (sub === "audit") loadAuditLogs();
+  if (sub === "botwatch") loadBotWatchlist();
+}
+
+const BOT_RISK_LABELS = { dangerous: "☠️ Known dangerous", abandoned: "🏚️ Abandoned", high_risk: "⚠️ High risk" };
+
+async function loadBotWatchlist() {
+  const box = document.getElementById("bw-list");
+  if (!box || !currentToken) return;
+  const q = (document.getElementById("bw-search").value || "").trim();
+  const res = await fetch(API_BASE + "/api/reviewer/bot-watchlist?q=" + encodeURIComponent(q), { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+  if (!res || !res.ok) { box.innerHTML = '<div style="color:#f87171;">Could not load the bot watchlist.</div>'; return; }
+  const data = await res.json();
+  const items = data.items || [];
+  if (!items.length) { box.innerHTML = '<div style="color:var(--muted);">No bots on the watchlist yet.</div>'; return; }
+  box.innerHTML = items.map(function(b) {
+    return '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:10px 12px; background:#0d121d; border:1px solid var(--border); border-radius:8px;">' +
+      '<div style="min-width:0;"><div><strong>' + esc(b.bot_name || "Unnamed bot") + '</strong> <code class="code-pill" style="font-size:0.75rem;">' + esc(b.bot_id) + '</code> · ' + esc(BOT_RISK_LABELS[b.risk_level] || b.risk_level) + '</div>' +
+      '<div style="color:var(--muted); font-size:0.8rem; margin-top:3px;">' + esc(b.reason || "No reason given") + '</div></div>' +
+      '<button type="button" class="btn btn-ghost btn-sm" style="color:#f87171;" onclick="removeBotWatchEntry(\'' + esc(b.bot_id) + '\')">✕ Remove</button></div>';
+  }).join("");
+}
+
+async function addBotWatchEntry() {
+  const status = document.getElementById("bw-status");
+  const payload = {
+    bot_id: document.getElementById("bw-bot-id").value.trim(),
+    bot_name: document.getElementById("bw-bot-name").value.trim(),
+    risk_level: document.getElementById("bw-risk").value,
+    reason: document.getElementById("bw-reason").value.trim()
+  };
+  if (!/^\d{15,21}$/.test(payload.bot_id)) { status.style.color = "#f87171"; status.textContent = "Enter the bot's Discord user ID."; return; }
+  if (!payload.reason) { status.style.color = "#f87171"; status.textContent = "Add a reason. Server owners see it in the warning."; return; }
+  const res = await fetch(API_BASE + "/api/reviewer/bot-watchlist", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+    body: JSON.stringify(payload)
+  }).catch(() => null);
+  if (res && res.ok) {
+    status.style.color = "#4ade80"; status.textContent = "✅ Saved. Servers are warned from the next time this bot is added.";
+    ["bw-bot-id", "bw-bot-name", "bw-reason"].forEach(function(id) { document.getElementById(id).value = ""; });
+    loadBotWatchlist();
+  } else {
+    const err = res ? await res.json().catch(() => ({})) : {};
+    status.style.color = "#f87171"; status.textContent = "❌ " + (err.detail || "Could not save.");
+  }
+}
+
+async function removeBotWatchEntry(botId) {
+  if (!confirm("Remove this bot from the global watchlist?")) return;
+  const res = await fetch(API_BASE + "/api/reviewer/bot-watchlist/" + encodeURIComponent(botId), { method: "DELETE", headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+  if (res && res.ok) loadBotWatchlist();
 }
 
 async function loadReviewerTeam() {

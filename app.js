@@ -859,6 +859,10 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     fillRoleChecklist("newlock-exempt-roles", meta.roles || [], cfg.newlock_exempt_role_ids);
     setNewlockDays(cfg.newlock_days || 7);
     document.getElementById("cfg-newlock-enabled").checked = Boolean(cfg.newlock_enabled);
+    fillSelect("cfg-botwatch-alert-chan", meta.channels || [], "#", cfg.botwatch_alert_chan_id, "Use Bots Log / Staff Review Channel");
+    document.getElementById("cfg-botwatch-enabled").checked = cfg.botwatch_enabled !== false;
+    document.getElementById("cfg-botwatch-auto-hold").checked = cfg.botwatch_auto_hold !== false;
+    document.getElementById("cfg-botwatch-flag-risky").checked = cfg.botwatch_flag_risky !== false;
     const nlStatus = document.getElementById("newlock-scan-status");
     if (nlStatus) nlStatus.textContent = "";
     const nlResults = document.getElementById("newlock-scan-results");
@@ -1035,7 +1039,8 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-role-verify-enabled").checked, label: "Sensitive Role Change Verification", sec: "roles" },
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
     { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" },
-    { ok: document.getElementById("cfg-newlock-enabled").checked, label: "New Member Permission Lock", sec: "newlock" }
+    { ok: document.getElementById("cfg-newlock-enabled").checked, label: "New Member Permission Lock", sec: "newlock" },
+    { ok: document.getElementById("cfg-botwatch-enabled").checked, label: "Bot Watchlist", sec: "botwatch" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
   const pct = Math.round((active / checks.length) * 100);
@@ -1056,6 +1061,13 @@ function refreshOverview() {
   document.getElementById("dot-bait").className = baitReady ? "dot-on" : "dot-off";
   const newlockOn = document.getElementById("cfg-newlock-enabled").checked;
   document.getElementById("dot-newlock").className = newlockOn ? "dot-on" : "dot-off";
+  const botwatchOn = document.getElementById("cfg-botwatch-enabled").checked;
+  document.getElementById("dot-botwatch").className = botwatchOn ? "dot-on" : "dot-off";
+  const bwPill = document.getElementById("botwatch-status-pill");
+  if (bwPill) {
+    bwPill.className = botwatchOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    bwPill.textContent = botwatchOn ? "● Watching" : "Disabled";
+  }
   const nlPill = document.getElementById("newlock-status-pill");
   if (nlPill) {
     nlPill.className = newlockOn ? "st-badge st-approved" : "st-badge st-dismissed";
@@ -1132,7 +1144,11 @@ async function saveServerConfig() {
     newlock_days: readNewlockDays(),
     newlock_alert_chan_id: document.getElementById("cfg-newlock-alert-chan").value,
     newlock_extra_role_ids: readRoleChecklist("newlock-extra-roles"),
-    newlock_exempt_role_ids: readRoleChecklist("newlock-exempt-roles")
+    newlock_exempt_role_ids: readRoleChecklist("newlock-exempt-roles"),
+    botwatch_enabled: document.getElementById("cfg-botwatch-enabled").checked,
+    botwatch_auto_hold: document.getElementById("cfg-botwatch-auto-hold").checked,
+    botwatch_flag_risky: document.getElementById("cfg-botwatch-flag-risky").checked,
+    botwatch_alert_chan_id: document.getElementById("cfg-botwatch-alert-chan").value
   };
 
   try {

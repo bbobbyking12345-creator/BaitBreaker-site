@@ -1052,12 +1052,21 @@
         </div>
       </div>
 
+      <div id="hb-reminder" class="hb-reminder" style="display:none;">
+        <span>📘 <strong>Read the Threat Team rules.</strong> Please read the rules and training, and confirm you have read them, before you handle any reports.</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchRevSub('handbook')">Read now</button>
+      </div>
+
       <div class="tw-layout">
         <nav class="tw-nav" aria-label="Threat team sections">
           <div class="tw-nav-group">
             <div class="tw-nav-lbl">Workspace</div>
             <button class="rev-subtab active" data-revsub="analytics" onclick="switchRevSub('analytics')">🏠 Home</button>
             <button class="rev-subtab" data-revsub="inbox" onclick="switchRevSub('inbox')">📥 Ticket Inbox <span class="tw-count" id="tw-nav-queue"></span></button>
+          </div>
+          <div class="tw-nav-group">
+            <div class="tw-nav-lbl">Team Handbook</div>
+            <button class="rev-subtab" data-revsub="handbook" onclick="switchRevSub('handbook')">📘 Rules &amp; Training <span class="tw-new" id="tw-nav-hb-new">New</span></button>
           </div>
           <div class="tw-nav-group">
             <div class="tw-nav-lbl">Intelligence</div>
@@ -1277,6 +1286,142 @@
           </div>
           <div id="bw-status" style="font-size:0.84rem; margin-bottom:8px;"></div>
           <div id="bw-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div>
+        </div>
+      </section>
+      <section id="rev-sub-handbook" class="rev-subsec" style="display:none;">
+        <div class="panel-card hb-hero">
+          <div style="min-width:0;">
+            <div class="tw-eyebrow">📘 Threat Team Handbook</div>
+            <h3 style="margin:2px 0 4px; font-size:1.3rem;">Rules, tool training and what you can share</h3>
+            <p style="margin:0; color:var(--muted); font-size:0.86rem;">Every reviewer reads this before handling reports. It takes about 5 minutes.</p>
+          </div>
+          <div id="hb-ack-box" class="hb-ack"></div>
+        </div>
+
+        <div class="hb-tabs">
+          <button type="button" class="hb-tab active" data-hb="rules" onclick="switchHandbookTab('rules')">📜 Team Rules</button>
+          <button type="button" class="hb-tab" data-hb="training" onclick="switchHandbookTab('training')">🎓 Tool Training</button>
+          <button type="button" class="hb-tab" data-hb="sharing" onclick="switchHandbookTab('sharing')">🔒 What to Share</button>
+        </div>
+
+        <div id="hb-pane-rules" class="hb-pane">
+          <div class="hb-rules">
+            <div class="hb-rule"><span class="hb-num">1</span><div><strong>Evidence comes first.</strong><p>Only approve a report when the evidence clearly shows scam or high-risk behaviour. If you're not sure, set it to Awaiting Evidence or ask another reviewer. Never approve because of rumours, popularity, or one screenshot that could easily be edited.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">2</span><div><strong>Don't review cases you're involved in.</strong><p>If a report involves you, a friend, someone you've fallen out with, or a report you filed yourself, unassign it so someone else can take it.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">3</span><div><strong>Appeals go to a fresh pair of eyes.</strong><p>Where possible, an appeal is handled by a different reviewer from the one who approved the original report.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">4</span><div><strong>Everything in this workspace is confidential.</strong><p>Evidence, reporter names, linked accounts and staff notes stay here. See the What to Share tab before you reply to anyone.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">5</span><div><strong>Stay calm and respectful.</strong><p>Be polite to reporters and to the people they report, even when they're rude. Don't argue, mock or threaten anyone. If a conversation gets heated, hand it to the owner.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">6</span><div><strong>Only act through BaitBreaker's tools.</strong><p>Don't DM people you're investigating, don't post blacklist results in public channels, and never "name and shame" anyone.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">7</span><div><strong>Write reasons server owners can read.</strong><p>Blacklist and Bot Watchlist reasons are shown to server owners. Keep them short and factual, like "Fake middleman in Roblox trades, 3 reports". No insults or guesses.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">8</span><div><strong>Claim it, then finish it.</strong><p>Assign a ticket to yourself before you work on it. If you can't finish, unassign it so it doesn't sit stuck under your name.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">9</span><div><strong>Your account is yours alone.</strong><p>Never let anyone else use your login, and never screenshot the workspace for people outside the team. If something looks like suspicious access, tell the owner straight away.</p></div></div>
+            <div class="hb-rule"><span class="hb-num">10</span><div><strong>Everything is logged.</strong><p>Every approval, dismissal, merge and deletion goes into the Audit Log with your name. Breaking these rules can get you removed from the team.</p></div></div>
+          </div>
+        </div>
+
+        <div id="hb-pane-training" class="hb-pane" style="display:none;">
+          <details class="hb-guide" open>
+            <summary>📥 Ticket Inbox: handling a report</summary>
+            <ol>
+              <li>Filter by <strong>Unassigned Only</strong> or click <em>Unassigned</em> on your welcome card. Tickets with an amber edge are still queued.</li>
+              <li>Open a ticket and use <strong>Reviewer Assignment</strong> to assign it to yourself.</li>
+              <li>Read the report, open every screenshot and check the target's ID matches the evidence.</li>
+              <li>Set a <strong>Status</strong>:
+                <ul>
+                  <li><strong>🔵 Seen</strong> when you're looking into it</li>
+                  <li><strong>🟠 Awaiting Evidence</strong> when you need more. Write what you need in the note, because it's sent to the reporter.</li>
+                  <li><strong>⚫ Dismiss</strong> when the evidence isn't enough</li>
+                </ul>
+              </li>
+              <li>If you see a <strong>⚠️ Duplicate Detection Alert</strong>, press <strong>Merge</strong> to combine the tickets, or open the existing profile.</li>
+            </ol>
+          </details>
+          <details class="hb-guide">
+            <summary>✅ Approve &amp; Blacklist: picking a score</summary>
+            <p>Approving adds the account to the global blacklist, and every server running BaitBreaker gets warned about it.</p>
+            <div class="hb-score">
+              <div><span class="hb-score-val" style="color:#f87171;">90–100</span>Clear scam with strong proof, or several separate reports</div>
+              <div><span class="hb-score-val" style="color:#fdba74;">70–89</span>One solid incident with good evidence</div>
+              <div><span class="hb-score-val" style="color:#fbbf24;">Low BL</span>Tick <em>Low BL</em> for risky but less certain behaviour, so servers see it as a warning</div>
+            </div>
+            <ul>
+              <li>If the person already has a profile, put its number in <strong>Attach Profile ID</strong> so their offences add up on one profile.</li>
+              <li>Leave <strong>DM</strong> ticked to let the reporter know it was approved.</li>
+              <li>Change the reason to something factual before you press Approve. Server owners see it.</li>
+            </ul>
+          </details>
+          <details class="hb-guide">
+            <summary>🚨 Blacklist: profiles, accounts and websites</summary>
+            <ul>
+              <li>Search by username, ID or reason, and filter by platform. Tick <em>Show Removed</em> to see entries that were lifted on appeal.</li>
+              <li>Open a profile to add linked alt accounts or extra evidence. That keeps one person's accounts together.</li>
+              <li>Only use <strong>+ Manual Blacklist</strong> when you have evidence saved in a ticket. Say where the evidence is in the reason.</li>
+              <li>Websites are listed in the side panel. Remove a website only if you've confirmed it's safe now.</li>
+            </ul>
+          </details>
+          <details class="hb-guide">
+            <summary>🕸️ BaitNet Graph: finding linked accounts</summary>
+            <ul>
+              <li>Each dot is a profile, account, website, server or avatar. Lines show where they've been seen together.</li>
+              <li>Search a username, ID or domain to focus on that part of the graph, then tap a dot to see its links.</li>
+              <li><strong>Detected Syndicate Rings</strong> are groups that share websites, avatars or servers, which often means one scam group running several accounts.</li>
+              <li>A link is a lead, not proof. Check the evidence before you blacklist an account just because it's connected.</li>
+            </ul>
+          </details>
+          <details class="hb-guide">
+            <summary>🤖 Bot Watchlist: warning servers about bad bots</summary>
+            <ul>
+              <li>Add a bot's user ID, name, risk level and a reason. Every server running BaitBreaker is warned when that bot is added.</li>
+              <li><strong>☠️ Known dangerous</strong> means it has nuked or scammed servers. <strong>🏚️ Abandoned</strong> means no one maintains it and it could be taken over. <strong>⚠️ High risk</strong> means it asks for far more permissions than it needs.</li>
+              <li>Server owners see the reason, so keep it factual.</li>
+            </ul>
+          </details>
+          <details class="hb-guide">
+            <summary>📜 Audit Log: checking a case's history</summary>
+            <ul>
+              <li>Filter by a ticket number or profile ID to see who did what and when.</li>
+              <li>Check it before you change or reverse another reviewer's decision, and talk to them first.</li>
+            </ul>
+          </details>
+        </div>
+
+        <div id="hb-pane-sharing" class="hb-pane" style="display:none;">
+          <div class="hb-share-grid">
+            <div class="hb-share hb-ok">
+              <h4>✅ OK to tell users</h4>
+              <ul>
+                <li>Their own ticket number and its status</li>
+                <li>That a report was approved or dismissed, with a general reason like "not enough evidence"</li>
+                <li>What extra evidence would help their report</li>
+                <li>Whether a specific account ID is blacklisted. Anyone can already check this on the website.</li>
+                <li>How to appeal through the support server, and links to the Terms &amp; Policies page</li>
+                <li>General tips on how to spot and avoid scams</li>
+              </ul>
+            </div>
+            <div class="hb-share hb-no">
+              <h4>⛔ Never share</h4>
+              <ul>
+                <li><strong>Who reported someone.</strong> Never tell the accused, or anyone else.</li>
+                <li>Evidence that someone else uploaded, such as screenshots or files</li>
+                <li>Other people's tickets, profiles, linked accounts or threat scores</li>
+                <li>BaitNet Graph links and syndicate rings</li>
+                <li>Which reviewer handled a case, staff notes or team discussions</li>
+                <li>How auto risk scores and detection work, because it helps scammers dodge them</li>
+                <li>Screenshots of this workspace, or lists or exports of the blacklist</li>
+                <li>Anyone's personal details</li>
+                <li>Promises about outcomes or how long something will take</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel-card" style="margin-top:16px;">
+            <h4 style="margin:0 0 4px;">💬 Ready-made replies</h4>
+            <p style="color:var(--muted); font-size:0.84rem; margin:0 0 12px;">Copy one and change the parts in [brackets].</p>
+            <div class="hb-replies">
+              <div class="hb-reply"><div class="hb-reply-title">Asking for more evidence</div><p>Hi [name], thanks for your report [#BB-xxxxx]. We need a bit more before we can act on it. Could you send [the full chat, the trade log, or a message link] showing what happened? You can add it to your ticket under My Tickets on our website.</p><button type="button" class="btn btn-ghost btn-sm" onclick="copyHandbookReply(this)">📋 Copy</button></div>
+              <div class="hb-reply"><div class="hb-reply-title">Report dismissed</div><p>Hi [name], we've looked at report [#BB-xxxxx] and we can't add this account to the blacklist with the evidence we have. That doesn't mean we think you're wrong. If you get more proof, you're welcome to open a new report.</p><button type="button" class="btn btn-ghost btn-sm" onclick="copyHandbookReply(this)">📋 Copy</button></div>
+              <div class="hb-reply"><div class="hb-reply-title">"Who reported me?"</div><p>Hi [name], we never share who made a report, and we can't share the evidence either. If you think your listing is a mistake, you can appeal in our support server. Tell us which account is affected and include anything that supports your case.</p><button type="button" class="btn btn-ghost btn-sm" onclick="copyHandbookReply(this)">📋 Copy</button></div>
+            </div>
+          </div>
         </div>
       </section>
       <section id="rev-sub-owner" class="rev-subsec" style="display:none;">

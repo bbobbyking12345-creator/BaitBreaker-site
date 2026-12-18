@@ -223,6 +223,7 @@ function renderTeamWelcome(user, isOwner) {
   document.getElementById("tw-role-desc").textContent = role.desc;
   document.getElementById("tw-welcome").classList.toggle("is-owner", twIsOwner);
   document.getElementById("tw-nav-owner").style.display = twIsOwner ? "" : "none";
+  refreshHandbookReminder();
 }
 
 function twMyId() { return currentUserMe ? String(currentUserMe.id) : ""; }
@@ -282,6 +283,49 @@ function switchRevSub(sub) {
   if (sub === "profiles") { loadReviewerProfiles(); loadBlacklistedDomainsSidebar(); }
   if (sub === "audit") loadAuditLogs();
   if (sub === "botwatch") loadBotWatchlist();
+  if (sub === "handbook") renderHandbookAck();
+  else refreshHandbookReminder();
+}
+
+function hbAckKey() { return "bb_handbook_ack_v1_" + twMyId(); }
+
+function hbAckDate() {
+  try { return localStorage.getItem(hbAckKey()); } catch (e) { return null; }
+}
+
+function refreshHandbookReminder() {
+  const acked = Boolean(hbAckDate());
+  const rem = document.getElementById("hb-reminder");
+  const onHandbook = document.getElementById("rev-sub-handbook").style.display !== "none";
+  if (rem) rem.style.display = (acked || onHandbook) ? "none" : "flex";
+  const tag = document.getElementById("tw-nav-hb-new");
+  if (tag) tag.style.display = acked ? "none" : "";
+}
+
+function renderHandbookAck() {
+  const box = document.getElementById("hb-ack-box");
+  if (!box) return;
+  const d = hbAckDate();
+  box.innerHTML = d
+    ? '<span class="hb-ack-done">✅ You confirmed these rules on ' + esc(new Date(d).toLocaleDateString()) + '</span>'
+    : '<button type="button" class="btn btn-success btn-sm" onclick="acknowledgeHandbook()">✍️ I\'ve read and agree to the rules</button>';
+  refreshHandbookReminder();
+}
+
+function acknowledgeHandbook() {
+  try { localStorage.setItem(hbAckKey(), new Date().toISOString()); } catch (e) {}
+  renderHandbookAck();
+}
+
+function switchHandbookTab(tab) {
+  document.querySelectorAll(".hb-tab").forEach(function(b) { b.classList.toggle("active", b.dataset.hb === tab); });
+  document.querySelectorAll(".hb-pane").forEach(function(p) { p.style.display = p.id === "hb-pane-" + tab ? "block" : "none"; });
+}
+
+function copyHandbookReply(btn) {
+  const text = btn.parentElement.querySelector("p").textContent;
+  const done = function() { btn.textContent = "✅ Copied"; setTimeout(function() { btn.textContent = "📋 Copy"; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function() {});
 }
 
 const BOT_RISK_LABELS = { dangerous: "☠️ Known dangerous", abandoned: "🏚️ Abandoned", high_risk: "⚠️ High risk" };

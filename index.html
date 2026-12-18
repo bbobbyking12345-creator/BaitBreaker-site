@@ -834,6 +834,8 @@
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
               <button class="sb-item" data-sec="newlock" onclick="openSection('newlock', this)"><span>🔒 New Member Lock</span><span id="dot-newlock" class="dot-off"></span></button>
               <button class="sb-item" data-sec="botwatch" onclick="openSection('botwatch', this)"><span>🤖 Bot Watchlist</span><span id="dot-botwatch" class="dot-on"></span></button>
+              <div class="sb-cat">Community</div>
+              <button class="sb-item" data-sec="tickets" onclick="openSection('tickets', this)"><span>🎟️ Ticket System</span><span id="dot-tickets" class="dot-off"></span></button>
               <div class="sb-cat">Server Settings</div>
               <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
               <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Roles &amp; Role Guard</span><span id="dot-roles" class="dot-off"></span></button>
@@ -1669,6 +1671,166 @@
                 <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:14px; font-size:0.84rem; color:var(--muted);">
                   Discord doesn't let any bot block another before it's authorised, so BaitBreaker acts the instant it joins. To hold a bot, BaitBreaker's role must sit above the new bot's role, which is where Discord puts new bots by default. Server members can check a bot before adding it with <code class="code-pill">/checkbot</code>.
                 </div>
+              </div>
+            </div>
+
+            <!-- SECTION: CUSTOM TICKET SYSTEM -->
+            <div id="sec-tickets" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(88,101,242,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#a5b4fc; letter-spacing:0.08em;">COMMUNITY SUPPORT</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🎟️ Custom Ticket System</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Build your own ticket types. Members click the ticket panel, pick one from a drop-down, and BaitBreaker opens a private channel, posts that type's opening message and pings the right staff team.</p>
+                  </div>
+                  <span id="tk-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Ticket System</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">When off, the panel button tells members tickets are closed. Existing tickets stay open.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="tk-enabled" onchange="markTicketsDirty()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📂 Ticket channel category</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">New ticket channels are created inside this Discord category. A category holds up to 50 channels.</div>
+                  </div>
+                  <select id="tk-parent" class="mod-select" onchange="markTicketsDirty()"><option value="">No category (top of the list)</option></select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📜 Transcript channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">When a ticket closes, a summary and a full transcript file are posted here. The member also gets a copy by DM.</div>
+                  </div>
+                  <select id="tk-log" class="mod-select" onchange="markTicketsDirty()"><option value="">Don't post transcripts</option></select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>🔢 Open tickets per member</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">A member can never have two open tickets of the same type.</div>
+                  </div>
+                  <select id="tk-max" class="mod-select" onchange="markTicketsDirty()">
+                    <option value="1">1 at a time</option>
+                    <option value="2">2 at a time</option>
+                    <option value="3">3 at a time</option>
+                    <option value="5">5 at a time</option>
+                  </select>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:22px 0 10px;">
+                  <div>
+                    <h4 style="font-size:1.1rem; margin:0;">Ticket categories <span id="tk-cat-count" style="color:var(--muted); font-size:0.85rem; font-weight:600;">0 / 25</span></h4>
+                    <div style="color:var(--muted); font-size:0.82rem;">These show in the drop-down, in this order. Turn one off to hide it without deleting it.</div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openTicketEditor()">+ Add category</button>
+                </div>
+                <div id="tk-cat-list" class="tk-cat-list"></div>
+
+                <div id="tk-editor" class="tk-editor" style="display:none;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                    <strong id="tk-ed-heading">New ticket category</strong>
+                    <div class="tk-templates" id="tk-templates">
+                      <span style="color:var(--muted); font-size:0.78rem;">Start from:</span>
+                      <button type="button" class="tk-chip" onclick="applyTicketTemplate('report')">🚨 Report a user</button>
+                      <button type="button" class="tk-chip" onclick="applyTicketTemplate('appeal')">⚖️ Ban appeal</button>
+                      <button type="button" class="tk-chip" onclick="applyTicketTemplate('partner')">🤝 Partnership</button>
+                      <button type="button" class="tk-chip" onclick="applyTicketTemplate('support')">💬 General support</button>
+                    </div>
+                  </div>
+                  <div class="form-grid-2" style="grid-template-columns: 2fr 1fr; margin-bottom:12px;">
+                    <div>
+                      <label class="field-lbl" for="tk-ed-name">Name *</label>
+                      <input type="text" id="tk-ed-name" class="mod-input" style="width:100%;" maxlength="100" placeholder="e.g. Report a user" />
+                    </div>
+                    <div>
+                      <label class="field-lbl" for="tk-ed-emoji">Emoji</label>
+                      <input type="text" id="tk-ed-emoji" class="mod-input" style="width:100%;" maxlength="64" placeholder="🚨" />
+                    </div>
+                  </div>
+                  <div style="margin-bottom:12px;">
+                    <label class="field-lbl" for="tk-ed-desc">Short description</label>
+                    <input type="text" id="tk-ed-desc" class="mod-input" style="width:100%;" maxlength="100" placeholder="Shown under the name in the drop-down" />
+                  </div>
+                  <div style="margin-bottom:12px;">
+                    <label class="field-lbl" for="tk-ed-msg">Opening message *</label>
+                    <textarea id="tk-ed-msg" class="mod-textarea" style="min-height:120px;" maxlength="4000" placeholder="What the member sees when their ticket opens."></textarea>
+                    <div style="color:var(--muted); font-size:0.78rem; margin-top:4px;">You can use <code class="code-pill">{user}</code> <code class="code-pill">{username}</code> <code class="code-pill">{server}</code> <code class="code-pill">{category}</code> <code class="code-pill">{ticket}</code></div>
+                  </div>
+                  <div style="margin-bottom:12px;">
+                    <label class="field-lbl">Staff roles to notify</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">These roles are pinged when a ticket of this type opens and are the only staff who can see it. Server admins can always see every ticket.</div>
+                    <div id="tk-ed-roles" class="newlock-role-list"></div>
+                  </div>
+                  <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; margin-bottom:14px; cursor:pointer;"><input type="checkbox" id="tk-ed-enabled" checked /> Show this category in the drop-down</label>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" id="tk-ed-save" class="btn btn-success" style="flex:1; min-width:160px;" onclick="saveTicketCategory()">💾 Save category</button>
+                    <button type="button" class="btn btn-ghost" onclick="closeTicketEditor()">Cancel</button>
+                  </div>
+                  <div id="tk-ed-status" style="margin-top:10px; font-size:0.85rem; font-weight:650;"></div>
+                </div>
+
+                <h4 style="font-size:1.1rem; margin:26px 0 4px;">Ticket panel</h4>
+                <div style="color:var(--muted); font-size:0.82rem; margin-bottom:12px;">The message members click to open a ticket. You only need to send it once: category changes apply straight away. Sending it again replaces the old one.</div>
+                <div class="verify-builder-grid">
+                  <div>
+                    <div style="margin-bottom:12px;">
+                      <label class="field-lbl" for="tk-panel-chan">Panel channel *</label>
+                      <select id="tk-panel-chan" class="mod-select" style="width:100%;" onchange="markTicketsDirty()"><option value="">Select a channel...</option></select>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                      <label class="field-lbl" for="tk-panel-title">Title</label>
+                      <input type="text" id="tk-panel-title" class="mod-input" style="width:100%;" maxlength="250" oninput="markTicketsDirty(); updateTicketPanelPreview()" />
+                    </div>
+                    <div style="margin-bottom:12px;">
+                      <label class="field-lbl" for="tk-panel-desc">Message</label>
+                      <textarea id="tk-panel-desc" class="mod-textarea" maxlength="3800" oninput="markTicketsDirty(); updateTicketPanelPreview()"></textarea>
+                    </div>
+                    <div class="form-grid-2" style="margin-bottom:14px;">
+                      <div>
+                        <label class="field-lbl" for="tk-panel-btn">Button text</label>
+                        <input type="text" id="tk-panel-btn" class="mod-input" style="width:100%;" maxlength="80" oninput="markTicketsDirty(); updateTicketPanelPreview()" />
+                      </div>
+                      <div>
+                        <label class="field-lbl" for="tk-panel-color">Accent colour</label>
+                        <select id="tk-panel-color" class="mod-select" style="width:100%;" onchange="markTicketsDirty(); updateTicketPanelPreview()">
+                          <option value="#5865f2">🔵 Discord Blurple</option>
+                          <option value="#10b981">🟢 Emerald Green</option>
+                          <option value="#ef4444">🔴 Crimson</option>
+                          <option value="#f59e0b">🟠 Amber</option>
+                          <option value="#2b2d31">⚫ Dark Slate</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button type="button" id="tk-send-panel" class="btn btn-success" style="width:100%;" onclick="sendTicketPanel()">📤 Send Ticket Panel to Channel</button>
+                    <div id="tk-panel-status" style="margin-top:10px; font-size:0.85rem; font-weight:650;"></div>
+                  </div>
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">👁️ Preview</div>
+                    <div class="discord-preview-box">
+                      <div class="dp-header">
+                        <div class="dp-bot-avatar">BB</div>
+                        <div><strong>BaitBreaker</strong> <span class="dp-bot-tag">APP</span></div>
+                      </div>
+                      <div class="discord-embed-card" id="tkp-card">
+                        <div class="dp-body" style="width:100%;">
+                          <div class="dp-title" id="tkp-title"></div>
+                          <div class="dp-desc" id="tkp-desc"></div>
+                        </div>
+                      </div>
+                      <div class="vp-btn-row"><span class="vp-discord-btn tk-blurple-btn">🎟️ <span id="tkp-btn"></span></span></div>
+                      <div id="tkp-dropdown" class="tk-dd-preview"></div>
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">BaitBreaker needs <strong>Manage Channels</strong> and <strong>Manage Roles</strong> to open ticket channels. To ping a role that isn't set as mentionable, it also needs <strong>Mention @everyone, @here and All Roles</strong>.</div>
+                  </div>
+                </div>
+
+                <h4 style="font-size:1.1rem; margin:26px 0 8px;">Recent tickets <span id="tk-open-count" style="color:var(--muted); font-size:0.85rem; font-weight:600;"></span></h4>
+                <div id="tk-recent" style="display:flex; flex-direction:column; gap:6px; font-size:0.85rem;"></div>
               </div>
             </div>
 

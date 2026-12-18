@@ -206,6 +206,15 @@ function switchTab(tabId) {
   if (tabId === "mytickets" && currentToken) loadMyTickets();
 }
 
+function scrollToTerms(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  setTimeout(function() { el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30);
+  document.querySelectorAll(".terms-toc button").forEach(function(b) {
+    b.classList.toggle("active", (b.getAttribute("onclick") || "").indexOf("'" + id + "'") !== -1);
+  });
+}
+
 function inviteBot(guildId) {
   let url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID + "&permissions=8&scope=bot%20applications.commands";
   if (guildId) url += "&guild_id=" + guildId;

@@ -1521,6 +1521,7 @@
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
               <button class="sb-item" data-sec="raidshield" onclick="openSection('raidshield', this)"><span>🌊 Raid Shield</span><span id="dot-raidshield" class="dot-off"></span></button>
               <button class="sb-item" data-sec="banevade" onclick="openSection('banevade', this)"><span>🕵️ Ban Evasion Detector</span><span id="dot-banevade" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="antispam" onclick="openSection('antispam', this)"><span>🧹 Anti-Spam Guard</span><span id="dot-antispam" class="dot-off"></span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Staff</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
@@ -2666,6 +2667,76 @@
                       BaitBreaker needs <strong>Ban Members</strong> to read your ban list.
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: ANTI-SPAM & FLOOD GUARD -->
+            <div id="sec-antispam" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(14,165,233,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#38bdf8; letter-spacing:0.08em;">SPAM &amp; FLOOD PROTECTION</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🧹 Anti-Spam &amp; Flood Guard</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Stops message floods, the same scam message pasted into channel after channel, and mass pings. BaitBreaker deletes the spam straight away and deals with the sender. Staff with Manage Messages, the owner and bots are never affected.</p>
+                  </div>
+                  <span id="antispam-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Anti-Spam Guard</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Every trip deletes everything the member sent in the last 30 seconds, in every channel.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-antispam-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="verify-builder-grid" style="margin-bottom:12px;">
+                  <div>
+                    <label class="field-lbl">🚦 What counts as spam</label>
+                    <div class="mod-esc" style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:12px; display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; font-size:0.86rem;">
+                      <span>🌊 Flood</span><span><input type="number" id="cfg-antispam-msg-limit" class="mod-input" min="3" max="30" value="6" oninput="markSettingsDirty(); refreshOverview()" /> messages in <input type="number" id="cfg-antispam-msg-window" class="mod-input" min="2" max="60" value="5" oninput="markSettingsDirty(); refreshOverview()" /> seconds</span>
+                      <span>📋 Copy-paste</span><span><input type="number" id="cfg-antispam-dup-limit" class="mod-input" min="0" max="10" value="3" oninput="markSettingsDirty(); refreshOverview()" /> copies of the same message in 30 seconds</span>
+                      <span>📣 Mass pings</span><span><input type="number" id="cfg-antispam-mention-limit" class="mod-input" min="0" max="50" value="5" oninput="markSettingsDirty(); refreshOverview()" /> people or roles in one message</span>
+                    </div>
+                    <div style="color:var(--muted); font-size:0.78rem; margin-top:6px;">0 turns off the copy-paste or ping check. Short replies like "ok" or "lol" never count as copy-paste.</div>
+                  </div>
+                  <div>
+                    <label class="field-lbl">🙈 Exempt roles</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Members with any of these roles are never checked (for example a Trusted or Partner role).</div>
+                    <div id="antispam-exempt-roles" class="newlock-role-list"></div>
+                  </div>
+                </div>
+
+                <div class="mod-row">
+                  <div>
+                    <strong>🛡️ After deleting the spam</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Time-outs and kicks are logged as moderation cases and show in <code class="code-pill">/modlogs</code>.</div>
+                  </div>
+                  <select id="cfg-antispam-action" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="timeout" selected>Time them out (recommended)</option>
+                    <option value="kick">Kick them</option>
+                    <option value="delete">Only delete the spam</option>
+                  </select>
+                </div>
+                <div class="mod-row" id="antispam-timeout-row">
+                  <div>
+                    <strong>⏳ Timeout length</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Long enough to stop a hacked account, short enough for a real member to cool off.</div>
+                  </div>
+                  <select id="cfg-antispam-timeout-minutes" class="mod-select" onchange="markSettingsDirty()">
+                    <option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option>
+                    <option value="60">1 hour</option><option value="360">6 hours</option><option value="1440">1 day</option>
+                  </select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📣 Alert channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Who tripped it, what they sent and what BaitBreaker did. Defaults to the Members log, then the Staff Review Channel.</div>
+                  </div>
+                  <select id="cfg-antispam-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log / Staff Review Channel</option></select>
                 </div>
               </div>
             </div>

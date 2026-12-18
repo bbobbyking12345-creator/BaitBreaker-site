@@ -2458,19 +2458,51 @@ function hasUnsavedChanges() {
 /* ---------- Custom Alert Words ---------- */
 let awState = { enabled: false, alert_chan_id: "", ignore_staff: true, words: [], hits: [], flags: [] };
 let awDirty = false;
+let awLastError = "";
 const AW_MATCH_LABELS = { word: "Whole word", phrase: "Anywhere in message", pattern: "Pattern (* wildcard)" };
 const AW_ACTION_LABELS = { alert: "Alert only", flag: "Flag user", delete: "Delete message" };
 const AW_ACTION_RANK = { alert: 0, flag: 1, delete: 2 };
 
+let awSaveTimer = null;
+
+// Alert Words save on their own, straight away, so a change can't be lost by
+// leaving the page (or a phone reloading the tab) before Save All Changes.
 function markAlertWordsDirty() {
   awDirty = true;
-  markSettingsDirty();
   refreshAlertWordsStatus();
+  setAlertWordsSaveState("pending");
+  if (awSaveTimer) clearTimeout(awSaveTimer);
+  const gid = activeGuild;
+  awSaveTimer = setTimeout(function() { if (activeGuild === gid) autoSaveAlertWords(); }, 700);
+}
+
+function setAlertWordsSaveState(state, detail) {
+  const el = document.getElementById("aw-save-state");
+  if (!el) return;
+  if (state === "pending") { el.style.color = "#94a3b8"; el.textContent = "⏳ Saving..."; }
+  else if (state === "saved") { el.style.color = "#34d399"; el.textContent = "✅ Saved"; }
+  else if (state === "error") { el.style.color = "#f87171"; el.textContent = "❌ " + (detail || "Couldn't save. Check your connection and try again."); }
+  else el.textContent = "";
+}
+
+async function autoSaveAlertWords() {
+  awSaveTimer = null;
+  const gid = activeGuild;
+  const ok = await saveAlertWordSettings();
+  if (activeGuild !== gid) return;
+  if (ok) {
+    setAlertWordsSaveState("saved");
+    if (typeof loadRollbackHistory === "function") loadRollbackHistory();
+  } else {
+    setAlertWordsSaveState("error", awLastError);
+  }
 }
 
 async function loadAlertWords(gid, meta) {
   fillSelect("aw-alert-chan", meta.channels || [], "#", "", "Use BaitBreaker Log / Staff Review Channel");
   awDirty = false;
+  if (awSaveTimer) { clearTimeout(awSaveTimer); awSaveTimer = null; }
+  setAlertWordsSaveState("");
   document.getElementById("aw-add-status").textContent = "";
   document.getElementById("aw-test-input").value = "";
   document.getElementById("aw-test-result").textContent = "";
@@ -2526,7 +2558,7 @@ function addAlertWords() {
   });
   input.value = "";
   statusEl.style.color = skipped.length ? "#fbbf24" : "#34d399";
-  statusEl.textContent = (added ? "Added " + added + ". " : "") + (skipped.length ? "Skipped: " + skipped.join(", ") + ". " : "") + (added ? "Click Save All Changes to apply." : "");
+  statusEl.textContent = (added ? "Added " + added + ". " : "") + (skipped.length ? "Skipped: " + skipped.join(", ") + "." : "");
   if (added) markAlertWordsDirty();
   renderAlertWords();
   testAlertWords();
@@ -2662,9 +2694,8 @@ async function saveAlertWordSettings() {
       refreshAlertWordsStatus();
       return true;
     }
-    const st = document.getElementById("aw-add-status");
-    if (st && data.detail) { st.style.color = "#f87171"; st.textContent = "❌ " + data.detail; }
-  } catch (e) { /* fall through */ }
+    awLastError = data.detail || "";
+  } catch (e) { awLastError = ""; }
   return false;
 }
 

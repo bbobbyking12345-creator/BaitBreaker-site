@@ -138,7 +138,7 @@
       <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard'); closeMobileNav()">⚙️ Server Dashboard</button>
       <button class="top-tab" data-tab="guide" onclick="switchTab('guide'); closeMobileNav()">📖 Setup Guide</button>
       <button class="top-tab" data-tab="legal" onclick="switchTab('legal'); closeMobileNav()">📄 Terms &amp; Policies</button>
-      <button class="top-tab tab-rev-pill" id="mob-rev-btn" data-tab="reviewer" style="display:none;" onclick="openReviewerTab('analytics'); closeMobileNav()">🛡️ Threat Team Panel</button>
+      <button class="top-tab tab-rev-pill" id="mob-rev-btn" data-tab="reviewer" style="display:none;" onclick="openReviewerTab('analytics'); closeMobileNav()">🛡️ Threat Team</button>
       <button class="top-tab" onclick="openSupport(event); closeMobileNav()">💬 Support Server ↗</button>
     </div>
   </nav>
@@ -1030,33 +1030,52 @@
 
   <main id="tab-reviewer" class="page-view">
     <div class="container">
-      <div class="panel-card" style="margin-bottom:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">AUTHORISED TEAM WORKSPACE</div>
-            <h2 style="margin:2px 0 4px; font-size:1.55rem;">🛡️ Threat Reviewer &amp; BaitNet</h2>
-            <p style="margin:0; color:var(--muted); font-size:0.86rem;">Weekly analytics, central ticket inbox, BaitNet Scam Graph, scammer profiles, websites &amp; audit logs.</p>
+      <div class="tw-welcome" id="tw-welcome">
+        <div class="tw-welcome-main">
+          <img id="tw-avatar" class="tw-avatar" src="logo.png" alt="" />
+          <div style="min-width:0;">
+            <div class="tw-eyebrow">🛡️ BaitBreaker Threat Team</div>
+            <h2 class="tw-hello">Welcome back, <span id="tw-name">reviewer</span> 👋</h2>
+            <div class="tw-role-row">
+              <span id="tw-role-badge" class="tw-role tw-role-rev">🛡️ Threat Reviewer</span>
+              <span id="tw-role-desc" class="tw-role-desc">You can review reports, manage the blacklist and the bot watchlist.</span>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button id="btn-owner-announcer-toggle" class="btn btn-primary btn-sm" style="display:none;" onclick="toggleOwnerAnnouncer()">📢 Owner Announcer</button>
-            <span class="st-badge st-approved" style="background:rgba(239,68,68,0.16); color:#fca5a5; border-color:rgba(239,68,68,0.4);">● Threat Reviewer Access</span>
-          </div>
+        </div>
+        <div class="tw-mystats">
+          <button type="button" class="tw-mystat" onclick="openMyQueue()"><span class="tw-mystat-val" id="tw-my-open">–</span><span class="tw-mystat-lbl">Assigned to you</span></button>
+          <button type="button" class="tw-mystat" onclick="openUnassignedQueue()"><span class="tw-mystat-val" id="tw-unassigned" style="color:#fbbf24;">–</span><span class="tw-mystat-lbl">Unassigned</span></button>
+          <div class="tw-mystat is-static"><span class="tw-mystat-val" id="tw-my-closed" style="color:#34d399;">–</span><span class="tw-mystat-lbl">You closed this week</span></div>
         </div>
       </div>
 
-      <div class="rev-subtabs">
-        <button class="rev-subtab active" data-revsub="analytics" onclick="switchRevSub('analytics')">📊 Weekly Overview</button>
-        <button class="rev-subtab" data-revsub="inbox" onclick="switchRevSub('inbox')">📥 Ticket Inbox</button>
-        <button class="rev-subtab" data-revsub="graph" onclick="switchRevSub('graph')">🕸️ BaitNet Scam Graph</button>
-        <button class="rev-subtab" data-revsub="profiles" onclick="switchRevSub('profiles')">🚨 Blacklist Directory</button>
-        <button class="rev-subtab" data-revsub="audit" onclick="switchRevSub('audit')">📜 Audit Logs</button>
-        <button class="rev-subtab" data-revsub="botwatch" onclick="switchRevSub('botwatch')">🤖 Bot Watchlist</button>
-      </div>
-
+      <div class="tw-layout">
+        <nav class="tw-nav" aria-label="Threat team sections">
+          <div class="tw-nav-group">
+            <div class="tw-nav-lbl">Workspace</div>
+            <button class="rev-subtab active" data-revsub="analytics" onclick="switchRevSub('analytics')">🏠 Home</button>
+            <button class="rev-subtab" data-revsub="inbox" onclick="switchRevSub('inbox')">📥 Ticket Inbox <span class="tw-count" id="tw-nav-queue"></span></button>
+          </div>
+          <div class="tw-nav-group">
+            <div class="tw-nav-lbl">Intelligence</div>
+            <button class="rev-subtab" data-revsub="profiles" onclick="switchRevSub('profiles')">🚨 Blacklist</button>
+            <button class="rev-subtab" data-revsub="graph" onclick="switchRevSub('graph')">🕸️ BaitNet Graph</button>
+            <button class="rev-subtab" data-revsub="botwatch" onclick="switchRevSub('botwatch')">🤖 Bot Watchlist</button>
+          </div>
+          <div class="tw-nav-group">
+            <div class="tw-nav-lbl">Records</div>
+            <button class="rev-subtab" data-revsub="audit" onclick="switchRevSub('audit')">📜 Audit Log</button>
+          </div>
+          <div class="tw-nav-group tw-owner-only" id="tw-nav-owner" style="display:none;">
+            <div class="tw-nav-lbl" style="color:#fbbf24;">Owner only</div>
+            <button class="rev-subtab tw-owner-tab" data-revsub="owner" onclick="switchRevSub('owner')">👑 Owner Controls</button>
+          </div>
+        </nav>
+        <div class="tw-content">
       <section id="rev-sub-analytics" class="rev-subsec">
         <div class="panel-card">
           <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-            <div><h3 style="margin-bottom:4px;">📅 Weekly Reporting Overview</h3><div id="an-period-lbl" style="font-size:0.84rem; color:var(--muted);">Loading period...</div></div>
+            <div><h3 style="margin-bottom:4px;">📅 This week at a glance</h3><div id="an-period-lbl" style="font-size:0.84rem; color:var(--muted);">Loading period...</div></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="date" id="an-start" class="mod-input" style="min-width:140px;" />
               <span style="color:var(--muted);">to</span>
@@ -1079,7 +1098,13 @@
             <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;"><h4 style="margin-bottom:10px; font-size:0.95rem;">🏷️ Most Common Report Reasons</h4><div id="an-top-reasons" style="display:flex; flex-direction:column; gap:8px;"></div></div>
             <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;"><h4 style="margin-bottom:10px; font-size:0.95rem;">📡 Report Sources</h4><div id="an-sources" style="display:flex; flex-direction:column; gap:8px;"></div></div>
           </div>
-          <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:15px;"><h4 style="margin-bottom:10px; font-size:0.95rem;">🧑‍⚖️ Reviewer Workload &amp; Performance</h4><div id="an-workload" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;"></div></div>
+        </div>
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <h3 style="margin:0;">👥 The Team &amp; this week's workload</h3>
+            <span id="tw-team-count" style="font-size:0.8rem; color:var(--muted);"></span>
+          </div>
+          <div id="tw-team-roster" class="tw-roster"><div style="color:var(--muted); font-size:0.85rem;">Loading the team...</div></div>
         </div>
       </section>
 
@@ -1110,13 +1135,6 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button class="btn btn-danger btn-sm" onclick="bulkDeleteSelectedTickets()">🗑️ Delete Selected</button>
-              <select id="inb-purge-mode" class="mod-select" style="min-width:150px;">
-                <option value="">Bulk Purge...</option>
-                <option value="github_import">🧹 Purge All GitHub Imports</option>
-                <option value="dismissed">🧹 Purge All Dismissed</option>
-                <option value="all_queued">⚠️ Purge All Queued</option>
-              </select>
-              <button class="btn btn-warn btn-sm" onclick="purgeTicketsByMode()">Run Purge</button>
               <button class="btn btn-ghost btn-sm" onclick="loadReviewerInbox()">↻ Refresh</button>
             </div>
           </div>
@@ -1169,37 +1187,6 @@
       </section>
 
       <section id="rev-sub-profiles" class="rev-subsec" style="display:none;">
-        <div id="rev-owner-embed-box" class="panel-card" style="display:none; border-color:rgba(88,101,242,0.45); margin-bottom:18px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <div style="display:flex; align-items:center; gap:8px;"><h3 style="margin:0; font-size:1.05rem;">📢 Owner Update &amp; Embed Announcer</h3><span class="plat-pill" style="background:rgba(88,101,242,0.18); color:#a5b4fc;">🔒 Owner Only</span></div>
-            <button class="btn btn-ghost btn-sm" onclick="toggleOwnerAnnouncer()">✕ Minimize</button>
-          </div>
-          <div class="form-grid-2" style="margin-bottom:10px;">
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="emb-chan" class="mod-input" style="flex:1;" placeholder="Updates Channel ID (for Discord / Pull)" />
-              <button type="button" class="btn btn-ghost btn-sm" onclick="pullLatestDiscordUpdate()" title="Pull the latest message/embed from this Discord channel onto the website">🔄 Pull Latest</button>
-            </div>
-            <select id="emb-ping" class="mod-select" style="width:100%;"><option value="">No Ping</option><option value="@everyone">@everyone</option><option value="@here">@here</option></select>
-          </div>
-          <div class="form-grid-2" style="margin-bottom:10px;">
-            <input type="text" id="emb-title" class="mod-input" style="width:100%;" placeholder="Update / Embed Title (e.g. 🚀 BaitBreaker Update)" />
-            <select id="emb-color" class="mod-select" style="width:100%;"><option value="#ef4444">🔴 Red (Alert)</option><option value="#10b981">🟢 Green (Online)</option><option value="#f59e0b">🟡 Amber (Notice)</option><option value="#5865f2">🔵 Blurple (Update)</option></select>
-          </div>
-          <textarea id="emb-desc" class="mod-textarea" style="margin-bottom:10px;" placeholder="Write your update message here..."></textarea>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-            <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
-            <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; color:#cbd5e1; cursor:pointer;"><input type="checkbox" id="emb-pin-site" checked /> 📌 Also display on Website Front Page (Latest Update)</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveWebsiteLatestUpdateOnly()">🌐 Update Website Only</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send to Discord &amp; Website</button>
-            </div>
-          </div>
-          <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
-        </div>
-
         <div class="directory-split">
           <div class="panel-card" style="margin-bottom:0;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -1289,6 +1276,58 @@
           <div id="bw-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div>
         </div>
       </section>
+      <section id="rev-sub-owner" class="rev-subsec" style="display:none;">
+        <div class="tw-owner-banner">
+          <div><strong>👑 Owner Controls</strong><div style="font-size:0.84rem; color:#fde68a; opacity:0.85;">Only you can see this section. Reviewers don't get these tools.</div></div>
+        </div>
+        <div id="rev-owner-embed-box" class="panel-card" style="border-color:rgba(88,101,242,0.45);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div style="display:flex; align-items:center; gap:8px;"><h3 style="margin:0; font-size:1.05rem;">📢 Update Announcer</h3><span class="plat-pill" style="background:rgba(88,101,242,0.18); color:#a5b4fc;">🔒 Owner Only</span></div>
+            
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="emb-chan" class="mod-input" style="flex:1;" placeholder="Updates Channel ID (for Discord / Pull)" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="pullLatestDiscordUpdate()" title="Pull the latest message/embed from this Discord channel onto the website">🔄 Pull Latest</button>
+            </div>
+            <select id="emb-ping" class="mod-select" style="width:100%;"><option value="">No Ping</option><option value="@everyone">@everyone</option><option value="@here">@here</option></select>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <input type="text" id="emb-title" class="mod-input" style="width:100%;" placeholder="Update / Embed Title (e.g. 🚀 BaitBreaker Update)" />
+            <select id="emb-color" class="mod-select" style="width:100%;"><option value="#ef4444">🔴 Red (Alert)</option><option value="#10b981">🟢 Green (Online)</option><option value="#f59e0b">🟡 Amber (Notice)</option><option value="#5865f2">🔵 Blurple (Update)</option></select>
+          </div>
+          <textarea id="emb-desc" class="mod-textarea" style="margin-bottom:10px;" placeholder="Write your update message here..."></textarea>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <input type="text" id="emb-footer" class="mod-input" style="flex:1;" value="BaitBreaker Official Update" placeholder="Footer text" />
+            <input type="text" id="emb-img" class="mod-input" style="flex:1;" placeholder="Optional Banner/Image URL (https://...)" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; color:#cbd5e1; cursor:pointer;"><input type="checkbox" id="emb-pin-site" checked /> 📌 Also display on Website Front Page (Latest Update)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveWebsiteLatestUpdateOnly()">🌐 Update Website Only</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="sendOwnerEmbed()">🚀 Send to Discord &amp; Website</button>
+            </div>
+          </div>
+          <div id="emb-status" style="margin-top:8px; font-size:0.85rem; font-weight:600;"></div>
+        </div>
+
+        <div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Quick add or remove entries in the global blacklist. Changes sync live with the database and bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div>
+        <div class="panel-card" style="border-color:rgba(239,68,68,0.4);">
+          <h3 style="margin:0 0 4px; font-size:1.05rem;">🧹 Bulk Ticket Purge</h3>
+          <p style="color:var(--muted); font-size:0.85rem; margin:0 0 12px;">Permanently deletes every matching report ticket. This can't be undone.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <select id="inb-purge-mode" class="mod-select" style="min-width:220px;">
+              <option value="">Choose what to purge...</option>
+              <option value="github_import">🧹 All GitHub imports</option>
+              <option value="dismissed">🧹 All dismissed tickets</option>
+              <option value="all_queued">⚠️ All queued tickets</option>
+            </select>
+            <button class="btn btn-danger btn-sm" onclick="purgeTicketsByMode()">Run Purge</button>
+          </div>
+        </div>
+      </section>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -1342,7 +1381,6 @@
               <div class="sb-cat">Server Settings</div>
               <button class="sb-item" data-sec="channels" onclick="openSection('channels', this)"><span>📢 Alert Channels</span><span id="dot-channels" class="dot-off"></span></button>
               <button class="sb-item" data-sec="roles" onclick="openSection('roles', this)"><span>🧑‍⚖️ Roles &amp; Role Guard</span><span id="dot-roles" class="dot-off"></span></button>
-              <div id="sb-owner-wrap" style="display:none;"><div class="sb-cat">Owner Admin</div><button class="sb-item" data-sec="ownerbl" onclick="openSection('ownerbl', this)"><span>🔐 Global Blacklist DB</span></button></div>
             </div>
           </aside>
 
@@ -2496,7 +2534,6 @@
             </div>
 
             <!-- SECTION: OWNER BLACKLIST -->
-            <div id="sec-ownerbl" class="ws-sec" style="display:none;"><div class="panel-card"><h3 style="margin-bottom:4px;">🔐 Owner Global Blacklist Database</h3><p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Private owner-only view synced live with your database &amp; bot.</p><div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;"><select id="bl-platform" class="mod-select" style="min-width:130px;"><option value="discord">Discord</option><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option></select><input type="text" id="bl-target" class="mod-input" style="min-width:160px;" placeholder="User / Platform ID" /><input type="number" id="bl-score" class="mod-input" style="min-width:80px; max-width:100px;" value="95" min="1" max="100" /><input type="text" id="bl-reason" class="mod-input" style="flex:1; min-width:160px;" placeholder="Reason / Evidence" /><button class="btn btn-danger btn-sm" onclick="addBlacklistEntry()">+ Add</button></div><div id="bl-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div></div></div>
           </div>
         </div>
       </div>

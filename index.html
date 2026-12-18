@@ -837,6 +837,7 @@
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
               <button class="sb-item" data-sec="newlock" onclick="openSection('newlock', this)"><span>🔒 New Member Lock</span><span id="dot-newlock" class="dot-off"></span></button>
               <button class="sb-item" data-sec="botwatch" onclick="openSection('botwatch', this)"><span>🤖 Bot Watchlist</span><span id="dot-botwatch" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="alertwords" onclick="openSection('alertwords', this)"><span>⚠️ Custom Alert Words</span><span id="dot-alertwords" class="dot-off"></span></button>
               <div class="sb-cat">Community</div>
               <button class="sb-item" data-sec="tickets" onclick="openSection('tickets', this)"><span>🎟️ Ticket System</span><span id="dot-tickets" class="dot-off"></span></button>
               <div class="sb-cat">Server Settings</div>
@@ -859,6 +860,22 @@
 
             <!-- SECTION: OVERVIEW -->
             <div id="sec-overview" class="ws-sec">
+              <div id="rb-card" class="rb-card">
+                <div class="rb-main">
+                  <div class="rb-icon">⏪</div>
+                  <div style="min-width:0;">
+                    <div style="font-size:0.74rem; font-weight:800; color:#fbbf24; letter-spacing:0.08em;">ONE-CLICK ROLLBACK</div>
+                    <div id="rb-last" style="font-weight:750; font-size:1rem;">Loading settings history...</div>
+                    <div id="rb-last-changes" style="font-size:0.8rem; color:var(--muted); margin-top:2px;"></div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button id="rb-undo-btn" class="btn btn-danger btn-sm" onclick="rollbackLastChange()" disabled>⏪ Undo Last Change</button>
+                  <button id="rb-history-btn" class="btn btn-ghost btn-sm" onclick="toggleRollbackHistory()">🕒 Settings History</button>
+                </div>
+              </div>
+              <div id="rb-history" class="rb-history" style="display:none;"></div>
+
               <div class="audit-hero-cta">
                 <div style="flex:1; min-width:240px;">
                   <div style="font-size:0.75rem; font-weight:800; color:#fca5a5; letter-spacing:0.06em; margin-bottom:4px;">FLAGSHIP SECURITY MODULE</div>
@@ -1228,10 +1245,11 @@
                   <div class="preset-mode-tabs">
                     <button class="audit-filter-btn active" id="pm-btn-wizard" onclick="switchPresetMode('wizard')">🧙 Guided Questionnaire</button>
                     <button class="audit-filter-btn" id="pm-btn-templates" onclick="switchPresetMode('templates')">📦 Fixed Templates</button>
+                    <button class="audit-filter-btn" id="pm-btn-share" onclick="switchPresetMode('share')">🔄 Save &amp; Share</button>
                   </div>
                 </div>
 
-                <div class="preset-disclaimer-red">
+                <div class="preset-disclaimer-red" id="preset-disclaimer">
                   ⚠️ <strong>IMPORTANT NOTICE:</strong> This builder is <strong>NOT intended to build your entire Discord server from scratch</strong> — it is specifically designed to set up BaitBreaker's security categories, verification gate, staff/member roles, honeypot trap, and protection settings to match your server's preferences.
                 </div>
 
@@ -1304,6 +1322,33 @@
                       <div style="font-size:1.3rem; margin-bottom:6px;">💬</div>
                       <h4 style="margin-bottom:4px;">General Community Safe</h4>
                       <p style="font-size:0.82rem; color:var(--muted);">Balanced everyday security allowing media and giveaways safely with Auto-Guards active.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="preset-share-box" style="display:none;">
+                  <div class="ps-grid">
+                    <div class="ps-card">
+                      <div class="ps-step">SAVE &amp; SHARE</div>
+                      <h4 style="margin:2px 0 4px;">💾 Save as Preset</h4>
+                      <p style="color:var(--muted); font-size:0.84rem; margin:0 0 12px;">Saves every BaitBreaker setting on this server (modules on/off, alert channels, roles, ticket categories and alert words) and gives you a share code. Save any unsaved changes first.</p>
+                      <input type="text" id="ps-name" class="mod-input" style="width:100%; margin-bottom:10px;" maxlength="80" placeholder="Preset name, e.g. Trading server setup" />
+                      <button id="ps-save-btn" class="btn btn-primary" onclick="savePresetShare()">💾 Save as Preset</button>
+                      <div id="ps-save-status" style="font-size:0.82rem; margin-top:8px;"></div>
+                      <div id="ps-new-code" class="ps-code-box" style="display:none;"></div>
+                      <div style="font-weight:750; margin:16px 0 8px; font-size:0.9rem;">Your share codes</div>
+                      <div id="ps-mine" class="aw-feed"><div class="tk-empty">No share codes yet.</div></div>
+                    </div>
+                    <div class="ps-card">
+                      <div class="ps-step">IMPORT</div>
+                      <h4 style="margin:2px 0 4px;">📥 Import a Preset</h4>
+                      <p style="color:var(--muted); font-size:0.84rem; margin:0 0 12px;">Paste a code another server owner gave you. Channels and roles are matched to this server's by name.</p>
+                      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <input type="text" id="ps-code" class="mod-input" style="flex:1; min-width:160px; text-transform:uppercase; letter-spacing:0.06em;" maxlength="20" placeholder="BB-XXXX-XXXX" onkeydown="if(event.key==='Enter'){event.preventDefault(); previewPresetCode();}" />
+                        <button class="btn btn-ghost" onclick="previewPresetCode()">🔍 Look Up</button>
+                      </div>
+                      <div id="ps-preview" style="display:none; margin-top:14px;"></div>
+                      <div id="ps-import-status" style="font-size:0.84rem; margin-top:10px;"></div>
                     </div>
                   </div>
                 </div>
@@ -1677,6 +1722,89 @@
               </div>
             </div>
 
+            <!-- SECTION: CUSTOM ALERT WORDS -->
+            <div id="sec-alertwords" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(245,158,11,0.4);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#fbbf24; letter-spacing:0.08em;">COMMUNITY-SPECIFIC FILTER</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">⚠️ Custom Alert Words</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Add your own words, phrases or patterns for BaitBreaker to watch. They work alongside BaitBreaker's global scam detection, adding your community's own terms on top. Every alert shows exactly which word triggered it.</p>
+                  </div>
+                  <span id="aw-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Custom Alert Words</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Checks every new and edited message against your list.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="aw-enabled" onchange="markAlertWordsDirty()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>🧑‍⚖️ Ignore staff</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Skips members with Manage Messages or Administrator. Turn this off to test your words yourself.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="aw-ignore-staff" checked onchange="markAlertWordsDirty()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📣 Alert channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Where alerts are posted. Defaults to the BaitBreaker log channel, then the Staff Review Channel.</div>
+                  </div>
+                  <select id="aw-alert-chan" class="mod-select" onchange="markAlertWordsDirty()"><option value="">Use BaitBreaker Log / Staff Review Channel</option></select>
+                </div>
+
+                <div class="aw-add">
+                  <div style="font-weight:750; margin-bottom:8px;">➕ Add words</div>
+                  <div class="aw-add-row">
+                    <input type="text" id="aw-new-pattern" class="mod-input" maxlength="300" placeholder="e.g. free robux, cheap accounts, scam*" onkeydown="if(event.key==='Enter'){event.preventDefault(); addAlertWords();}" />
+                    <select id="aw-new-match" class="mod-select" title="How to match">
+                      <option value="word">Whole word</option>
+                      <option value="phrase">Anywhere in message</option>
+                      <option value="pattern">Pattern (* wildcard)</option>
+                    </select>
+                    <select id="aw-new-action" class="mod-select" title="What happens">
+                      <option value="alert">Alert only</option>
+                      <option value="flag">Flag user</option>
+                      <option value="delete">Delete message</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="addAlertWords()">Add</button>
+                  </div>
+                  <div style="color:var(--muted); font-size:0.78rem; margin-top:7px;">Separate several with commas. <strong>Whole word</strong> matches "robux" but not "robuxx". <strong>Anywhere</strong> also matches inside other words. <strong>Pattern</strong> lets <code class="code-pill">*</code> stand for any letters, so <code class="code-pill">scam*</code> matches scammer and scamming. Capitals never matter.</div>
+                  <div id="aw-add-status" style="font-size:0.8rem; margin-top:6px;"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 8px;">
+                  <div style="font-weight:750;">📋 Your words <span id="aw-count" style="color:var(--muted); font-weight:600;"></span></div>
+                  <input type="text" id="aw-filter" class="mod-input" style="max-width:220px; min-width:0;" placeholder="Search your words..." oninput="renderAlertWords()" />
+                </div>
+                <div id="aw-list" class="aw-list"></div>
+
+                <div class="aw-test">
+                  <div style="font-weight:750; margin-bottom:6px;">🧪 Try a message</div>
+                  <input type="text" id="aw-test-input" class="mod-input" style="width:100%;" placeholder="Type a message to see which of your words it would trigger" oninput="testAlertWords()" />
+                  <div id="aw-test-result" style="font-size:0.84rem; margin-top:8px; color:var(--muted);"></div>
+                </div>
+
+                <div class="aw-two">
+                  <div>
+                    <div style="font-weight:750; margin-bottom:8px;">🕒 Recent alerts</div>
+                    <div id="aw-hits" class="aw-feed"><div class="tk-empty">No alerts yet.</div></div>
+                  </div>
+                  <div>
+                    <div style="font-weight:750; margin-bottom:8px;">🚩 Flagged members</div>
+                    <div id="aw-flags" class="aw-feed"><div class="tk-empty">No flagged members.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- SECTION: CUSTOM TICKET SYSTEM -->
             <div id="sec-tickets" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(88,101,242,0.45);">
@@ -1872,6 +2000,18 @@
       </div>
     </div>
   </main>
+
+  <!-- CONFIRM MODAL (rollback / preset import) -->
+  <div id="bb-confirm" class="modal-backdrop" onclick="if(event.target===this) closeBBConfirm(false)">
+    <div class="modal-shell bb-confirm-shell">
+      <div id="bb-confirm-title" style="font-weight:850; font-size:1.15rem; margin-bottom:8px;">Are you sure?</div>
+      <div id="bb-confirm-body" style="color:var(--muted); font-size:0.9rem; line-height:1.5;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="closeBBConfirm(false)">Cancel</button>
+        <button id="bb-confirm-ok" class="btn btn-danger btn-sm" onclick="closeBBConfirm(true)">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <!-- TICKET DETAIL MODAL -->
   <div id="ticket-modal" class="modal-backdrop" onclick="if(event.target===this) closeTicketModal()">

@@ -1081,6 +1081,9 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     setSelectOrAdd("cfg-mod-timeout-minutes", cfg.mod_warn_timeout_minutes || 60, function(v) { return v + " minutes"; });
     setSelectOrAdd("cfg-mod-expire-days", cfg.mod_warn_expire_days != null ? cfg.mod_warn_expire_days : 30, function(v) { return "after " + v + " days"; });
     loadModCases(gid);
+    fillSelect("cfg-invites-log-chan", meta.channels || [], "#", cfg.invites_log_chan_id, "Use Members Log");
+    document.getElementById("cfg-invites-enabled").checked = Boolean(cfg.invites_enabled);
+    loadInvites(gid);
     fillSelect("cfg-antispam-alert-chan", meta.channels || [], "#", cfg.antispam_alert_chan_id, "Use Members Log / Staff Review Channel");
     fillRoleChecklist("antispam-exempt-roles", meta.roles || [], cfg.antispam_exempt_role_ids);
     document.getElementById("cfg-antispam-enabled").checked = Boolean(cfg.antispam_enabled);
@@ -1254,6 +1257,73 @@ function readAntinukeLimit() {
   };
 }
 
+function inviteLabel(code) {
+  if (code === "vanity") return "Vanity link";
+  if (!code) return "Unknown invite";
+  return "discord.gg/" + code;
+}
+
+async function loadInvites(gid) {
+  const box = document.getElementById("invites-list");
+  const recentBox = document.getElementById("invites-recent");
+  if (!box || !gid) return;
+  box.innerHTML = '<div style="color:var(--muted); font-size:0.84rem;">Loading invites...</div>';
+  recentBox.innerHTML = "";
+  try {
+    const res = await fetch(API_BASE + "/api/invites/" + gid, { headers: { Authorization: "Bearer " + currentToken } });
+    if (activeGuild !== gid) return;
+    if (!res.ok) throw new Error("load failed");
+    const data = await res.json();
+    const invites = data.invites || [];
+    let html = data.error ? '<div style="background:#1c1408; border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:10px 12px; color:#fbbf24; font-size:0.84rem;">⚠️ ' + esc(data.error) + '</div>' : "";
+    if (!invites.length && !data.error) {
+      html += '<div style="background:#0c1018; border:1px dashed var(--border); border-radius:10px; padding:14px; color:var(--muted); font-size:0.84rem;">This server has no invite links right now.</div>';
+    }
+    html += invites.map(function(i) {
+      const bad = i.bad_joins > 0;
+      const limit = i.max_uses ? "/" + i.max_uses : "";
+      const exp = i.expires_at ? " · expires " + esc(fmtDate(i.expires_at)) : " · never expires";
+      const badge = bad ? ' <span class="st-badge" style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.4); font-size:0.62rem;">⚠️ ' + i.bad_joins + ' later banned/kicked</span>' : "";
+      const newAcc = i.new_accounts ? ' · 🐣 ' + i.new_accounts + ' new account' + (i.new_accounts === 1 ? "" : "s") : "";
+      return '<div style="display:flex; gap:10px; align-items:center; background:' + (bad ? "#160b0e" : "#0c1018") + '; border:1px solid ' + (bad ? "rgba(239,68,68,0.45)" : "var(--border)") + '; border-radius:10px; padding:9px 12px; font-size:0.84rem;">' +
+        '<div style="flex:1; min-width:0;"><div><code class="code-pill">' + esc(inviteLabel(i.code)) + '</code> <span style="color:var(--muted);">#' + esc(i.channel || "?") + '</span>' + badge + '</div>' +
+        '<div style="color:var(--muted); font-size:0.78rem;">by ' + esc(i.inviter_name || "unknown") + ' · ' + i.uses + limit + ' uses · ' + i.joins_7d + ' tracked this week' + newAcc + exp + '</div></div>' +
+        '<button class="btn btn-ghost btn-sm" style="color:#f87171; flex-shrink:0;" onclick="deleteInvite(\'' + esc(i.code) + '\')">🗑️ Delete</button></div>';
+    }).join("");
+    box.innerHTML = html;
+    const recent = data.recent || [];
+    recentBox.innerHTML = recent.length ? recent.slice(0, 12).map(function(j) {
+      const ageDays = j.account_created_at && j.joined_at ? Math.floor((new Date(j.joined_at) - new Date(j.account_created_at)) / 86400000) : null;
+      const young = ageDays !== null && ageDays < 7;
+      return '<div style="display:flex; gap:10px; align-items:center; background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:0.83rem;">' +
+        '<div style="flex:1; min-width:0;"><strong>' + esc(j.user_name || j.user_id) + '</strong>' + (j.removed ? ' <span style="color:#f87171; font-size:0.75rem;">· later banned/kicked</span>' : "") +
+        '<div style="color:var(--muted); font-size:0.76rem;">' + esc(inviteLabel(j.code)) + (j.inviter_name ? " from " + esc(j.inviter_name) : "") + ' · ' + esc(fmtDate(j.joined_at)) +
+        (ageDays !== null ? ' · account ' + ageDays + ' day' + (ageDays === 1 ? "" : "s") + ' old' + (young ? " 🐣" : "") : "") + '</div></div></div>';
+    }).join("") : '<div style="color:var(--muted); font-size:0.84rem;">No joins tracked yet. They appear here once the tracker is on.</div>';
+  } catch (e) {
+    box.innerHTML = '<div style="color:#f87171; font-size:0.84rem;">Couldn\'t load invites.</div>';
+  }
+}
+
+async function deleteInvite(code) {
+  if (!activeGuild || !code) return;
+  if (!confirm("Delete discord.gg/" + code + "? Anyone with this link won't be able to join with it any more.")) return;
+  const msg = document.getElementById("invites-msg");
+  const res = await fetch(API_BASE + "/api/invites/" + activeGuild + "/" + encodeURIComponent(code), {
+    method: "DELETE", headers: { Authorization: "Bearer " + currentToken }
+  }).catch(function() { return null; });
+  if (res && res.ok) {
+    msg.style.color = "#34d399";
+    msg.textContent = "✅ discord.gg/" + code + " deleted.";
+  } else {
+    let text = "Couldn't delete that invite.";
+    try { text = (await res.json()).detail || text; } catch (e) {}
+    msg.style.color = "#f87171";
+    msg.textContent = "⚠️ " + text;
+  }
+  loadInvites(activeGuild);
+}
+
 function readNum(elId, fallback) {
   const v = parseInt(document.getElementById(elId).value, 10);
   return isNaN(v) ? fallback : v;
@@ -1425,6 +1495,7 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-raidshield-enabled").checked, label: "Raid Shield", sec: "raidshield" },
     { ok: document.getElementById("cfg-banevade-enabled").checked, label: "Ban Evasion Detector", sec: "banevade" },
     { ok: document.getElementById("cfg-antispam-enabled").checked, label: "Anti-Spam Guard", sec: "antispam" },
+    { ok: document.getElementById("cfg-invites-enabled").checked, label: "Invite Tracker", sec: "invites" },
     { ok: document.getElementById("cfg-mod-enabled").checked, label: "Moderation Commands", sec: "moderation" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
@@ -1469,6 +1540,13 @@ function refreshOverview() {
     const rl = readRaidLimit();
     rsPill.className = raidOn ? "st-badge st-approved" : "st-badge st-dismissed";
     rsPill.textContent = raidOn ? "● Watching · " + rl.joins + " joins / " + rl.window + "s" : "Disabled";
+  }
+  const invitesOn = document.getElementById("cfg-invites-enabled").checked;
+  document.getElementById("dot-invites").className = invitesOn ? "dot-on" : "dot-off";
+  const invPill = document.getElementById("invites-status-pill");
+  if (invPill) {
+    invPill.className = invitesOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    invPill.textContent = invitesOn ? "● Tracking joins" : "Disabled";
   }
   const antispamOn = document.getElementById("cfg-antispam-enabled").checked;
   document.getElementById("dot-antispam").className = antispamOn ? "dot-on" : "dot-off";
@@ -1589,6 +1667,8 @@ async function saveServerConfig() {
     raidshield_lock_minutes: parseInt(document.getElementById("cfg-raidshield-minutes").value, 10) || 10,
     raidshield_raise_verification: document.getElementById("cfg-raidshield-raise").checked,
     raidshield_alert_chan_id: document.getElementById("cfg-raidshield-alert-chan").value,
+    invites_enabled: document.getElementById("cfg-invites-enabled").checked,
+    invites_log_chan_id: document.getElementById("cfg-invites-log-chan").value,
     antispam_enabled: document.getElementById("cfg-antispam-enabled").checked,
     antispam_msg_limit: readNum("cfg-antispam-msg-limit", 6),
     antispam_msg_window: readNum("cfg-antispam-msg-window", 5),

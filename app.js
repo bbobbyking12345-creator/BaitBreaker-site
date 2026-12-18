@@ -1065,6 +1065,12 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     document.getElementById("cfg-antinuke-enabled").checked = Boolean(cfg.antinuke_enabled);
     document.getElementById("cfg-antinuke-action").value = ["strip", "ban", "alert"].indexOf(cfg.antinuke_action) !== -1 ? cfg.antinuke_action : "strip";
     setAntinukeLimit(cfg.antinuke_threshold || 5, cfg.antinuke_window || 30);
+    fillSelect("cfg-raidshield-alert-chan", meta.channels || [], "#", cfg.raidshield_alert_chan_id, "Use Members Log / Staff Review Channel");
+    document.getElementById("cfg-raidshield-enabled").checked = Boolean(cfg.raidshield_enabled);
+    document.getElementById("cfg-raidshield-action").value = ["quarantine", "kick", "alert"].indexOf(cfg.raidshield_action) !== -1 ? cfg.raidshield_action : "quarantine";
+    document.getElementById("cfg-raidshield-raise").checked = cfg.raidshield_raise_verification !== false;
+    setSelectOrAdd("cfg-raidshield-minutes", cfg.raidshield_lock_minutes || 10, function(v) { return v + " minutes"; });
+    setRaidLimit(cfg.raidshield_joins || 10, cfg.raidshield_window || 20);
     const nlStatus = document.getElementById("newlock-scan-status");
     if (nlStatus) nlStatus.textContent = "";
     const nlResults = document.getElementById("newlock-scan-results");
@@ -1225,6 +1231,46 @@ function readAntinukeLimit() {
   };
 }
 
+function setSelectOrAdd(elId, value, labelFn) {
+  const sel = document.getElementById(elId);
+  const v = String(value);
+  if (!Array.prototype.some.call(sel.options, function(o) { return o.value === v; })) {
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = labelFn(v);
+    sel.appendChild(opt);
+  }
+  sel.value = v;
+}
+
+function setRaidLimit(joins, windowSecs) {
+  const sel = document.getElementById("cfg-raidshield-preset");
+  const j = Math.max(3, Math.min(100, parseInt(joins, 10) || 10));
+  const w = Math.max(5, Math.min(300, parseInt(windowSecs, 10) || 20));
+  const key = j + ":" + w;
+  sel.value = Array.prototype.some.call(sel.options, function(o) { return o.value === key; }) ? key : "custom";
+  document.getElementById("cfg-raidshield-joins").value = j;
+  document.getElementById("cfg-raidshield-window").value = w;
+  applyRaidPreset();
+}
+
+function applyRaidPreset() {
+  const sel = document.getElementById("cfg-raidshield-preset").value;
+  document.getElementById("raidshield-custom-wrap").style.display = sel === "custom" ? "" : "none";
+  if (sel !== "custom") {
+    const parts = sel.split(":");
+    document.getElementById("cfg-raidshield-joins").value = parts[0];
+    document.getElementById("cfg-raidshield-window").value = parts[1];
+  }
+}
+
+function readRaidLimit() {
+  return {
+    joins: Math.max(3, Math.min(100, parseInt(document.getElementById("cfg-raidshield-joins").value, 10) || 10)),
+    window: Math.max(5, Math.min(300, parseInt(document.getElementById("cfg-raidshield-window").value, 10) || 20))
+  };
+}
+
 function readNewlockDays() {
   const sel = document.getElementById("cfg-newlock-days").value;
   const raw = sel === "custom" ? document.getElementById("cfg-newlock-days-custom").value : sel;
@@ -1300,7 +1346,8 @@ function refreshOverview() {
     { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" },
     { ok: document.getElementById("cfg-newlock-enabled").checked, label: "New Member Permission Lock", sec: "newlock" },
     { ok: document.getElementById("cfg-botwatch-enabled").checked, label: "Bot Watchlist", sec: "botwatch" },
-    { ok: document.getElementById("cfg-antinuke-enabled").checked, label: "Anti-Nuke Shield", sec: "antinuke" }
+    { ok: document.getElementById("cfg-antinuke-enabled").checked, label: "Anti-Nuke Shield", sec: "antinuke" },
+    { ok: document.getElementById("cfg-raidshield-enabled").checked, label: "Raid Shield", sec: "raidshield" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
   const pct = Math.round((active / checks.length) * 100);
@@ -1336,6 +1383,14 @@ function refreshOverview() {
     const mode = { strip: "strips roles", ban: "bans", alert: "alerts only" }[document.getElementById("cfg-antinuke-action").value] || "strips roles";
     anPill.className = antinukeOn ? "st-badge st-approved" : "st-badge st-dismissed";
     anPill.textContent = antinukeOn ? "● Armed · " + lim.threshold + " in " + lim.window + "s · " + mode : "Disabled";
+  }
+  const raidOn = document.getElementById("cfg-raidshield-enabled").checked;
+  document.getElementById("dot-raidshield").className = raidOn ? "dot-on" : "dot-off";
+  const rsPill = document.getElementById("raidshield-status-pill");
+  if (rsPill) {
+    const rl = readRaidLimit();
+    rsPill.className = raidOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    rsPill.textContent = raidOn ? "● Watching · " + rl.joins + " joins / " + rl.window + "s" : "Disabled";
   }
   const nlPill = document.getElementById("newlock-status-pill");
   if (nlPill) {
@@ -1423,7 +1478,14 @@ async function saveServerConfig() {
     antinuke_threshold: readAntinukeLimit().threshold,
     antinuke_window: readAntinukeLimit().window,
     antinuke_alert_chan_id: document.getElementById("cfg-antinuke-alert-chan").value,
-    antinuke_trusted_role_ids: readRoleChecklist("antinuke-trusted-roles")
+    antinuke_trusted_role_ids: readRoleChecklist("antinuke-trusted-roles"),
+    raidshield_enabled: document.getElementById("cfg-raidshield-enabled").checked,
+    raidshield_joins: readRaidLimit().joins,
+    raidshield_window: readRaidLimit().window,
+    raidshield_action: document.getElementById("cfg-raidshield-action").value,
+    raidshield_lock_minutes: parseInt(document.getElementById("cfg-raidshield-minutes").value, 10) || 10,
+    raidshield_raise_verification: document.getElementById("cfg-raidshield-raise").checked,
+    raidshield_alert_chan_id: document.getElementById("cfg-raidshield-alert-chan").value
   };
 
   try {

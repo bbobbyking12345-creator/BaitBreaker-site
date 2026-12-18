@@ -1519,6 +1519,7 @@
               <div class="sb-cat">Verification &amp; Onboarding</div>
               <button class="sb-item" data-sec="verify" onclick="openSection('verify', this)"><span>🔐 Verification Gate</span><span id="dot-verify" class="dot-off"></span></button>
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="raidshield" onclick="openSection('raidshield', this)"><span>🌊 Raid Shield</span><span id="dot-raidshield" class="dot-off"></span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Staff</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
@@ -2494,6 +2495,101 @@
                 <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:14px; font-size:0.84rem; color:var(--muted);">
                   <strong>The alert gives you four buttons:</strong> ♻️ <strong>Restore Roles</strong> (if it was planned), 🔒 <strong>Keep Stripped</strong>, 👢 <strong>Kick</strong> and 🔨 <strong>Ban</strong>, plus a list of every channel and role to rebuild.
                   BaitBreaker needs <strong>View Audit Log</strong> and <strong>Manage Roles</strong>, and can only strip roles that sit below its own, so drag BaitBreaker's role to the top of your role list.
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: RAID SHIELD -->
+            <div id="sec-raidshield" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(59,130,246,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#60a5fa; letter-spacing:0.08em;">MASS-JOIN PROTECTION</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🌊 Raid Shield</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Join Screening checks people one at a time. A raid is dozens of throwaway accounts joining in seconds to spam and ping everyone, and each one alone can look harmless. Raid Shield watches how fast people join. When it spikes, BaitBreaker locks the server down until it calms down.</p>
+                  </div>
+                  <span id="raidshield-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Raid Shield</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Bots are left to the Bot Watchlist and never counted.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-raidshield-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="mod-row">
+                  <div>
+                    <strong>🎚️ What counts as a raid</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Pick a level that sits above your busiest normal moments, like a giveaway or a stream ending.</div>
+                  </div>
+                  <select id="cfg-raidshield-preset" class="mod-select" onchange="applyRaidPreset(); markSettingsDirty(); refreshOverview()">
+                    <option value="5:15">Small server · 5 joins in 15 seconds</option>
+                    <option value="10:20" selected>Balanced · 10 joins in 20 seconds</option>
+                    <option value="25:30">Big server · 25 joins in 30 seconds</option>
+                    <option value="custom">Custom...</option>
+                  </select>
+                </div>
+                <div id="raidshield-custom-wrap" class="mod-row" style="display:none;">
+                  <div>
+                    <strong>Custom limit</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">3 to 100 joins, inside 5 to 300 seconds.</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <input type="number" id="cfg-raidshield-joins" class="mod-input" min="3" max="100" value="10" style="max-width:80px;" oninput="markSettingsDirty(); refreshOverview()" />
+                    <span style="color:var(--muted); font-size:0.84rem;">joins in</span>
+                    <input type="number" id="cfg-raidshield-window" class="mod-input" min="5" max="300" value="20" style="max-width:90px;" oninput="markSettingsDirty(); refreshOverview()" />
+                    <span style="color:var(--muted); font-size:0.84rem;">seconds</span>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>🛡️ During a lockdown, new joiners are</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Applies to the whole burst that tripped it and everyone after. Quarantine lets you let real people in later.</div>
+                  </div>
+                  <select id="cfg-raidshield-action" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="quarantine" selected>Quarantined (recommended)</option>
+                    <option value="kick">Kicked, told to try later</option>
+                    <option value="alert">Let in (alert only)</option>
+                  </select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>⏱️ Lockdown length</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">The lockdown lifts once no one has joined for this long.</div>
+                  </div>
+                  <select id="cfg-raidshield-minutes" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="5">5 minutes</option>
+                    <option value="10" selected>10 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="120">2 hours</option>
+                  </select>
+                </div>
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>🔐 Raise verification to High during a lockdown</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">New accounts must have a verified email and wait 10 minutes before talking. Put back when the lockdown ends. Needs Manage Server.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-raidshield-raise" checked onchange="markSettingsDirty()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📣 Alert copy channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">You're always DMed. A copy with the same buttons goes here. Defaults to the Members log, then the Staff Review Channel.</div>
+                  </div>
+                  <select id="cfg-raidshield-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log / Staff Review Channel</option></select>
+                </div>
+
+                <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:14px; font-size:0.84rem; color:var(--muted);">
+                  <strong>The alert shows</strong> how many accounts joined, how many are under a week old and how many have no profile picture, with three buttons: 🔓 <strong>End Lockdown</strong>, 👢 <strong>Kick All Raiders</strong> and 🔨 <strong>Ban All Raiders</strong>.
+                  Quarantine needs a Quarantine role set under Roles &amp; Role Guard.
                 </div>
               </div>
             </div>

@@ -917,7 +917,7 @@ async function openWorkspace(gid, name, iconUrl) {
   document.getElementById("sb-name").textContent = name;
   document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
   document.getElementById("view-servers").style.display = "none";
-  document.getElementById("view-workspace").style.display = "block";
+  document.getElementById("view-workspace").style.display = "grid";
   document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
   openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
 

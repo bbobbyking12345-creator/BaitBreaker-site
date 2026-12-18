@@ -1524,6 +1524,7 @@
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
               <button class="sb-item" data-sec="newlock" onclick="openSection('newlock', this)"><span>🔒 New Member Lock</span><span id="dot-newlock" class="dot-off"></span></button>
               <button class="sb-item" data-sec="botwatch" onclick="openSection('botwatch', this)"><span>🤖 Bot Watchlist</span><span id="dot-botwatch" class="dot-on"></span></button>
+              <button class="sb-item" data-sec="antinuke" onclick="openSection('antinuke', this)"><span>☢️ Anti-Nuke Shield</span><span id="dot-antinuke" class="dot-off"></span></button>
               <button class="sb-item" data-sec="alertwords" onclick="openSection('alertwords', this)"><span>⚠️ Custom Alert Words</span><span id="dot-alertwords" class="dot-off"></span></button>
               <div class="sb-cat">Community</div>
               <button class="sb-item" data-sec="tickets" onclick="openSection('tickets', this)"><span>🎟️ Ticket System</span><span id="dot-tickets" class="dot-off"></span></button>
@@ -2404,6 +2405,95 @@
 
                 <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:14px; font-size:0.84rem; color:var(--muted);">
                   Discord doesn't let any bot block another before it's authorised, so BaitBreaker acts the instant it joins. To hold a bot, BaitBreaker's role must sit above the new bot's role, which is where Discord puts new bots by default. Server members can check a bot before adding it with <code class="code-pill">/checkbot</code>.
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: ANTI-NUKE SHIELD -->
+            <div id="sec-antinuke" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(239,68,68,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">SERVER WIPE PROTECTION</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">☢️ Anti-Nuke Shield</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Stops a hacked admin, a rogue moderator or a compromised bot from wiping your server. If one account deletes channels or roles, mass-bans or mass-kicks people, or spams channels or webhooks faster than the limit below, BaitBreaker cuts off its roles within seconds and DMs you exactly what was destroyed.</p>
+                  </div>
+                  <span id="antinuke-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Anti-Nuke Shield</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Watches the audit log live. You (the owner) and BaitBreaker are never counted.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-antinuke-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="mod-row">
+                  <div>
+                    <strong>🎚️ Sensitivity</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">How many destructive actions one account can take before BaitBreaker steps in.</div>
+                  </div>
+                  <select id="cfg-antinuke-preset" class="mod-select" onchange="applyAntinukePreset(); markSettingsDirty(); refreshOverview()">
+                    <option value="3:15">Strict · 3 actions in 15 seconds</option>
+                    <option value="5:30" selected>Balanced · 5 actions in 30 seconds</option>
+                    <option value="10:60">Relaxed · 10 actions in 60 seconds</option>
+                    <option value="custom">Custom...</option>
+                  </select>
+                </div>
+                <div id="antinuke-custom-wrap" class="mod-row" style="display:none;">
+                  <div>
+                    <strong>Custom limit</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">2 to 25 actions, inside 5 to 300 seconds.</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <input type="number" id="cfg-antinuke-threshold" class="mod-input" min="2" max="25" value="5" style="max-width:80px;" oninput="markSettingsDirty(); refreshOverview()" />
+                    <span style="color:var(--muted); font-size:0.84rem;">actions in</span>
+                    <input type="number" id="cfg-antinuke-window" class="mod-input" min="5" max="300" value="30" style="max-width:90px;" oninput="markSettingsDirty(); refreshOverview()" />
+                    <span style="color:var(--muted); font-size:0.84rem;">seconds</span>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>🛡️ When the limit is hit</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Stripping is safest: it stops the damage and you can undo it with one button.</div>
+                  </div>
+                  <select id="cfg-antinuke-action" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="strip" selected>Strip all their roles + Quarantine (recommended)</option>
+                    <option value="ban">Ban them straight away</option>
+                    <option value="alert">Only alert me</option>
+                  </select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📣 Alert copy channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">You're always DMed. A copy with the same buttons goes here. Defaults to the Permissions log, then the Staff Review Channel.</div>
+                  </div>
+                  <select id="cfg-antinuke-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Permissions Log / Staff Review Channel</option></select>
+                </div>
+
+                <div class="verify-builder-grid" style="margin-top:14px;">
+                  <div>
+                    <label class="field-lbl">🤝 Trusted roles</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Never counted, and allowed to press the alert buttons. Keep this to co-owners. If an admin gets hacked, this list is what decides whether they're stopped.</div>
+                    <div id="antinuke-trusted-roles" class="newlock-role-list"></div>
+                  </div>
+                  <div>
+                    <label class="field-lbl">🧨 What counts as destructive</label>
+                    <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.84rem; color:var(--muted); line-height:1.7;">
+                      🗑️ Deleting a channel or role<br />
+                      🔨 Banning or 👢 kicking a member<br />
+                      ➕ Creating a channel · 🪝 creating a webhook<br />
+                      <span style="color:#f87171;">☢️ Giving @everyone Administrator or other dangerous permissions, or ✂️ pruning 5+ members, trips the shield on its own.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:14px; font-size:0.84rem; color:var(--muted);">
+                  <strong>The alert gives you four buttons:</strong> ♻️ <strong>Restore Roles</strong> (if it was planned), 🔒 <strong>Keep Stripped</strong>, 👢 <strong>Kick</strong> and 🔨 <strong>Ban</strong>, plus a list of every channel and role to rebuild.
+                  BaitBreaker needs <strong>View Audit Log</strong> and <strong>Manage Roles</strong>, and can only strip roles that sit below its own, so drag BaitBreaker's role to the top of your role list.
                 </div>
               </div>
             </div>

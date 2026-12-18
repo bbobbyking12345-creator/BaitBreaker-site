@@ -1071,6 +1071,16 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     document.getElementById("cfg-raidshield-raise").checked = cfg.raidshield_raise_verification !== false;
     setSelectOrAdd("cfg-raidshield-minutes", cfg.raidshield_lock_minutes || 10, function(v) { return v + " minutes"; });
     setRaidLimit(cfg.raidshield_joins || 10, cfg.raidshield_window || 20);
+    fillSelect("cfg-mod-log-chan", meta.channels || [], "#", cfg.mod_log_chan_id, "Use Members Log");
+    fillRoleChecklist("mod-roles", meta.roles || [], cfg.mod_role_ids);
+    document.getElementById("cfg-mod-enabled").checked = cfg.mod_enabled !== false;
+    document.getElementById("cfg-mod-dm").checked = cfg.mod_dm_users !== false;
+    document.getElementById("cfg-mod-timeout-at").value = cfg.mod_warn_timeout_at != null ? cfg.mod_warn_timeout_at : 3;
+    document.getElementById("cfg-mod-kick-at").value = cfg.mod_warn_kick_at != null ? cfg.mod_warn_kick_at : 5;
+    document.getElementById("cfg-mod-ban-at").value = cfg.mod_warn_ban_at != null ? cfg.mod_warn_ban_at : 0;
+    setSelectOrAdd("cfg-mod-timeout-minutes", cfg.mod_warn_timeout_minutes || 60, function(v) { return v + " minutes"; });
+    setSelectOrAdd("cfg-mod-expire-days", cfg.mod_warn_expire_days != null ? cfg.mod_warn_expire_days : 30, function(v) { return "after " + v + " days"; });
+    loadModCases(gid);
     fillSelect("cfg-banevade-alert-chan", meta.channels || [], "#", cfg.banevade_alert_chan_id, "Use Members Log / Staff Review Channel");
     document.getElementById("cfg-banevade-enabled").checked = Boolean(cfg.banevade_enabled);
     document.getElementById("cfg-banevade-action").value = ["alert", "quarantine", "ban"].indexOf(cfg.banevade_action) !== -1 ? cfg.banevade_action : "quarantine";
@@ -1235,6 +1245,53 @@ function readAntinukeLimit() {
   };
 }
 
+function readWarnStep(elId) {
+  return Math.max(0, Math.min(50, parseInt(document.getElementById(elId).value, 10) || 0));
+}
+
+const MOD_ACTION_ICONS = { warn: "⚠️", timeout: "⏳", untimeout: "⌛", kick: "👢", ban: "🔨", unban: "🕊️" };
+
+function fmtModLength(secs) {
+  secs = parseInt(secs, 10) || 0;
+  if (!secs) return "permanent";
+  const parts = [];
+  [["w", 604800], ["d", 86400], ["h", 3600], ["m", 60]].forEach(function(u) {
+    if (secs >= u[1]) { parts.push(Math.floor(secs / u[1]) + u[0]); secs %= u[1]; }
+  });
+  return parts.join(" ") || secs + "s";
+}
+
+async function loadModCases(gid) {
+  const box = document.getElementById("mod-cases");
+  const stats = document.getElementById("mod-case-stats");
+  if (!box) return;
+  box.innerHTML = '<div style="color:var(--muted); font-size:0.84rem;">Loading cases...</div>';
+  try {
+    const res = await fetch(API_BASE + "/api/modcases/" + gid, { headers: { Authorization: "Bearer " + currentToken } });
+    if (activeGuild !== gid) return;
+    if (!res.ok) throw new Error("load failed");
+    const data = await res.json();
+    const last = data.last_30_days || {};
+    stats.textContent = "Last 30 days: " + ["warn", "timeout", "kick", "ban"].map(function(a) { return (MOD_ACTION_ICONS[a] || "") + " " + (last[a] || 0); }).join("  ");
+    const cases = data.cases || [];
+    if (!cases.length) {
+      box.innerHTML = '<div style="background:#0c1018; border:1px dashed var(--border); border-radius:10px; padding:14px; color:var(--muted); font-size:0.84rem;">No cases yet. Try <code class="code-pill">/warn</code> in your server.</div>';
+      return;
+    }
+    box.innerHTML = cases.slice(0, 15).map(function(c) {
+      const len = (c.action === "ban" || c.action === "timeout") ? ' <span style="color:var(--muted);">(' + esc(fmtModLength(c.duration_seconds)) + ')</span>' : "";
+      const src = c.source === "discord" ? ' <span class="st-badge st-dismissed" style="font-size:0.62rem;">via Discord</span>' : (c.source === "baitbreaker-auto" ? ' <span class="st-badge st-dismissed" style="font-size:0.62rem;">auto</span>' : "");
+      const cleared = c.active ? "" : ' <span style="color:var(--muted); text-decoration:line-through;">cleared</span>';
+      return '<div style="display:flex; gap:10px; align-items:flex-start; background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:9px 12px; font-size:0.84rem;">' +
+        '<code class="code-pill" style="flex-shrink:0;">#' + esc(c.case_number) + '</code>' +
+        '<div style="flex:1; min-width:0;"><div><strong>' + (MOD_ACTION_ICONS[c.action] || "•") + " " + esc(c.action) + '</strong>' + len + ' · ' + esc(c.user_name || c.user_id) + src + cleared + '</div>' +
+        '<div style="color:var(--muted); font-size:0.78rem; overflow:hidden; text-overflow:ellipsis;">' + esc(c.reason || "No reason") + ' · by ' + esc(c.mod_name || "Discord") + ' · ' + esc(fmtDate(c.created_at)) + '</div></div></div>';
+    }).join("");
+  } catch (e) {
+    box.innerHTML = '<div style="color:#f87171; font-size:0.84rem;">Couldn\'t load cases.</div>';
+  }
+}
+
 function setSelectOrAdd(elId, value, labelFn) {
   const sel = document.getElementById(elId);
   const v = String(value);
@@ -1352,7 +1409,8 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-botwatch-enabled").checked, label: "Bot Watchlist", sec: "botwatch" },
     { ok: document.getElementById("cfg-antinuke-enabled").checked, label: "Anti-Nuke Shield", sec: "antinuke" },
     { ok: document.getElementById("cfg-raidshield-enabled").checked, label: "Raid Shield", sec: "raidshield" },
-    { ok: document.getElementById("cfg-banevade-enabled").checked, label: "Ban Evasion Detector", sec: "banevade" }
+    { ok: document.getElementById("cfg-banevade-enabled").checked, label: "Ban Evasion Detector", sec: "banevade" },
+    { ok: document.getElementById("cfg-mod-enabled").checked, label: "Moderation Commands", sec: "moderation" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
   const pct = Math.round((active / checks.length) * 100);
@@ -1404,6 +1462,14 @@ function refreshOverview() {
     const sens = document.getElementById("cfg-banevade-sensitivity").value;
     bePill.className = banevadeOn ? "st-badge st-approved" : "st-badge st-dismissed";
     bePill.textContent = banevadeOn ? "● Watching · " + sens.charAt(0).toUpperCase() + sens.slice(1) : "Disabled";
+  }
+  const modOn = document.getElementById("cfg-mod-enabled").checked;
+  document.getElementById("dot-moderation").className = modOn ? "dot-on" : "dot-off";
+  const modPill = document.getElementById("moderation-status-pill");
+  if (modPill) {
+    const nRoles = readRoleChecklist("mod-roles").split(",").filter(Boolean).length;
+    modPill.className = modOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    modPill.textContent = modOn ? "● On · " + (nRoles ? nRoles + " mod role(s)" : "admins only") : "Disabled";
   }
   const nlPill = document.getElementById("newlock-status-pill");
   if (nlPill) {
@@ -1502,7 +1568,16 @@ async function saveServerConfig() {
     banevade_enabled: document.getElementById("cfg-banevade-enabled").checked,
     banevade_action: document.getElementById("cfg-banevade-action").value,
     banevade_sensitivity: document.getElementById("cfg-banevade-sensitivity").value,
-    banevade_alert_chan_id: document.getElementById("cfg-banevade-alert-chan").value
+    banevade_alert_chan_id: document.getElementById("cfg-banevade-alert-chan").value,
+    mod_enabled: document.getElementById("cfg-mod-enabled").checked,
+    mod_role_ids: readRoleChecklist("mod-roles"),
+    mod_log_chan_id: document.getElementById("cfg-mod-log-chan").value,
+    mod_dm_users: document.getElementById("cfg-mod-dm").checked,
+    mod_warn_timeout_at: readWarnStep("cfg-mod-timeout-at"),
+    mod_warn_timeout_minutes: parseInt(document.getElementById("cfg-mod-timeout-minutes").value, 10) || 60,
+    mod_warn_kick_at: readWarnStep("cfg-mod-kick-at"),
+    mod_warn_ban_at: readWarnStep("cfg-mod-ban-at"),
+    mod_warn_expire_days: parseInt(document.getElementById("cfg-mod-expire-days").value, 10) || 0
   };
 
   try {

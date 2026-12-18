@@ -2907,6 +2907,7 @@ async function previewPresetCode() {
       PS_PARTS.map(function(p) {
         return '<label class="ps-part"><input type="checkbox" class="ps-part-cb" value="' + p.key + '" checked /><div><strong>' + esc(p.label) + '</strong><div style="font-size:0.76rem; color:var(--muted);">' + esc(p.hint(data.summary)) + '</div></div></label>';
       }).join("") +
+      '<label class="ps-part" style="margin-top:10px; border-style:dashed;"><input type="checkbox" id="ps-create-missing" checked /><div><strong>🧱 Create missing channels &amp; roles</strong><div style="font-size:0.76rem; color:var(--muted);">If this server has no channel or role with the same name, BaitBreaker creates it. New channels are hidden from @everyone; new roles have no permissions.</div></div></label>' +
       '<button id="ps-import-btn" class="btn btn-danger" style="margin-top:10px;" onclick="importPresetCode()">📥 Import Into This Server</button>' +
       '<div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">A save point is made first, so you can undo the import from Overview &amp; Readiness.</div>';
   } catch (e) {
@@ -2934,7 +2935,7 @@ async function importPresetCode() {
   statusEl.textContent = "⏳ Importing settings...";
   try {
     const res = await fetch(API_BASE + "/api/presets/import/" + activeGuild, {
-      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ code: psPreview.code, parts: parts })
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ code: psPreview.code, parts: parts, create_missing: Boolean(document.getElementById("ps-create-missing") && document.getElementById("ps-create-missing").checked) })
     });
     const data = await res.json().catch(function() { return {}; });
     if (!res.ok) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ " + (data.detail || "Import failed."); if (btn) btn.disabled = false; return; }
@@ -2942,11 +2943,18 @@ async function importPresetCode() {
     await refreshWorkspaceMetaAndConfig(gid);
     document.getElementById("ps-preview").style.display = "none";
     const unmatched = data.unmatched || [];
+    const changes = data.changes || [];
+    const created = data.created || [];
+    const failed = data.create_failed || [];
+    const list = function(items) { return '<ul class="ps-unmatched">' + items.map(function(u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul>"; };
     statusEl.style.color = "#34d399";
     statusEl.innerHTML = "✅ Imported <strong>" + esc(data.name) + "</strong>." +
-      (unmatched.length
-        ? '<div style="color:#fbbf24; margin-top:6px;">These have no channel or role with the same name here, so they were left empty. Set them on the matching pages:</div><ul class="ps-unmatched">' + unmatched.map(function(u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul>"
-        : " Every channel and role matched.");
+      (changes.length
+        ? '<div style="color:#e2e8f0; margin-top:6px;">What changed on this server:</div>' + list(changes)
+        : '<div style="color:#fbbf24; margin-top:6px;">Nothing changed: this server already had the same settings for the parts you picked.</div>') +
+      (created.length ? '<div style="color:#e2e8f0; margin-top:6px;">Created in Discord:</div>' + list(created) : '') +
+      (failed.length ? '<div style="color:#f87171; margin-top:6px;">Couldn\'t create these (BaitBreaker needs Manage Channels and Manage Roles):</div>' + list(failed) : '') +
+      (unmatched.length ? '<div style="color:#fbbf24; margin-top:6px;">Left empty, set these on their pages:</div>' + list(unmatched) : '');
     setSettingsSynced("✅ Preset imported");
   } catch (e) {
     statusEl.style.color = "#f87171";

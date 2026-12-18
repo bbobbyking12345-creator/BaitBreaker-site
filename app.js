@@ -236,9 +236,16 @@ function loginWithDiscord() {
   } else {
     sessionStorage.removeItem("bb_pending_ticket");
   }
+  // Random one-time value Discord echoes back, so a link from someone else
+  // can't silently log this browser into *their* account.
+  const stateBytes = new Uint8Array(16);
+  crypto.getRandomValues(stateBytes);
+  const oauthState = Array.from(stateBytes, function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+  sessionStorage.setItem("bb_oauth_state", oauthState);
   const url = DISCORD_BASE + "/oauth2/authorize?client_id=" + CLIENT_ID +
     "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
-    "&response_type=token&scope=" + encodeURIComponent("identify guilds");
+    "&response_type=token&scope=" + encodeURIComponent("identify guilds") +
+    "&state=" + oauthState;
   window.location.assign(url);
 }
 
@@ -382,7 +389,7 @@ async function loadPublicStats() {
     if (data.servers && data.servers.length) {
       const pillsHtml = data.servers.map(function(s) {
         const initials = esc(s.name.slice(0, 2).toUpperCase());
-        const img = s.icon ? '<img src="' + esc(s.icon) + '" alt="" onerror="this.outerHTML=\'<div class=srv-pill-fb>' + initials + '</div>\'" />' : '<div class="srv-pill-fb">' + initials + '</div>';
+        const img = s.icon ? '<img src="' + esc(s.icon) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'srv-pill-fb\',textContent:this.dataset.fb}))" data-fb="' + initials + '" />' : '<div class="srv-pill-fb">' + initials + '</div>';
         return '<div class="srv-pill">' + img + '<div><div style="font-weight:750;font-size:0.86rem;">' + esc(s.name) + '</div><div style="font-size:0.74rem;color:#34d399;">👥 ' + s.members.toLocaleString() + ' members</div></div></div>';
       }).join("");
       document.getElementById("pub-marquee-track").innerHTML = pillsHtml + pillsHtml;
@@ -436,6 +443,15 @@ async function initAuth() {
 
   const rawHash = window.location.hash || "";
   const hashParams = new URLSearchParams(rawHash.slice(1));
+  if (hashParams.get("access_token")) {
+    const expectedState = sessionStorage.getItem("bb_oauth_state");
+    sessionStorage.removeItem("bb_oauth_state");
+    if (!expectedState || hashParams.get("state") !== expectedState) {
+      // Not a login this browser started: ignore the token in the link.
+      hashParams.delete("access_token");
+      history.replaceState(null, "", window.location.pathname);
+    }
+  }
   let token = hashParams.get("access_token") || localStorage.getItem("bb_token");
 
   let pendingTicket = "";

@@ -1118,3 +1118,4 @@ footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--mute
   .tk-templates { justify-content: flex-start; }
   #tk-editor > div:first-child { flex-direction: column; align-items: flex-start !important; }
 }
+.tk-role-pill.is-evidence { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }

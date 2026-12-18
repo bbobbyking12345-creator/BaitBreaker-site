@@ -1030,6 +1030,7 @@
 
   <main id="tab-reviewer" class="page-view">
     <div class="container">
+      <div id="rev-access" class="access-card" role="status" aria-live="polite"></div>
       <div class="tw-welcome" id="tw-welcome">
         <div class="tw-welcome-main">
           <img id="tw-avatar" class="tw-avatar" src="logo.png" alt="" />
@@ -1339,6 +1340,7 @@
         <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
       <div id="dash-unlocked" style="display:none;">
+        <div id="dash-access" class="access-card" role="status" aria-live="polite" style="display:none;"></div>
         <div id="view-servers">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div><div style="font-size:0.78rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">DASHBOARD</div><h2 style="font-size:1.75rem; font-weight:850;">MY SERVERS</h2><p style="color:var(--muted); font-size:0.9rem;">Servers you own or where you have Manage Server permissions.</p></div>

@@ -6,6 +6,9 @@ const API_BASE = ["https://", "baitbreaker-api.", "onrender", ".com"].join("");
 
 let currentToken = null;
 let currentUserMe = null;
+let currentIsOwner = false;
+let currentIsRev = false;
+let manageableGuildIds = new Set();
 let activeGuild = null;
 let reviewerTeam = [];
 let activeTicketRef = null;
@@ -191,6 +194,37 @@ function toggleOwnerAnnouncer() {
   openReviewerTab("owner");
 }
 
+// Fills an access gate card. Text is set with textContent; buttons get real listeners.
+function renderAccessCard(el, opts) {
+  if (!el) return;
+  el.classList.toggle("is-denied", Boolean(opts.denied));
+  el.textContent = "";
+  const icon = document.createElement("div");
+  icon.className = "access-card-icon";
+  icon.textContent = opts.icon || "🔒";
+  const h = document.createElement("h3");
+  h.textContent = opts.title || "";
+  const p = document.createElement("p");
+  p.textContent = opts.text || "";
+  el.append(icon, h, p);
+  const actions = opts.actions || [];
+  if (actions.length) {
+    const row = document.createElement("div");
+    row.className = "access-card-actions";
+    actions.forEach(function(a) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn " + (a.primary ? "btn-primary" : "btn-ghost");
+      b.textContent = a.label;
+      b.addEventListener("click", a.onClick);
+      row.appendChild(b);
+    });
+    el.appendChild(row);
+  }
+}
+
+const ACCESS_LOGIN_ACTION = { label: "Login with Discord", primary: true, onClick: function() { loginWithDiscord(); } };
+
 function switchTab(tabId) {
   document.querySelectorAll(".top-tab").forEach(function(b) {
     b.classList.toggle("active", b.dataset.tab === tabId);
@@ -245,6 +279,10 @@ function loginWithDiscord() {
 }
 
 function logoutDiscord() {
+  currentToken = null;
+  currentIsOwner = false;
+  currentIsRev = false;
+  manageableGuildIds = new Set();
   localStorage.removeItem("bb_token");
   sessionStorage.removeItem("bb_pending_ticket");
   window.location.hash = "";
@@ -470,6 +508,12 @@ async function initAuth() {
   }
 
   if (!token) {
+    if (rawHash === "#reviewer") {
+      // baitnet.js (which defines openReviewerTab) loads after this file.
+      const showReviewerGate = function() { openReviewerTab("analytics"); };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showReviewerGate);
+      else showReviewerGate();
+    }
     if (pendingTicket) {
       sessionStorage.setItem("bb_pending_ticket", pendingTicket);
       switchTab("mytickets");
@@ -559,8 +603,11 @@ async function initAuth() {
     }
     const botSet = new Set(botIds);
 
-    const isOwner = Boolean(currentUserMe && (currentUserMe.is_owner || String(user.id) === "928841219730182184"));
+    // These only decide what the site shows; the API checks every request again.
+    const isOwner = Boolean(currentUserMe && currentUserMe.is_owner);
     const isRev = Boolean(isOwner || (currentUserMe && currentUserMe.is_reviewer));
+    currentIsOwner = isOwner;
+    currentIsRev = isRev;
 
     attachProfileDropdown(isRev, isOwner);
     if (isRev) {
@@ -582,6 +629,7 @@ async function initAuth() {
       return (botSet.has(b.id) ? 1 : 0) - (botSet.has(a.id) ? 1 : 0);
     });
 
+    manageableGuildIds = new Set(adminGuilds.map(function(g) { return String(g.id); }));
     renderServersGrid(adminGuilds, botSet);
     document.getElementById("dash-locked").style.display = "none";
     document.getElementById("dash-unlocked").style.display = "block";
@@ -597,6 +645,8 @@ async function initAuth() {
         switchTab("mytickets");
       }
       openTicketModal(pendingTicket);
+    } else if ((window.location.hash || "") === "#reviewer") {
+      openReviewerTab("analytics");
     } else if (document.getElementById("tab-mytickets").classList.contains("active")) {
       loadMyTickets();
     }
@@ -630,7 +680,26 @@ function renderServersGrid(guilds, botSet) {
   }).join("");
 }
 
+function denyWorkspace(opts) {
+  activeGuild = null;
+  latestAuditData = null;
+  latestPresetOpts = null;
+  document.getElementById("view-workspace").style.display = "none";
+  document.getElementById("view-servers").style.display = "none";
+  const card = document.getElementById("dash-access");
+  card.style.display = "block";
+  renderAccessCard(card, Object.assign({
+    denied: true,
+    icon: "⛔",
+    title: "Access Denied",
+    text: "You need to own this server or have Manage Server / Administrator permission in it to view its settings.",
+    actions: [{ label: "← Back to my servers", primary: true, onClick: backToServers }]
+  }, opts || {}));
+}
+
 function backToServers() {
+  const card = document.getElementById("dash-access");
+  if (card) card.style.display = "none";
   activeGuild = null;
   latestAuditData = null;
   latestPresetOpts = null;
@@ -901,14 +970,35 @@ async function exportServerLogs(format) {
   }
 }
 
-async function refreshWorkspaceMetaAndConfig(gid) {
+// Loads a server's channels, roles and settings. Returns false, without filling the
+// form, if the API refuses access or the settings didn't load (so Save can't write
+// defaults over real settings). onAllowed runs once access is confirmed.
+async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
   try {
     const [metaRes, cfgRes] = await Promise.all([
       fetch(API_BASE + "/api/guild-meta/" + gid, { headers: { Authorization: "Bearer " + currentToken } }),
       fetch(API_BASE + "/api/config/" + gid, { headers: { Authorization: "Bearer " + currentToken } })
     ]);
+    if (activeGuild !== gid) return false;
+    if (metaRes.status === 401 || cfgRes.status === 401) {
+      denyWorkspace({ icon: "🔒", title: "Session expired", text: "Your Discord login has expired. Log in again to manage this server.", actions: [ACCESS_LOGIN_ACTION] });
+      return false;
+    }
+    if (metaRes.status === 403 || cfgRes.status === 403) {
+      denyWorkspace();
+      return false;
+    }
+    if (!cfgRes.ok) {
+      if (onAllowed) {
+        denyWorkspace({ icon: "⚠️", title: "Couldn't load this server", text: "The server's settings didn't load, so nothing is shown to avoid saving over them. Try again in a moment.", denied: false });
+      } else {
+        document.getElementById("save-msg").textContent = "⚠️ Could not reload server settings.";
+      }
+      return false;
+    }
+    if (onAllowed && !onAllowed()) return false;
     const meta = metaRes.ok ? await metaRes.json() : { channels: [], roles: [] };
-    const cfg = cfgRes.ok ? await cfgRes.json() : {};
+    const cfg = await cfgRes.json();
 
     fillSelect("cfg-review-chan", meta.channels || [], "#", cfg.review_chan_id);
     fillSelect("cfg-welcome-chan", meta.channels || [], "#", cfg.welcome_chan_id);
@@ -963,12 +1053,28 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     updateVerifyPreview();
     refreshOverview();
     await Promise.all([loadTicketSystem(gid, meta), loadAlertWords(gid, meta), loadRollbackHistory(gid)]);
+    return true;
   } catch (e) {
-    document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
+    if (onAllowed && activeGuild === gid && document.getElementById("view-workspace").style.display === "none") {
+      denyWorkspace({ icon: "⚠️", title: "Couldn't open this server", text: "Could not reach the BaitBreaker API. Try again in a moment.", denied: false });
+    } else {
+      document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
+    }
+    return false;
   }
 }
 
 async function openWorkspace(gid, name, iconUrl) {
+  gid = String(gid || "");
+  if (!currentToken) {
+    switchTab("dashboard");
+    return;
+  }
+  // Only servers from the user's own list can be opened. The API checks again on every call.
+  if (!manageableGuildIds.has(gid) && !currentIsOwner) {
+    denyWorkspace();
+    return;
+  }
   activeGuild = gid;
   latestAuditData = null;
   latestPresetOpts = null;
@@ -983,14 +1089,23 @@ async function openWorkspace(gid, name, iconUrl) {
   const digestStatusEl = document.getElementById("digest-test-status");
   if (digestStatusEl) digestStatusEl.textContent = "";
 
-  document.getElementById("sb-name").textContent = name;
-  document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
+  // Keep the workspace hidden until the API confirms this user may see this server.
+  const card = document.getElementById("dash-access");
   document.getElementById("view-servers").style.display = "none";
-  document.getElementById("view-workspace").style.display = "grid";
-  document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
-  openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
+  document.getElementById("view-workspace").style.display = "none";
+  card.style.display = "block";
+  renderAccessCard(card, { icon: "⏳", title: "Checking access…", text: "Confirming your permissions for " + name + "." });
 
-  await refreshWorkspaceMetaAndConfig(gid);
+  await refreshWorkspaceMetaAndConfig(gid, function() {
+    if (activeGuild !== gid) return false;
+    card.style.display = "none";
+    document.getElementById("sb-name").textContent = name;
+    document.getElementById("sb-icon").innerHTML = iconUrl ? '<img src="' + esc(iconUrl) + '" alt="" />' : esc(name.slice(0, 2).toUpperCase());
+    document.getElementById("view-workspace").style.display = "grid";
+    document.getElementById("save-msg").textContent = "⏳ Loading server channels, roles & config...";
+    openSection("overview", document.querySelector('.sb-item[data-sec="overview"]'));
+    return true;
+  });
 }
 
 function fillSelect(elId, items, prefix, selectedVal, defaultLabel) {

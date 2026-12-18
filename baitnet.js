@@ -799,11 +799,28 @@ async function openScammerProfile(profileRef) {
     const url = safeUrl(a.profile_url);
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#0d121d;border-radius:8px;font-size:0.83rem;"><div><strong style="color:#93c5fd;">[' + esc(a.platform.toUpperCase()) + ']</strong> <code class="code-pill">' + esc(a.account_id) + '</code> ' + (a.account_name ? '(' + esc(a.account_name) + ')' : '') + (url ? ' <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:#60a5fa;">↗</a>' : '') + '</div><button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;min-height:24px;color:#f87171;" onclick="removeProfileLinkedAccount(' + p.id + ', ' + a.id + ')">✕</button></div>';
   }).join("") : '<div style="color:var(--muted);font-size:0.82rem;">No linked accounts attached yet.</div>';
+  renderServerBans(p.server_bans);
   const evBox = document.getElementById("pm-evidence");
   evBox.innerHTML = renderEvidenceCards(p.evidence);
   loadProtectedEvidenceImages(evBox, "/api/profile-evidence/", p.evidence);
   document.getElementById("pm-actions").innerHTML = '<button type="button" class="btn btn-primary btn-sm" onclick="focusGraphProfile(' + p.id + ')">🕸️ View in BaitNet Scam Graph</button>' + (p.status === "active" ? '<button type="button" class="btn btn-success btn-sm" onclick="unblacklistFromProfile(\'' + esc(p.primary_key) + '\')">✅ Unblacklist Profile</button>' : '<div style="color:var(--muted);font-size:0.83rem;">Profile removed.</div>');
   document.getElementById("pm-audit").innerHTML = (p.audit_history && p.audit_history.length) ? p.audit_history.map(function(a) { return '<div style="padding:7px 9px;background:#0d121d;border-radius:8px;font-size:0.78rem;"><div><strong>' + esc(a.action) + '</strong> by ' + esc(a.actor_name) + '</div><div style="color:var(--muted);font-size:0.72rem;">' + esc(fmtDate(a.created_at)) + '</div></div>'; }).join("") : '<div style="color:var(--muted);font-size:0.82rem;">No audit events recorded.</div>';
+}
+
+function renderServerBans(sb) {
+  const box = document.getElementById("pm-server-bans");
+  const counts = document.getElementById("pm-sb-counts");
+  if (!box) return;
+  sb = sb || { bans: [], warns: 0, timeouts: 0, kicks: 0 };
+  counts.textContent = "Also: ⚠️ " + (sb.warns || 0) + " warns · ⏳ " + (sb.timeouts || 0) + " timeouts · 👢 " + (sb.kicks || 0) + " kicks";
+  if (!sb.bans || !sb.bans.length) {
+    box.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">Not banned in any BaitBreaker server on record.</div>';
+    return;
+  }
+  box.innerHTML = '<div style="font-size:0.84rem; font-weight:750; color:#fecaca;">Banned in ' + sb.bans.length + ' server' + (sb.bans.length === 1 ? "" : "s") + '</div>' + sb.bans.map(function(b) {
+    const temp = b.expires_at ? ' <span class="st-badge st-dismissed" style="font-size:0.62rem;">until ' + esc(fmtDate(b.expires_at)) + '</span>' : "";
+    return '<div style="padding:8px 10px;background:#0d121d;border-radius:8px;font-size:0.82rem;"><div><strong>' + esc(b.guild_name) + '</strong> <code class="code-pill">' + esc(b.guild_id) + '</code>' + temp + '</div><div style="color:var(--muted);font-size:0.76rem;">' + esc(b.reason || "No reason") + ' · by ' + esc(b.mod_name || "unknown") + ' · ' + esc(fmtDate(b.created_at)) + '</div></div>';
+  }).join("");
 }
 
 async function addProfileLinkedAccount() {

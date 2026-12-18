@@ -1528,6 +1528,8 @@
               <button class="sb-item" data-sec="botwatch" onclick="openSection('botwatch', this)"><span>🤖 Bot Watchlist</span><span id="dot-botwatch" class="dot-on"></span></button>
               <button class="sb-item" data-sec="antinuke" onclick="openSection('antinuke', this)"><span>☢️ Anti-Nuke Shield</span><span id="dot-antinuke" class="dot-off"></span></button>
               <button class="sb-item" data-sec="alertwords" onclick="openSection('alertwords', this)"><span>⚠️ Custom Alert Words</span><span id="dot-alertwords" class="dot-off"></span></button>
+              <div class="sb-cat">Moderation</div>
+              <button class="sb-item" data-sec="moderation" onclick="openSection('moderation', this)"><span>⚖️ Moderation Commands</span><span id="dot-moderation" class="dot-on"></span></button>
               <div class="sb-cat">Community</div>
               <button class="sb-item" data-sec="tickets" onclick="openSection('tickets', this)"><span>🎟️ Ticket System</span><span id="dot-tickets" class="dot-off"></span></button>
               <div class="sb-cat">Server Settings</div>
@@ -2668,6 +2670,73 @@
               </div>
             </div>
 
+            <!-- SECTION: MODERATION COMMANDS -->
+            <div id="sec-moderation" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(245,158,11,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#fbbf24; letter-spacing:0.08em;">ADVANCED MODERATION</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">⚖️ Moderation Commands</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Your staff get <code class="code-pill">/warn</code> <code class="code-pill">/timeout</code> <code class="code-pill">/kick</code> <code class="code-pill">/ban</code> <code class="code-pill">/unban</code> <code class="code-pill">/warnings</code> <code class="code-pill">/modlogs</code>. Every action gets a case number, a DM to the member and a post in your mod log. Warnings can escalate on their own, bans can be temporary, and bans done through Discord directly are recorded too.</p>
+                  </div>
+                  <span id="moderation-status-pill" class="st-badge st-approved">● On</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable moderation commands</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">The owner and admins can always use them. Pick extra moderator roles below.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-mod-enabled" checked onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="verify-builder-grid" style="margin-bottom:12px;">
+                  <div>
+                    <label class="field-lbl">🧑‍⚖️ Moderator roles</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Members with any of these roles can use the commands. Nobody can act on someone with a higher role than their own.</div>
+                    <div id="mod-roles" class="newlock-role-list"></div>
+                  </div>
+                  <div>
+                    <label class="field-lbl">📈 Warning escalation</label>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">What happens automatically after enough active warnings. 0 turns a step off.</div>
+                    <div class="mod-esc" style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:12px; display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; font-size:0.86rem;">
+                      <span>⏳ Time out at</span><span><input type="number" id="cfg-mod-timeout-at" class="mod-input" min="0" max="50" value="3" style="max-width:70px;" oninput="markSettingsDirty(); refreshOverview()" /> warnings, for <select id="cfg-mod-timeout-minutes" class="mod-select" style="max-width:130px; display:inline-block;" onchange="markSettingsDirty()"><option value="10">10 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">1 day</option><option value="10080">1 week</option></select></span>
+                      <span>👢 Kick at</span><span><input type="number" id="cfg-mod-kick-at" class="mod-input" min="0" max="50" value="5" style="max-width:70px;" oninput="markSettingsDirty(); refreshOverview()" /> warnings</span>
+                      <span>🔨 Ban at</span><span><input type="number" id="cfg-mod-ban-at" class="mod-input" min="0" max="50" value="0" style="max-width:70px;" oninput="markSettingsDirty(); refreshOverview()" /> warnings</span>
+                      <span>🗓️ Warnings expire</span><span><select id="cfg-mod-expire-days" class="mod-select" style="max-width:150px; display:inline-block;" onchange="markSettingsDirty()"><option value="7">after 7 days</option><option value="30" selected>after 30 days</option><option value="90">after 90 days</option><option value="0">never</option></select></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mod-row">
+                  <div>
+                    <strong>📜 Mod log channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Every case is posted here. Defaults to the Members log.</div>
+                  </div>
+                  <select id="cfg-mod-log-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log</option></select>
+                </div>
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>✉️ DM members when they're punished</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Tells them what happened, why, for how long, and the case number.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-mod-dm" checked onchange="markSettingsDirty()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div style="margin-top:16px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                    <label class="field-lbl" style="margin:0;">🗂️ Recent cases</label>
+                    <div id="mod-case-stats" style="font-size:0.8rem; color:var(--muted);"></div>
+                  </div>
+                  <div id="mod-cases" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- SECTION: CUSTOM ALERT WORDS -->
             <div id="sec-alertwords" class="ws-sec" style="display:none;">
               <div class="panel-card" style="border-color:rgba(245,158,11,0.4);">
@@ -2999,6 +3068,7 @@
       <div class="detail-2col">
         <div>
           <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📋 Blacklist Record &amp; Offenses</div><div id="pm-record" style="font-size:0.87rem; overflow-wrap:anywhere;"></div></div>
+          <div style="background:#140a0d; border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;"><div style="font-size:0.78rem; font-weight:800; color:#f87171; text-transform:uppercase;">🔒 Server Bans (Threat Team Only)</div><div id="pm-sb-counts" style="font-size:0.74rem; color:var(--muted);"></div></div><div id="pm-server-bans" style="display:flex; flex-direction:column; gap:7px;"></div></div>
           <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔗 Linked Accounts on This Profile</div><div id="pm-accounts" style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;"></div><div style="border-top:1px solid var(--border); padding-top:10px;"><div style="font-size:0.78rem; font-weight:750; color:#cbd5e1; margin-bottom:6px;">+ Attach Another Account (No Duplicate Profiles)</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><select id="pm-add-plat" class="mod-select" style="min-width:120px; flex:1;"><option value="roblox">Roblox</option><option value="steam">Steam</option><option value="fivem">FiveM</option><option value="valorant">Valorant</option><option value="discord">Discord</option><option value="other">Other</option></select><input type="text" id="pm-add-id" class="mod-input" style="flex:1.5;" placeholder="Account ID / Riot#TAG..." /><input type="text" id="pm-add-name" class="mod-input" style="flex:1;" placeholder="Optional username" /><button class="btn btn-primary btn-sm" onclick="addProfileLinkedAccount()">+ Attach</button></div><div id="pm-add-msg" style="font-size:0.8rem; margin-top:6px;"></div></div></div>
           <div style="background:#080b11; border:1px solid var(--border); border-radius:12px; padding:14px;"><div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🔒 Attached Evidence</div><div id="pm-evidence" class="ev-grid" style="margin-bottom:12px;"></div><div style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><input type="text" id="pm-ev-link" class="mod-input" style="flex:1;" placeholder="Add evidence link or note..." /><button class="btn btn-ghost btn-sm" onclick="document.getElementById('pm-ev-files').click()">📸 Images</button><input type="file" id="pm-ev-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="uploadProfileEvidence()" /><button class="btn btn-primary btn-sm" onclick="uploadProfileEvidence()">Add Evidence</button></div></div>
         </div>

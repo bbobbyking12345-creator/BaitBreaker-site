@@ -1410,3 +1410,5 @@ footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--mute
   .hb-rules, .hb-share-grid, .hb-replies, .hb-score { grid-template-columns: 1fr; }
 }
 .tw-nav .rev-subtab { white-space: nowrap; } .tw-nav .tw-new { padding: 1px 5px; font-size: 0.6rem; }
+.hb-read-badge { display: inline-flex; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+.hb-read-badge.is-read { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }

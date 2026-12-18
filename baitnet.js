@@ -224,6 +224,8 @@ function renderTeamWelcome(user, isOwner) {
   document.getElementById("tw-welcome").classList.toggle("is-owner", twIsOwner);
   document.getElementById("tw-nav-owner").style.display = twIsOwner ? "" : "none";
   refreshHandbookReminder();
+  loadMyHandbookAck();
+  loadHandbookTeamAcks();
 }
 
 function twMyId() { return currentUserMe ? String(currentUserMe.id) : ""; }
@@ -238,6 +240,14 @@ async function refreshTeamQueueCounts() {
   document.getElementById("tw-nav-queue").textContent = open > 0 ? String(open) : "";
 }
 
+function hbRosterBadge(id) {
+  if (!twIsOwner || !hbTeamAcks) return "";
+  const d = hbTeamAcks[String(id)];
+  return d
+    ? '<span class="hb-read-badge is-read" title="Confirmed the rules on ' + esc(new Date(d).toLocaleDateString()) + '">✅ Read rules</span>'
+    : '<span class="hb-read-badge">⏳ Not read yet</span>';
+}
+
 function renderTeamRoster(workload) {
   twLastWorkload = workload || [];
   const box = document.getElementById("tw-team-roster");
@@ -245,14 +255,19 @@ function renderTeamRoster(workload) {
   const byId = {};
   (workload || []).forEach(function(w) { byId[String(w.reviewer_id)] = w; });
   if (!reviewerTeam.length) { box.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">No team members found.</div>'; return; }
-  document.getElementById("tw-team-count").textContent = reviewerTeam.length + (reviewerTeam.length === 1 ? " member" : " members");
+  let countText = reviewerTeam.length + (reviewerTeam.length === 1 ? " member" : " members");
+  if (twIsOwner && hbTeamAcks) {
+    const readCount = reviewerTeam.filter(function(m) { return hbTeamAcks[String(m.id)]; }).length;
+    countText += " · " + readCount + " of " + reviewerTeam.length + " have read the rules";
+  }
+  document.getElementById("tw-team-count").textContent = countText;
   box.innerHTML = reviewerTeam.map(function(m) {
     const w = byId[String(m.id)] || { open_assigned: 0, approved: 0, dismissed: 0, messages_sent: 0 };
     const role = m.is_owner ? TW_ROLES.owner : TW_ROLES.reviewer;
     const isMe = String(m.id) === twMyId();
     return '<div class="tw-member' + (isMe ? ' is-me' : '') + '"><img src="' + esc(m.avatar || "logo.png") + '" alt="" />' +
       '<div style="min-width:0;"><div class="tw-member-name">' + esc(m.name) + (isMe ? ' <span style="color:var(--muted); font-weight:650;">(you)</span>' : '') + '</div>' +
-      '<div class="tw-member-meta"><span class="tw-role ' + role.cls + '">' + role.badge + '</span></div>' +
+      '<div class="tw-member-meta"><span class="tw-role ' + role.cls + '">' + role.badge + '</span>' + hbRosterBadge(m.id) + '</div>' +
       '<div class="tw-member-stats"><span><strong>' + w.open_assigned + '</strong> open</span><span style="color:#34d399;"><strong>' + (w.approved || 0) + '</strong> approved</span><span><strong>' + (w.dismissed || 0) + '</strong> dismissed</span><span style="color:#a5b4fc;"><strong>' + (w.messages_sent || 0) + '</strong> msgs</span></div></div></div>';
   }).join("");
 }
@@ -287,14 +302,36 @@ function switchRevSub(sub) {
   else refreshHandbookReminder();
 }
 
-function hbAckKey() { return "bb_handbook_ack_v1_" + twMyId(); }
+const HANDBOOK_VERSION = "v1";
+let hbMyAck = null;
+let hbAckLoaded = false;
+let hbTeamAcks = null;
 
-function hbAckDate() {
-  try { return localStorage.getItem(hbAckKey()); } catch (e) { return null; }
+function hbAckDate() { return hbMyAck; }
+
+async function loadMyHandbookAck() {
+  if (!currentToken) return;
+  const res = await fetch(API_BASE + "/api/reviewer/handbook", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+  if (res && res.ok) {
+    const d = await res.json().catch(() => ({}));
+    hbMyAck = (d.acked_at && d.version === HANDBOOK_VERSION) ? d.acked_at : null;
+    hbAckLoaded = true;
+  }
+  renderHandbookAck();
+}
+
+async function loadHandbookTeamAcks() {
+  if (!currentToken || !twIsOwner) return;
+  const res = await fetch(API_BASE + "/api/reviewer/handbook/acks", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+  if (!res || !res.ok) return;
+  const rows = await res.json().catch(() => []);
+  hbTeamAcks = {};
+  rows.forEach(function(r) { if (r.version === HANDBOOK_VERSION) hbTeamAcks[String(r.user_id)] = r.acked_at; });
+  renderTeamRoster(twLastWorkload);
 }
 
 function refreshHandbookReminder() {
-  const acked = Boolean(hbAckDate());
+  const acked = Boolean(hbAckDate()) || !hbAckLoaded;
   const rem = document.getElementById("hb-reminder");
   const onHandbook = document.getElementById("rev-sub-handbook").style.display !== "none";
   if (rem) rem.style.display = (acked || onHandbook) ? "none" : "flex";
@@ -302,19 +339,33 @@ function refreshHandbookReminder() {
   if (tag) tag.style.display = acked ? "none" : "";
 }
 
-function renderHandbookAck() {
+function renderHandbookAck(errorText) {
   const box = document.getElementById("hb-ack-box");
   if (!box) return;
   const d = hbAckDate();
   box.innerHTML = d
     ? '<span class="hb-ack-done">✅ You confirmed these rules on ' + esc(new Date(d).toLocaleDateString()) + '</span>'
-    : '<button type="button" class="btn btn-success btn-sm" onclick="acknowledgeHandbook()">✍️ I\'ve read and agree to the rules</button>';
+    : '<button type="button" class="btn btn-success btn-sm" onclick="acknowledgeHandbook(this)">✍️ I\'ve read and agree to the rules</button>' +
+      (errorText ? '<div style="color:#f87171; font-size:0.8rem; margin-top:6px;">' + esc(errorText) + '</div>' : '');
   refreshHandbookReminder();
 }
 
-function acknowledgeHandbook() {
-  try { localStorage.setItem(hbAckKey(), new Date().toISOString()); } catch (e) {}
-  renderHandbookAck();
+async function acknowledgeHandbook(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+  const res = await fetch(API_BASE + "/api/reviewer/handbook/ack", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+    body: JSON.stringify({ version: HANDBOOK_VERSION })
+  }).catch(() => null);
+  if (res && res.ok) {
+    const d = await res.json().catch(() => ({}));
+    hbMyAck = d.acked_at || new Date().toISOString();
+    hbAckLoaded = true;
+    renderHandbookAck();
+    loadHandbookTeamAcks();
+  } else {
+    renderHandbookAck("Couldn't save that. Please try again.");
+  }
 }
 
 function switchHandbookTab(tab) {

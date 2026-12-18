@@ -690,8 +690,11 @@ nav {
   margin-bottom: 16px;
 }
 .audit-score-gauge {
-  width: 112px;
-  height: 112px;
+  width: 120px;
+  height: 120px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  text-align: center;
   border-radius: 50%;
   background: #0d1320;
   border: 5px solid var(--border);
@@ -705,8 +708,9 @@ nav {
 .audit-score-gauge.score-high { border-color: #10b981; box-shadow: 0 0 24px rgba(16, 185, 129, 0.2); }
 .audit-score-gauge.score-mid { border-color: #f59e0b; box-shadow: 0 0 24px rgba(245, 158, 11, 0.2); }
 .audit-score-gauge.score-low { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.25); }
-.gauge-num { font-size: 2rem; font-weight: 900; line-height: 1; }
-.gauge-label { font-size: 0.68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+.gauge-num { font-size: 2.1rem; font-weight: 900; line-height: 1; white-space: nowrap; }
+.gauge-out { font-size: 0.85rem; font-weight: 800; opacity: 0.7; margin-left: 1px; }
+.gauge-label { font-size: 0.6rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.25; margin-top: 5px; max-width: 84px; }
 .audit-stats-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .aud-stat-badge { padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; }
 .aud-stat-badge.stat-crit { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.38); color: #fca5a5; }

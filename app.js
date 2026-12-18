@@ -1718,7 +1718,7 @@ function renderAuditReport(data) {
   const titleEl = document.getElementById("audit-rating-title");
   const descEl = document.getElementById("audit-rating-desc");
 
-  numEl.textContent = score + "/100";
+  numEl.innerHTML = score + '<span class="gauge-out">/100</span>';
   gauge.classList.remove("score-high", "score-mid", "score-low");
   if (score >= 80) {
     gauge.classList.add("score-high");

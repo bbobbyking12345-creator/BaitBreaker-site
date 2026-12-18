@@ -7,6 +7,7 @@
   "use strict";
 
   var STORE_KEY = "bb-simba-hidden";
+  var COOL_KEY = "bb-simba-cool";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var isDecember = new Date().getMonth() === 11;
 
@@ -139,6 +140,13 @@
         '<path d="M120 158 L120 186" stroke="#c25a74" stroke-width="2" stroke-linecap="round"/>' +
         '<ellipse cx="125" cy="182" rx="2" ry="1.4" fill="#6b3a52" opacity="0.5"/>' +
       '</g>' +
+      /* secret sunglasses, unlocked by 5 quick pets */
+      '<g class="simba-shades">' +
+        '<path d="M80 104 H160 V108 H80 Z" fill="#0b0b0f"/>' +
+        '<path d="M82 106 H110 C110 120 104 126 96 126 C88 126 82 120 82 106 Z" fill="#0b0b0f"/>' +
+        '<path d="M130 106 H158 C158 120 152 126 144 126 C136 126 130 120 130 106 Z" fill="#0b0b0f"/>' +
+        '<path d="M88 110 L96 110 L88 118 Z M136 110 L144 110 L136 118 Z" fill="#fff" opacity="0.35"/>' +
+      '</g>' +
       /* santa hat, December only */
       (isDecember ?
         '<g class="simba-hat"><g transform="translate(9 -3) scale(.9)">' +
@@ -162,8 +170,14 @@
     ".simba-dog:hover .simba-close,.simba-dog:focus-within .simba-close{opacity:1;}",
     ".simba-paw{pointer-events:auto;cursor:pointer;border:1px solid var(--border,#1e2638);background:var(--bg-card,#111622);color:#e2b47c;border-radius:999px;padding:8px 12px;font-size:1.1rem;box-shadow:0 6px 18px rgba(0,0,0,.45);}",
     ".simba-paw:hover{border-color:var(--red,#ef4444);}",
-    ".simba-bubble{pointer-events:auto;position:relative;max-width:230px;margin-bottom:92px;padding:10px 13px;background:var(--bg-card,#111622);color:var(--text,#f1f5f9);border:1px solid var(--border,#1e2638);border-radius:14px 14px 14px 4px;font-size:.84rem;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(6px) scale(.96);transform-origin:0 100%;transition:opacity .25s,transform .25s;}",
+    ".simba-bubble{pointer-events:auto;position:relative;max-width:230px;margin-bottom:92px;padding:10px 13px;background:var(--bg-card,#111622);color:var(--text,#f1f5f9);border:1px solid var(--border,#1e2638);border-radius:14px 14px 14px 4px;font-size:.84rem;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(6px) scale(.96);transform-origin:0 100%;transition:opacity .45s,transform .45s;}",
     ".simba-bubble.show{opacity:1;transform:none;}",
+    ".simba-shades{display:none;}",
+    "#simba-mascot.simba-cool .simba-shades{display:inline;}",
+    ".simba-dog.simba-zoom{animation:simba-zoomies 2.6s ease-in-out;}",
+    ".simba-dog.simba-zoom .simba-tail{animation-duration:.12s;}",
+    ".simba-dog.simba-zoom .simba-svg{animation:simba-hop .26s ease-in-out infinite alternate;}",
+    ".simba-treat{position:fixed;top:-40px;font-size:24px;pointer-events:none;z-index:111;animation:simba-fall linear forwards;}",
     ".simba-bubble b{color:#e2b47c;}",
     ".simba-bubble::before{content:'';position:absolute;left:-7px;bottom:10px;width:12px;height:12px;background:inherit;border-left:1px solid var(--border,#1e2638);border-bottom:1px solid var(--border,#1e2638);transform:rotate(45deg);}",
     /* idle animations */
@@ -181,6 +195,9 @@
     ".simba-dog.simba-jump{animation:simba-jump .55s cubic-bezier(.3,1.6,.5,1);}",
     ".simba-dog.simba-jump .simba-tail{animation-duration:.15s;}",
     ".simba-heart{position:absolute;left:50%;top:10px;font-size:16px;pointer-events:none;animation:simba-heart 1.1s ease-out forwards;}",
+    "@keyframes simba-zoomies{0%{transform:none;}22%{transform:translateX(calc(100vw - 190px));}26%{transform:translateX(calc(100vw - 190px)) scaleX(-1);}50%{transform:translateX(0) scaleX(-1);}54%{transform:rotate(-360deg);}62%{transform:none;}74%{transform:translateY(-40px) rotate(-12deg);}86%{transform:none;}100%{transform:none;}}",
+    "@keyframes simba-hop{from{transform:translateY(0);}to{transform:translateY(-10px);}}",
+    "@keyframes simba-fall{to{transform:translateY(calc(100vh + 80px)) rotate(var(--rot,180deg));}}",
     "@keyframes simba-in{from{opacity:0;transform:translateY(40px) scale(.7);}to{opacity:1;transform:none;}}",
     "@keyframes simba-wag{from{transform:rotate(-14deg);}to{transform:rotate(16deg);}}",
     "@keyframes simba-breathe{0%,100%{transform:scale(1,1);}50%{transform:scale(1.015,1.03);}}",
@@ -192,11 +209,12 @@
     "@keyframes simba-hat{0%,100%{transform:rotate(0);}50%{transform:rotate(-3deg);}}",
     "@keyframes simba-jump{0%{transform:none;}35%{transform:translateY(-26px) scale(1.04,.96);}70%{transform:translateY(0) scale(1.06,.92);}100%{transform:none;}}",
     "@keyframes simba-heart{from{opacity:1;transform:translate(-50%,0) scale(.6);}to{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-60px) scale(1.2);}}",
-    "@media (max-width:640px){.simba-dog{width:84px;height:88px;}.simba-bubble{max-width:180px;font-size:.78rem;margin-bottom:52px;}#simba-mascot{left:10px;bottom:10px;}}",
-    "@media (prefers-reduced-motion:reduce){.simba-svg *,.simba-dog,.simba-heart{animation:none!important;}}"
+    "@media (max-width:640px){.simba-dog{width:74px;height:78px;}.simba-bubble{max-width:180px;font-size:.78rem;margin-bottom:46px;}#simba-mascot{left:10px;bottom:10px;}}",
+    "@media (prefers-reduced-motion:reduce){.simba-svg,.simba-svg *,.simba-dog,.simba-heart,.simba-treat{animation:none!important;}.simba-treat{display:none;}}"
   ].join("\n");
 
-  var root, dog, bubble, pupils, bubbleTimer, tipIndex = {}, currentTab = "home";
+  var root, dog, bubble, pupils, bubbleTimer, tabTimer, tipIndex = {}, currentTab = "home";
+  var clickTimes = [], secretBusy = false;
 
   function pick(list, key) {
     var i = tipIndex[key] || 0;
@@ -209,7 +227,9 @@
     bubble.innerHTML = "<b>Simba:</b> " + text;
     bubble.classList.add("show");
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); }, ms || 6500);
+    // Long enough to read comfortably: ~85ms per character, 7 to 12 seconds.
+    var auto = Math.min(12000, Math.max(7000, text.length * 85));
+    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); }, ms || auto);
   }
 
   function tipFor(tab) {
@@ -231,12 +251,52 @@
   }
 
   function pet() {
+    if (secretBusy) return;
+    var now = Date.now();
+    clickTimes = clickTimes.filter(function (t) { return now - t < 3000; });
+    clickTimes.push(now);
     dog.classList.remove("simba-jump");
     void dog.offsetWidth;
     dog.classList.add("simba-jump");
     hearts();
-    say(pick(TIPS._pet, "_pet"), 3500);
-    setTimeout(function () { tipFor(currentTab); }, 3600);
+    clearTimeout(tabTimer);
+    if (clickTimes.length >= 5) { clickTimes = []; secret(); return; }
+    if (clickTimes.length === 3) { say("Keep going... 👀", 4000); return; }
+    if (clickTimes.length === 1) say(pick(TIPS._pet, "_pet"), 5000);
+  }
+
+  // Easter egg: five quick pets and Simba does the zoomies.
+  function secret() {
+    secretBusy = true;
+    var cool = !root.classList.contains("simba-cool");
+    say(cool ? "🤫 You found my secret! ZOOMIES! 🐕💨" : "Okay, shades off. Back to work! 🫡", 4000);
+    if (!reduceMotion) {
+      dog.classList.remove("simba-jump");
+      dog.classList.add("simba-zoom");
+      treatRain();
+    }
+    setTimeout(function () {
+      dog.classList.remove("simba-zoom");
+      root.classList.toggle("simba-cool", cool);
+      try { localStorage.setItem(COOL_KEY, cool ? "1" : "0"); } catch (e) {}
+      if (cool) say("<b>Cool mode</b> unlocked 😎 The real Simba says hi! 💛 (Pet me 5 times again to take them off.)", 11000);
+      secretBusy = false;
+    }, reduceMotion ? 600 : 2700);
+  }
+
+  function treatRain() {
+    var items = ["🦴", "🐾", "💛", "🦴", "🐾", "🎾"];
+    for (var i = 0; i < 22; i++) {
+      var t = document.createElement("span");
+      t.className = "simba-treat";
+      t.textContent = items[i % items.length];
+      t.style.left = Math.random() * 96 + "vw";
+      t.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+      t.style.animationDelay = Math.random() * 0.9 + "s";
+      t.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg");
+      document.body.appendChild(t);
+      setTimeout((function (el) { return function () { el.remove(); }; })(t), 4500);
+    }
   }
 
   function setHidden(hidden) {
@@ -301,20 +361,26 @@
     var hidden = false;
     try { hidden = localStorage.getItem(STORE_KEY) === "1"; } catch (e) {}
     root.classList.toggle("simba-hidden", hidden);
+    try { root.classList.toggle("simba-cool", localStorage.getItem(COOL_KEY) === "1"); } catch (e) {}
 
     // Say something whenever the visitor changes page.
     if (typeof window.switchTab === "function") {
       var original = window.switchTab;
       window.switchTab = function (tabId) {
         var out = original.apply(this, arguments);
-        if (tabId && tabId !== currentTab) { currentTab = tabId; tipFor(tabId); }
+        if (tabId && tabId !== currentTab) {
+          currentTab = tabId;
+          // Wait a moment so quick tab hopping doesn't flood the bubble.
+          clearTimeout(tabTimer);
+          tabTimer = setTimeout(function () { tipFor(currentTab); }, 1200);
+        }
         return out;
       };
     }
 
     // First greeting once the intro splash is out of the way.
     currentTab = activeTab();
-    setTimeout(function () { tipFor(currentTab); }, 4200);
+    tabTimer = setTimeout(function () { tipFor(currentTab); }, 4500);
   }
 
   window.simbaSay = say;

@@ -1060,6 +1060,11 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     document.getElementById("cfg-botwatch-enabled").checked = cfg.botwatch_enabled !== false;
     document.getElementById("cfg-botwatch-auto-hold").checked = cfg.botwatch_auto_hold !== false;
     document.getElementById("cfg-botwatch-flag-risky").checked = cfg.botwatch_flag_risky !== false;
+    fillSelect("cfg-antinuke-alert-chan", meta.channels || [], "#", cfg.antinuke_alert_chan_id, "Use Permissions Log / Staff Review Channel");
+    fillRoleChecklist("antinuke-trusted-roles", meta.roles || [], cfg.antinuke_trusted_role_ids);
+    document.getElementById("cfg-antinuke-enabled").checked = Boolean(cfg.antinuke_enabled);
+    document.getElementById("cfg-antinuke-action").value = ["strip", "ban", "alert"].indexOf(cfg.antinuke_action) !== -1 ? cfg.antinuke_action : "strip";
+    setAntinukeLimit(cfg.antinuke_threshold || 5, cfg.antinuke_window || 30);
     const nlStatus = document.getElementById("newlock-scan-status");
     if (nlStatus) nlStatus.textContent = "";
     const nlResults = document.getElementById("newlock-scan-results");
@@ -1191,6 +1196,35 @@ function toggleNewlockCustom() {
   if (wrap) wrap.style.display = document.getElementById("cfg-newlock-days").value === "custom" ? "flex" : "none";
 }
 
+function setAntinukeLimit(threshold, windowSecs) {
+  const sel = document.getElementById("cfg-antinuke-preset");
+  const t = Math.max(2, Math.min(25, parseInt(threshold, 10) || 5));
+  const w = Math.max(5, Math.min(300, parseInt(windowSecs, 10) || 30));
+  const key = t + ":" + w;
+  const preset = Array.prototype.some.call(sel.options, function(o) { return o.value === key; });
+  sel.value = preset ? key : "custom";
+  document.getElementById("cfg-antinuke-threshold").value = t;
+  document.getElementById("cfg-antinuke-window").value = w;
+  applyAntinukePreset();
+}
+
+function applyAntinukePreset() {
+  const sel = document.getElementById("cfg-antinuke-preset").value;
+  document.getElementById("antinuke-custom-wrap").style.display = sel === "custom" ? "" : "none";
+  if (sel !== "custom") {
+    const parts = sel.split(":");
+    document.getElementById("cfg-antinuke-threshold").value = parts[0];
+    document.getElementById("cfg-antinuke-window").value = parts[1];
+  }
+}
+
+function readAntinukeLimit() {
+  return {
+    threshold: Math.max(2, Math.min(25, parseInt(document.getElementById("cfg-antinuke-threshold").value, 10) || 5)),
+    window: Math.max(5, Math.min(300, parseInt(document.getElementById("cfg-antinuke-window").value, 10) || 30))
+  };
+}
+
 function readNewlockDays() {
   const sel = document.getElementById("cfg-newlock-days").value;
   const raw = sel === "custom" ? document.getElementById("cfg-newlock-days-custom").value : sel;
@@ -1265,7 +1299,8 @@ function refreshOverview() {
     { ok: Boolean(document.getElementById("cfg-review-chan").value), label: "Staff Review Channel", sec: "channels" },
     { ok: Boolean(document.getElementById("cfg-quarantine-role").value), label: "Quarantine Role", sec: "roles" },
     { ok: document.getElementById("cfg-newlock-enabled").checked, label: "New Member Permission Lock", sec: "newlock" },
-    { ok: document.getElementById("cfg-botwatch-enabled").checked, label: "Bot Watchlist", sec: "botwatch" }
+    { ok: document.getElementById("cfg-botwatch-enabled").checked, label: "Bot Watchlist", sec: "botwatch" },
+    { ok: document.getElementById("cfg-antinuke-enabled").checked, label: "Anti-Nuke Shield", sec: "antinuke" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
   const pct = Math.round((active / checks.length) * 100);
@@ -1292,6 +1327,15 @@ function refreshOverview() {
   if (bwPill) {
     bwPill.className = botwatchOn ? "st-badge st-approved" : "st-badge st-dismissed";
     bwPill.textContent = botwatchOn ? "● Watching" : "Disabled";
+  }
+  const antinukeOn = document.getElementById("cfg-antinuke-enabled").checked;
+  document.getElementById("dot-antinuke").className = antinukeOn ? "dot-on" : "dot-off";
+  const anPill = document.getElementById("antinuke-status-pill");
+  if (anPill) {
+    const lim = readAntinukeLimit();
+    const mode = { strip: "strips roles", ban: "bans", alert: "alerts only" }[document.getElementById("cfg-antinuke-action").value] || "strips roles";
+    anPill.className = antinukeOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    anPill.textContent = antinukeOn ? "● Armed · " + lim.threshold + " in " + lim.window + "s · " + mode : "Disabled";
   }
   const nlPill = document.getElementById("newlock-status-pill");
   if (nlPill) {
@@ -1373,7 +1417,13 @@ async function saveServerConfig() {
     botwatch_enabled: document.getElementById("cfg-botwatch-enabled").checked,
     botwatch_auto_hold: document.getElementById("cfg-botwatch-auto-hold").checked,
     botwatch_flag_risky: document.getElementById("cfg-botwatch-flag-risky").checked,
-    botwatch_alert_chan_id: document.getElementById("cfg-botwatch-alert-chan").value
+    botwatch_alert_chan_id: document.getElementById("cfg-botwatch-alert-chan").value,
+    antinuke_enabled: document.getElementById("cfg-antinuke-enabled").checked,
+    antinuke_action: document.getElementById("cfg-antinuke-action").value,
+    antinuke_threshold: readAntinukeLimit().threshold,
+    antinuke_window: readAntinukeLimit().window,
+    antinuke_alert_chan_id: document.getElementById("cfg-antinuke-alert-chan").value,
+    antinuke_trusted_role_ids: readRoleChecklist("antinuke-trusted-roles")
   };
 
   try {

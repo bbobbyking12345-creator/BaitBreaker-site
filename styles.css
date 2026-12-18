@@ -943,4 +943,6 @@ footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--mute
 @media (max-width: 600px) {
   .ws-sec > .panel-card { padding: 0; }
   .ws-sec .mod-select, .ws-sec .mod-input { min-width: 0; }
+  .ws-sec .mod-row:has(> .switch) { flex-direction: row; align-items: center; gap: 14px; }
+  .ws-sec .mod-row { padding: 14px; }
 }

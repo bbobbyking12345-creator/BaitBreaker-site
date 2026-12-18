@@ -1081,6 +1081,15 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     setSelectOrAdd("cfg-mod-timeout-minutes", cfg.mod_warn_timeout_minutes || 60, function(v) { return v + " minutes"; });
     setSelectOrAdd("cfg-mod-expire-days", cfg.mod_warn_expire_days != null ? cfg.mod_warn_expire_days : 30, function(v) { return "after " + v + " days"; });
     loadModCases(gid);
+    fillSelect("cfg-antispam-alert-chan", meta.channels || [], "#", cfg.antispam_alert_chan_id, "Use Members Log / Staff Review Channel");
+    fillRoleChecklist("antispam-exempt-roles", meta.roles || [], cfg.antispam_exempt_role_ids);
+    document.getElementById("cfg-antispam-enabled").checked = Boolean(cfg.antispam_enabled);
+    document.getElementById("cfg-antispam-msg-limit").value = cfg.antispam_msg_limit || 6;
+    document.getElementById("cfg-antispam-msg-window").value = cfg.antispam_msg_window || 5;
+    document.getElementById("cfg-antispam-dup-limit").value = cfg.antispam_dup_limit != null ? cfg.antispam_dup_limit : 3;
+    document.getElementById("cfg-antispam-mention-limit").value = cfg.antispam_mention_limit != null ? cfg.antispam_mention_limit : 5;
+    document.getElementById("cfg-antispam-action").value = ["delete", "timeout", "kick"].indexOf(cfg.antispam_action) !== -1 ? cfg.antispam_action : "timeout";
+    setSelectOrAdd("cfg-antispam-timeout-minutes", cfg.antispam_timeout_minutes || 10, function(v) { return v + " minutes"; });
     fillSelect("cfg-banevade-alert-chan", meta.channels || [], "#", cfg.banevade_alert_chan_id, "Use Members Log / Staff Review Channel");
     document.getElementById("cfg-banevade-enabled").checked = Boolean(cfg.banevade_enabled);
     document.getElementById("cfg-banevade-action").value = ["alert", "quarantine", "ban"].indexOf(cfg.banevade_action) !== -1 ? cfg.banevade_action : "quarantine";
@@ -1243,6 +1252,11 @@ function readAntinukeLimit() {
     threshold: Math.max(2, Math.min(25, parseInt(document.getElementById("cfg-antinuke-threshold").value, 10) || 5)),
     window: Math.max(5, Math.min(300, parseInt(document.getElementById("cfg-antinuke-window").value, 10) || 30))
   };
+}
+
+function readNum(elId, fallback) {
+  const v = parseInt(document.getElementById(elId).value, 10);
+  return isNaN(v) ? fallback : v;
 }
 
 function readWarnStep(elId) {
@@ -1410,6 +1424,7 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-antinuke-enabled").checked, label: "Anti-Nuke Shield", sec: "antinuke" },
     { ok: document.getElementById("cfg-raidshield-enabled").checked, label: "Raid Shield", sec: "raidshield" },
     { ok: document.getElementById("cfg-banevade-enabled").checked, label: "Ban Evasion Detector", sec: "banevade" },
+    { ok: document.getElementById("cfg-antispam-enabled").checked, label: "Anti-Spam Guard", sec: "antispam" },
     { ok: document.getElementById("cfg-mod-enabled").checked, label: "Moderation Commands", sec: "moderation" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
@@ -1454,6 +1469,15 @@ function refreshOverview() {
     const rl = readRaidLimit();
     rsPill.className = raidOn ? "st-badge st-approved" : "st-badge st-dismissed";
     rsPill.textContent = raidOn ? "● Watching · " + rl.joins + " joins / " + rl.window + "s" : "Disabled";
+  }
+  const antispamOn = document.getElementById("cfg-antispam-enabled").checked;
+  document.getElementById("dot-antispam").className = antispamOn ? "dot-on" : "dot-off";
+  const asPill = document.getElementById("antispam-status-pill");
+  if (asPill) {
+    const asAct = document.getElementById("cfg-antispam-action").value;
+    asPill.className = antispamOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    asPill.textContent = antispamOn ? "● On · " + readNum("cfg-antispam-msg-limit", 6) + " msgs / " + readNum("cfg-antispam-msg-window", 5) + "s · " + ({ timeout: "Timeout", kick: "Kick", delete: "Delete only" }[asAct] || "Timeout") : "Disabled";
+    document.getElementById("antispam-timeout-row").style.display = asAct === "timeout" ? "" : "none";
   }
   const banevadeOn = document.getElementById("cfg-banevade-enabled").checked;
   document.getElementById("dot-banevade").className = banevadeOn ? "dot-on" : "dot-off";
@@ -1565,6 +1589,15 @@ async function saveServerConfig() {
     raidshield_lock_minutes: parseInt(document.getElementById("cfg-raidshield-minutes").value, 10) || 10,
     raidshield_raise_verification: document.getElementById("cfg-raidshield-raise").checked,
     raidshield_alert_chan_id: document.getElementById("cfg-raidshield-alert-chan").value,
+    antispam_enabled: document.getElementById("cfg-antispam-enabled").checked,
+    antispam_msg_limit: readNum("cfg-antispam-msg-limit", 6),
+    antispam_msg_window: readNum("cfg-antispam-msg-window", 5),
+    antispam_dup_limit: readNum("cfg-antispam-dup-limit", 3),
+    antispam_mention_limit: readNum("cfg-antispam-mention-limit", 5),
+    antispam_action: document.getElementById("cfg-antispam-action").value,
+    antispam_timeout_minutes: parseInt(document.getElementById("cfg-antispam-timeout-minutes").value, 10) || 10,
+    antispam_alert_chan_id: document.getElementById("cfg-antispam-alert-chan").value,
+    antispam_exempt_role_ids: readRoleChecklist("antispam-exempt-roles"),
     banevade_enabled: document.getElementById("cfg-banevade-enabled").checked,
     banevade_action: document.getElementById("cfg-banevade-action").value,
     banevade_sensitivity: document.getElementById("cfg-banevade-sensitivity").value,

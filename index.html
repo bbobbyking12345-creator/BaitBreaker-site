@@ -345,27 +345,170 @@
   </main>
 
   <main id="tab-legal" class="page-view">
-    <div class="container" style="max-width:860px;">
-      <h2 style="font-size:1.75rem; margin-bottom:8px;">Terms, Privacy &amp; Code of Conduct</h2>
-      <p style="color:var(--muted); margin-bottom:20px;">Official BaitBreaker policies, data practices, and reporting standards.</p>
-      <div class="legal-card">
-        <h3>📄 BaitBreaker — Terms of Service</h3>
-        <p><strong>Acceptance:</strong> By inviting BaitBreaker or using its features, you agree to these terms.</p>
-        <p><strong>Purpose &amp; Use:</strong> BaitBreaker assists in identifying reported scammers across Discord, Roblox, Steam, FiveM, and Valorant. It provides warnings only and is not liable for any losses.</p>
-        <ul style="padding-left:20px; margin-bottom:10px;">
-          <li>All reports must include valid evidence — screenshots, logs, or proof of transaction</li>
-          <li>False or malicious reports are strictly prohibited and may result in a service ban</li>
-          <li>Server owners remain fully responsible for how they act on warnings</li>
-          <li>Users may appeal via our support server with evidence</li>
-        </ul>
-      </div>
-      <div class="legal-card">
-        <h3>📄 BAITBREAKER — PRIVACY POLICY</h3>
-        <p>We collect only minimum required identifiers (Discord, Roblox, Steam, FiveM, Valorant IDs), report evidence, and server config IDs. We never sell your data or collect passwords or unrelated private messages. Security audits only evaluate structural permissions and configuration metadata.</p>
-      </div>
-      <div class="legal-card">
-        <h3>📜 BAITBREAKER — CODE OF CONDUCT</h3>
-        <p>Be honest, only submit genuine evidence, respect all users and staff, never share private report evidence publicly, and do not exploit or flood BaitBreaker systems.</p>
+    <div class="container terms-wrap">
+      <header class="terms-head">
+        <h2>Terms &amp; Policies</h2>
+        <p>Last updated 18 December 2026</p>
+      </header>
+
+      <div class="terms-layout">
+        <aside class="terms-toc" aria-label="On this page">
+          <div class="terms-toc-label">On this page</div>
+          <button type="button" onclick="scrollToTerms('terms-tos')">Terms of Service</button>
+          <button type="button" onclick="scrollToTerms('terms-rules')">Rules</button>
+          <button type="button" onclick="scrollToTerms('terms-reports')">Reports, the blacklist &amp; appeals</button>
+          <button type="button" onclick="scrollToTerms('terms-privacy')">Privacy Policy</button>
+          <button type="button" onclick="scrollToTerms('terms-contact')">Contact</button>
+        </aside>
+
+        <div class="terms-body">
+
+          <p class="terms-intro">These are the terms for using BaitBreaker, the Discord bot, this website and its dashboard. If you add BaitBreaker to a server, log in to the dashboard, or send us a report, you're agreeing to everything on this page. If you don't agree, don't use the service.</p>
+
+          <!-- ============ TERMS OF SERVICE ============ -->
+          <section id="terms-tos" class="terms-section">
+            <h3>Terms of Service</h3>
+
+            <h4>1. Who we are</h4>
+            <p>BaitBreaker ("BaitBreaker", "we", "us") is an independent anti-scam and server security project for Discord. We are not owned by, endorsed by, or affiliated with Discord Inc., Roblox Corporation, Valve Corporation (Steam), Riot Games (Valorant), Cfx.re (FiveM) or any other platform we mention. Their names are used only to describe which accounts a report relates to.</p>
+
+            <h4>2. Who can use BaitBreaker</h4>
+            <p>You must be old enough to use Discord in your country (at least 13, and older where local law requires it) and you must follow <a class="terms-link" href="https://discord.com/terms" target="_blank" rel="noopener">Discord's Terms of Service</a> and <a class="terms-link" href="https://discord.com/guidelines" target="_blank" rel="noopener">Community Guidelines</a>. If you're adding the bot on behalf of a server, you confirm you have permission from that server's owner to do so.</p>
+
+            <h4>3. What the service does</h4>
+            <p>BaitBreaker helps server staff spot accounts that have been reported for scamming, flags risky permissions and settings, and offers moderation tools such as verification, logging, role protection and the new member lock. It gives warnings and suggestions. It does not make decisions for you.</p>
+            <p>The service is free and provided as it is. We may add, change, pause or remove features at any time, and we don't promise it will always be online, error free, or catch every scam.</p>
+
+            <h4>4. Server owners are responsible for their server</h4>
+            <p>When you invite BaitBreaker you choose which permissions to give it. Any action taken in your server, whether by the bot under settings you configured or by your staff based on a BaitBreaker warning, is your responsibility. A flag or blacklist match is a prompt to look closer, not proof that someone did something wrong. Use your own judgement before banning, kicking or accusing anyone.</p>
+            <p>You're also responsible for telling your members that BaitBreaker is running in your server, for example in your rules or server description, especially if you turn on logging features that record message edits and deletions.</p>
+
+            <h4>5. Your content</h4>
+            <p>Anything you send us, such as reports, screenshots, chat logs, ticket messages and appeal evidence, stays yours. By sending it, you give us permission to store it, review it, share it with our review team, and use it to run and protect the service, including showing a summary of an approved report to other servers that use BaitBreaker. You confirm you have the right to share it and that it's honest and accurate to the best of your knowledge.</p>
+
+            <h4>6. No warranty</h4>
+            <p>BaitBreaker is provided "as is" and "as available". To the fullest extent the law allows, we make no promises or warranties of any kind, whether about accuracy, reliability, fitness for a particular purpose, or that the service will keep any server or person safe from scams, raids or loss.</p>
+
+            <h4>7. Limits on our liability</h4>
+            <p>To the fullest extent the law allows, we are not liable for any loss or damage that comes from using, or not being able to use, BaitBreaker. That includes lost items, money, accounts, in-game goods or data, damage to reputation, actions taken by server staff, actions taken by the bot under your settings, and anything done by third parties, including scammers.</p>
+            <p>Where we can't exclude liability, our total liability to you for everything is limited to £10. Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, or for anything else that can't legally be limited under the law of England and Wales.</p>
+
+            <h4>8. Indemnity</h4>
+            <p>If someone makes a claim against us because of something you did, such as a false report, content you uploaded, breaking these terms, or how you used BaitBreaker in your server, you agree to cover our reasonable costs and losses from that claim.</p>
+
+            <h4>9. Suspension and termination</h4>
+            <p>We can restrict or remove access to BaitBreaker for any user or server, at any time, if we believe these terms or the rules below have been broken, or to protect the service or other people. You can stop using BaitBreaker at any time by removing the bot from your server and logging out of the dashboard.</p>
+
+            <h4>10. Changes to these terms</h4>
+            <p>We may update this page from time to time. The date at the top shows when it last changed. For bigger changes we'll try to post a notice on the website or in our support server. Carrying on using BaitBreaker after a change means you accept the updated terms.</p>
+
+            <h4>11. Governing law</h4>
+            <p>These terms are governed by the law of England and Wales, and the courts of England and Wales will deal with any dispute. If you live elsewhere in the UK or in another country, you keep any consumer rights your local law gives you. If any part of these terms can't be enforced, the rest still applies. If we don't enforce something straight away, we haven't given up the right to enforce it later.</p>
+          </section>
+
+          <!-- ============ RULES ============ -->
+          <section id="terms-rules" class="terms-section">
+            <h3>Rules</h3>
+            <p>These apply to everyone who uses BaitBreaker: server owners, staff, members, reporters and appellants. Breaking them can get you or your server blocked from the service.</p>
+
+            <h4>Reporting</h4>
+            <ol class="terms-list">
+              <li>Only report real scams or real security threats that you can back up.</li>
+              <li>Every report needs evidence. Screenshots, chat logs, transaction records or trade history are fine. "Trust me" isn't.</li>
+              <li>Don't edit, crop misleadingly, or fake evidence. Doctored evidence is an automatic ban from reporting.</li>
+              <li>Don't use reports to settle personal arguments, get revenge, or target someone over drama that has nothing to do with scamming.</li>
+              <li>Report each incident once. Don't spam tickets or open several tickets about the same person.</li>
+              <li>Don't post someone's real name, address, phone number, face or other personal information in a report unless it is directly part of the scam (for example, a payment name on a transaction). We'll remove it if it isn't needed.</li>
+            </ol>
+
+            <h4>Using the bot and dashboard</h4>
+            <ol class="terms-list" start="7">
+              <li>Don't try to break, overload, reverse engineer, or get around BaitBreaker, including its rate limits, verification gate or permission checks.</li>
+              <li>Don't use BaitBreaker to harass anyone, run raids, or collect information about members for anything other than keeping your server safe.</li>
+              <li>Don't scrape, copy or republish the blacklist, scam graph or any report evidence outside Discord servers that use BaitBreaker.</li>
+              <li>Don't pretend to be BaitBreaker staff, and don't claim a user is "BaitBreaker verified" or "BaitBreaker cleared".</li>
+              <li>Keep any private evidence or ticket content you see private. Don't screenshot it into public channels.</li>
+              <li>Don't share your dashboard login or give dashboard access to people you don't trust with your server.</li>
+            </ol>
+
+            <h4>Support server and tickets</h4>
+            <ol class="terms-list" start="13">
+              <li>Be respectful to staff and other users, including people who have been reported. Abuse, threats and slurs aren't tolerated.</li>
+              <li>Be patient. Reviewers are volunteers and some cases take time.</li>
+              <li>Don't advertise, beg for roles, or DM staff to rush or influence a decision.</li>
+            </ol>
+
+            <h4>What happens if you break the rules</h4>
+            <p>Depending on how serious it is, we may give a warning, close your tickets, block you from reporting, remove BaitBreaker from your server, or ban you from the service and support server. Faking evidence or knowingly making a false report can lead to an immediate permanent ban, and we may report it to Discord.</p>
+          </section>
+
+          <!-- ============ REPORTS & BLACKLIST ============ -->
+          <section id="terms-reports" class="terms-section">
+            <h3>Reports, the blacklist &amp; appeals</h3>
+
+            <h4>How reports are reviewed</h4>
+            <p>Reports are checked by our review team before anything is added to the blacklist. Reviewers look at the evidence provided and decide whether it's strong enough. We can turn down any report and we don't have to explain every decision.</p>
+
+            <h4>What a blacklist entry means</h4>
+            <p>A blacklist entry means our reviewers looked at the evidence they were given and believed it showed scam or high-risk behaviour. It is our opinion based on that evidence at the time. It is not a legal finding, a criminal accusation, or a guarantee about anyone. Anyone can look up a specific account ID on this website to see whether it's listed, and staff in servers that use BaitBreaker are warned about matches so they can make their own decisions. We don't publish a browsable list of people, and the evidence behind an entry is only seen by our review team.</p>
+            <p>We may also list website domains that have been linked to scams. These are listed to warn people, not to make claims about who owns them.</p>
+
+            <h4>Appeals</h4>
+            <p>If you think you've been listed by mistake, or you've since put things right, you can appeal through our <a class="terms-link" href="#" onclick="openSupport(event)">support server</a>. Tell us which account is affected and include anything that helps your case, such as proof a trade was completed or a refund was made. A different reviewer from the one who approved the report will look at your appeal where possible. If the appeal succeeds we remove or update the entry.</p>
+
+            <h4>Corrections and removal requests</h4>
+            <p>If something we hold about you is wrong, or you want something removed for a legal reason, contact us using the details below and we'll look at it promptly. Please don't threaten staff. Clear, calm requests get dealt with fastest.</p>
+          </section>
+
+          <!-- ============ PRIVACY ============ -->
+          <section id="terms-privacy" class="terms-section">
+            <h3>Privacy Policy</h3>
+            <p>This section explains what information BaitBreaker uses, why, and what you can do about it. BaitBreaker is the data controller for the information described here. We follow the UK GDPR and the Data Protection Act 2018.</p>
+
+            <h4>What we collect</h4>
+            <ul class="terms-list terms-list-plain">
+              <li><strong>Discord account details.</strong> When you log in to the dashboard: your Discord user ID, username, avatar, and the list of servers you're in (so we can show the servers you manage). We don't see your password or email.</li>
+              <li><strong>Server information.</strong> Server IDs, names, roles, channels and permission settings, plus the settings you save in the dashboard.</li>
+              <li><strong>Reports and tickets.</strong> The IDs and usernames of reported accounts on Discord, Roblox, Steam, FiveM, Valorant and similar platforms, plus the evidence, messages and attachments sent to us by reporters and appellants.</li>
+              <li><strong>Moderation activity.</strong> Events the bot needs to do its job, such as members joining, role changes, verification results and actions taken by the bot. If a server turns on logging, the bot posts message edits and deletions to that server's own log channel.</li>
+              <li><strong>Basic technical data.</strong> Standard server logs from our hosting provider, such as IP address and request times, used for security and fixing problems.</li>
+            </ul>
+            <p>We don't sell your data, we don't use it for advertising, and we don't read private messages that aren't sent to the bot.</p>
+
+            <h4>Why we use it (and our legal basis)</h4>
+            <p>We use this information to run the bot and dashboard, review reports, warn servers about known scammers, keep the service secure, and deal with appeals and complaints. Our legal basis is <em>legitimate interests</em>: preventing fraud and keeping Discord communities safe, balanced against the rights of the people involved. Where we keep information to deal with a legal claim, that's also a legitimate interest.</p>
+
+            <h4>Who we share it with</h4>
+            <ul class="terms-list terms-list-plain">
+              <li>Our volunteer review team, who are bound by these rules and keep evidence private.</li>
+              <li>Staff in servers that use BaitBreaker, who see blacklist matches and a short summary of the reason, and anyone who looks up a listed account ID on our website, who sees that it's flagged.</li>
+              <li>Service providers that host and run BaitBreaker, such as our hosting and database providers. Some of them may store data outside the UK, in which case we rely on the safeguards UK law requires.</li>
+              <li>Discord, or the police or other authorities, if the law requires it or we need to protect someone from serious harm.</li>
+            </ul>
+
+            <h4>How long we keep it</h4>
+            <ul class="terms-list terms-list-plain">
+              <li>Server settings: until the bot is removed from the server, then deleted within 30 days.</li>
+              <li>Tickets and report evidence that don't lead to a blacklist entry: up to 12 months after the ticket is closed.</li>
+              <li>Blacklist entries and their evidence: while they're still relevant to protecting servers. We review old entries and remove ones that no longer need to be kept.</li>
+              <li>Your dashboard login is stored in your own browser. Logging out removes it.</li>
+            </ul>
+
+            <h4>Your rights</h4>
+            <p>Under UK data protection law you can ask to see the information we hold about you, ask us to correct it, ask us to delete it, object to us using it, or ask us to restrict how we use it. Some of these rights have limits. For example, we may keep a blacklist entry if removing it would put other people at risk of fraud, but we'll explain our reasons. We'll reply within one month.</p>
+            <p>If you're unhappy with how we've handled your information, please talk to us first. You also have the right to complain to the Information Commissioner's Office at <a class="terms-link" href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a>.</p>
+
+            <h4>Children</h4>
+            <p>BaitBreaker isn't aimed at anyone under 13 and we don't knowingly collect information from them. If you think a child under 13 has sent us information, let us know and we'll delete it.</p>
+          </section>
+
+          <!-- ============ CONTACT ============ -->
+          <section id="terms-contact" class="terms-section">
+            <h3>Contact</h3>
+            <p>For appeals, privacy requests, corrections or questions about these terms, open a ticket in our <a class="terms-link" href="#" onclick="openSupport(event)">support server</a>. Please put "Privacy request" or "Appeal" at the start of your ticket so it reaches the right person.</p>
+          </section>
+
+        </div>
       </div>
     </div>
   </main>
@@ -1581,7 +1724,7 @@
   <footer>
     <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait. ❄️ Happy Holidays!</div>
-      <div><a href="#" onclick="openSupport(event)">Appeal &amp; Support Server ↗</a></div>
+      <div style="display:flex; gap:18px; flex-wrap:wrap;"><a href="#" onclick="event.preventDefault(); switchTab('legal'); window.scrollTo(0,0);">Terms</a><a href="#" onclick="event.preventDefault(); switchTab('legal'); scrollToTerms('terms-privacy');">Privacy</a><a href="#" onclick="event.preventDefault(); switchTab('legal'); scrollToTerms('terms-rules');">Rules</a><a href="#" onclick="openSupport(event)">Appeal &amp; Support Server ↗</a></div>
     </div>
   </footer>
 

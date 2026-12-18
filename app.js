@@ -951,6 +951,7 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     }
     updateVerifyPreview();
     refreshOverview();
+    await loadTicketSystem(gid, meta);
   } catch (e) {
     document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
   }
@@ -1212,8 +1213,12 @@ async function saveServerConfig() {
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
       body: JSON.stringify(payload)
     });
-    if (res.ok) {
+    const ticketsOk = await saveTicketSettings();
+    if (res.ok && ticketsOk) {
       setSettingsSynced("✅ Saved live to BaitBreaker!");
+    } else if (res.ok) {
+      msg.style.color = "#f87171";
+      msg.textContent = "❌ Ticket settings didn't save. Try again.";
     } else {
       msg.style.color = "#f87171";
       msg.textContent = "❌ Save failed.";
@@ -2025,3 +2030,338 @@ loadPublicStats();
 loadPublicRadar();
 loadLatestUpdate();
 initAuth();
+
+/* ---------- Custom Ticket System ---------- */
+let tkState = { settings: {}, categories: [], recent: [], open_count: 0 };
+let tkRoles = [];
+let tkEditingId = null;
+let ticketsDirty = false;
+
+const TICKET_TEMPLATES = {
+  report: { name: "Report a user", emoji: "🚨", description: "Report someone breaking the rules", message: "Hi {user}, thanks for reporting.\n\nPlease tell us:\n• Who you're reporting (their username and ID)\n• What happened\n• Screenshots or message links as proof\n\nOur moderation team will look into it as soon as possible." },
+  appeal: { name: "Ban appeal", emoji: "⚖️", description: "Appeal a ban, mute or warning", message: "Hi {user}, you've opened a ban appeal.\n\nPlease tell us:\n• What you were punished for\n• When it happened\n• Why you think it should be lifted\n\nBe honest and respectful. A staff member will review your appeal." },
+  partner: { name: "Partnership enquiry", emoji: "🤝", description: "Ask about partnering with {server}", message: "Hi {user}, thanks for your interest in partnering with {server}!\n\nPlease share:\n• Your server name and invite link\n• Your member count\n• What kind of partnership you have in mind\n\nOur management team will get back to you." },
+  support: { name: "General support", emoji: "💬", description: "Questions or help with anything else", message: "Hi {user}, thanks for reaching out!\n\nTell us what you need help with and a staff member will be with you shortly." }
+};
+
+function markTicketsDirty() {
+  ticketsDirty = true;
+  markSettingsDirty();
+  refreshTicketStatus();
+}
+
+function tkHeaders(json) {
+  const h = { Authorization: "Bearer " + currentToken };
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+
+async function loadTicketSystem(gid, meta) {
+  tkRoles = meta.roles || [];
+  fillSelect("tk-parent", meta.categories || [], "📂 ", "", "No category (top of the list)");
+  fillSelect("tk-log", meta.channels || [], "#", "", "Don't post transcripts");
+  fillSelect("tk-panel-chan", meta.channels || [], "#", "", "Select a channel...");
+  closeTicketEditor();
+  const panelStatus = document.getElementById("tk-panel-status");
+  if (panelStatus) panelStatus.textContent = "";
+  ticketsDirty = false;
+  try {
+    const res = await fetch(API_BASE + "/api/support-tickets/" + gid, { headers: tkHeaders() });
+    if (!res.ok) throw new Error("load");
+    const data = await res.json();
+    if (activeGuild !== gid) return;
+    tkState = data;
+  } catch (e) {
+    tkState = { settings: {}, categories: [], recent: [], open_count: 0 };
+    document.getElementById("tk-cat-list").innerHTML = '<div class="tk-empty">⚠️ Could not load ticket settings. Refresh the page to try again.</div>';
+    refreshTicketStatus();
+    return;
+  }
+  const s = tkState.settings || {};
+  document.getElementById("tk-enabled").checked = Boolean(s.enabled);
+  document.getElementById("tk-parent").value = s.parent_category_id || "";
+  document.getElementById("tk-log").value = s.log_chan_id || "";
+  document.getElementById("tk-panel-chan").value = s.panel_chan_id || "";
+  document.getElementById("tk-max").value = String(s.max_open_per_user || 1);
+  if (!document.getElementById("tk-max").value) document.getElementById("tk-max").value = "1";
+  document.getElementById("tk-panel-title").value = s.panel_title || "";
+  document.getElementById("tk-panel-desc").value = s.panel_description || "";
+  document.getElementById("tk-panel-btn").value = s.panel_button_label || "";
+  document.getElementById("tk-panel-color").value = s.panel_color || "#5865f2";
+  if (!document.getElementById("tk-panel-color").value) document.getElementById("tk-panel-color").value = "#5865f2";
+  renderTicketCategories();
+  renderTicketRecent();
+  updateTicketPanelPreview();
+  refreshTicketStatus();
+}
+
+function readTicketSettings() {
+  return {
+    enabled: document.getElementById("tk-enabled").checked,
+    parent_category_id: document.getElementById("tk-parent").value,
+    log_chan_id: document.getElementById("tk-log").value,
+    panel_chan_id: document.getElementById("tk-panel-chan").value,
+    panel_title: document.getElementById("tk-panel-title").value.trim(),
+    panel_description: document.getElementById("tk-panel-desc").value.trim(),
+    panel_button_label: document.getElementById("tk-panel-btn").value.trim(),
+    panel_color: document.getElementById("tk-panel-color").value,
+    max_open_per_user: parseInt(document.getElementById("tk-max").value, 10) || 1
+  };
+}
+
+async function saveTicketSettings() {
+  if (!activeGuild || !ticketsDirty) return true;
+  try {
+    const res = await fetch(API_BASE + "/api/support-tickets/" + activeGuild + "/settings", {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify(readTicketSettings())
+    });
+    if (res.ok) {
+      ticketsDirty = false;
+      tkState.settings = Object.assign({}, tkState.settings, readTicketSettings());
+      return true;
+    }
+  } catch (e) { /* fall through */ }
+  return false;
+}
+
+function refreshTicketStatus() {
+  const on = document.getElementById("tk-enabled").checked;
+  const live = (tkState.categories || []).filter(function(c) { return c.enabled; }).length;
+  const dot = document.getElementById("dot-tickets");
+  if (dot) dot.className = on && live ? "dot-on" : "dot-off";
+  const pill = document.getElementById("tk-status-pill");
+  if (!pill) return;
+  if (on && live) {
+    pill.className = "st-badge st-approved";
+    pill.textContent = "● Open · " + live + " type" + (live === 1 ? "" : "s");
+  } else if (on) {
+    pill.className = "st-badge st-queued";
+    pill.textContent = "Add a category";
+  } else {
+    pill.className = "st-badge st-dismissed";
+    pill.textContent = "Disabled";
+  }
+}
+
+function tkRoleName(id) {
+  const r = tkRoles.find(function(x) { return String(x.id) === String(id); });
+  return r ? r.name : "deleted role";
+}
+
+function renderTicketCategories() {
+  const list = document.getElementById("tk-cat-list");
+  const cats = tkState.categories || [];
+  document.getElementById("tk-cat-count").textContent = cats.length + " / 25";
+  if (!cats.length) {
+    list.innerHTML = '<div class="tk-empty">No ticket categories yet. Click <strong>+ Add category</strong> and start from one of the examples, or write your own.</div>';
+  } else {
+    list.innerHTML = cats.map(function(c, i) {
+      const roles = (c.staff_role_ids || []).map(function(id) { return '<span class="tk-role-pill">@' + esc(tkRoleName(id)) + '</span>'; }).join("") ||
+        '<span class="tk-role-pill is-none">No staff role pinged</span>';
+      return '<div class="tk-cat' + (c.enabled ? '' : ' is-off') + '">' +
+        '<div class="tk-cat-emoji">' + esc(c.emoji && c.emoji.indexOf("<") !== 0 ? c.emoji : "🎟️") + '</div>' +
+        '<div class="tk-cat-main"><div class="tk-cat-name">' + esc(c.name) + (c.enabled ? '' : ' <span style="color:var(--muted); font-size:0.75rem; font-weight:700;">· HIDDEN</span>') + '</div>' +
+        '<div class="tk-cat-sub">' + esc(c.description || c.opening_message.split("\n")[0]) + '</div>' +
+        '<div class="tk-role-pills">' + roles + '</div></div>' +
+        '<div class="tk-cat-actions">' +
+          '<button class="tk-icon-btn" title="Move up" onclick="moveTicketCategory(' + i + ', -1)"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button class="tk-icon-btn" title="Move down" onclick="moveTicketCategory(' + i + ', 1)"' + (i === cats.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button class="tk-icon-btn" onclick="openTicketEditor(' + c.id + ')">✏️ Edit</button>' +
+          '<button class="tk-icon-btn danger" title="Delete" onclick="deleteTicketCategory(' + c.id + ')">🗑️</button>' +
+          '<label class="switch" title="Show in drop-down"><input type="checkbox"' + (c.enabled ? ' checked' : '') + ' onchange="toggleTicketCategory(' + c.id + ', this)" /><span class="slider"></span></label>' +
+        '</div></div>';
+    }).join("");
+  }
+  updateTicketPanelPreview();
+  refreshTicketStatus();
+}
+
+function renderTicketRecent() {
+  const el = document.getElementById("tk-recent");
+  const recent = tkState.recent || [];
+  document.getElementById("tk-open-count").textContent = tkState.open_count ? "· " + tkState.open_count + " open now" : "";
+  if (!recent.length) {
+    el.innerHTML = '<div style="color:var(--muted);">No tickets yet. They will show here once members start opening them.</div>';
+    return;
+  }
+  el.innerHTML = recent.map(function(t) {
+    const open = t.status === "open";
+    return '<div class="tk-recent-row"><div style="min-width:0;"><strong>#' + String(t.ticket_no).padStart(4, "0") + '</strong> · ' + esc(t.category_name) +
+      ' <span style="color:var(--muted);">by ' + esc(t.opener_name || t.opener_id) + ' · ' + esc(fmtDate(t.created_at)) + '</span></div>' +
+      '<span class="st-badge ' + (open ? 'st-approved' : 'st-dismissed') + '">' + (open ? 'Open' : 'Closed') + '</span></div>';
+  }).join("");
+}
+
+function openTicketEditor(catId) {
+  const cat = catId ? (tkState.categories || []).find(function(c) { return c.id === catId; }) : null;
+  if (!cat && (tkState.categories || []).length >= 25) {
+    alert("Discord drop-downs hold at most 25 options. Delete a category first.");
+    return;
+  }
+  tkEditingId = cat ? cat.id : null;
+  document.getElementById("tk-ed-heading").textContent = cat ? "Edit " + cat.name : "New ticket category";
+  document.getElementById("tk-templates").style.display = cat ? "none" : "flex";
+  document.getElementById("tk-ed-name").value = cat ? cat.name : "";
+  document.getElementById("tk-ed-emoji").value = cat ? cat.emoji : "";
+  document.getElementById("tk-ed-desc").value = cat ? cat.description : "";
+  document.getElementById("tk-ed-msg").value = cat ? cat.opening_message : "";
+  document.getElementById("tk-ed-enabled").checked = cat ? cat.enabled : true;
+  document.getElementById("tk-ed-status").textContent = "";
+  const roleBox = document.getElementById("tk-ed-roles");
+  const selected = cat ? (cat.staff_role_ids || []).map(String) : [];
+  roleBox.innerHTML = tkRoles.length ? tkRoles.map(function(r) {
+    return '<label><input type="checkbox" value="' + esc(r.id) + '"' + (selected.indexOf(String(r.id)) !== -1 ? ' checked' : '') + ' /> @' + esc(r.name) + '</label>';
+  }).join("") : '<span class="nl-empty">No roles found.</span>';
+  const ed = document.getElementById("tk-editor");
+  ed.style.display = "block";
+  ed.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("tk-ed-name").focus({ preventScroll: true });
+}
+
+function closeTicketEditor() {
+  tkEditingId = null;
+  const ed = document.getElementById("tk-editor");
+  if (ed) ed.style.display = "none";
+}
+
+function applyTicketTemplate(key) {
+  const t = TICKET_TEMPLATES[key];
+  if (!t) return;
+  document.getElementById("tk-ed-name").value = t.name;
+  document.getElementById("tk-ed-emoji").value = t.emoji;
+  document.getElementById("tk-ed-desc").value = t.description.replace("{server}", document.getElementById("sb-name").textContent || "us").slice(0, 100);
+  document.getElementById("tk-ed-msg").value = t.message;
+}
+
+async function saveTicketCategory() {
+  if (!activeGuild) return;
+  const statusEl = document.getElementById("tk-ed-status");
+  const btn = document.getElementById("tk-ed-save");
+  const body = {
+    name: document.getElementById("tk-ed-name").value.trim(),
+    emoji: document.getElementById("tk-ed-emoji").value.trim(),
+    description: document.getElementById("tk-ed-desc").value.trim(),
+    opening_message: document.getElementById("tk-ed-msg").value.trim(),
+    staff_role_ids: Array.prototype.map.call(document.querySelectorAll("#tk-ed-roles input:checked"), function(i) { return i.value; }),
+    enabled: document.getElementById("tk-ed-enabled").checked
+  };
+  if (!body.name) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Give the category a name."; return; }
+  if (!body.opening_message) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Write an opening message."; return; }
+  btn.disabled = true;
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Saving...";
+  try {
+    const url = API_BASE + "/api/support-tickets/" + activeGuild + "/categories" + (tkEditingId ? "/" + tkEditingId : "");
+    const res = await fetch(url, { method: tkEditingId ? "PUT" : "POST", headers: tkHeaders(true), body: JSON.stringify(body) });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "❌ " + (data.detail || "Could not save the category.");
+      return;
+    }
+    if (tkEditingId) {
+      tkState.categories = tkState.categories.map(function(c) { return c.id === tkEditingId ? data.category : c; });
+    } else {
+      tkState.categories.push(data.category);
+    }
+    closeTicketEditor();
+    renderTicketCategories();
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Could not reach API.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function toggleTicketCategory(catId, input) {
+  const enabled = input.checked;
+  try {
+    const res = await fetch(API_BASE + "/api/support-tickets/" + activeGuild + "/categories/" + catId + "/toggle", {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ enabled: enabled })
+    });
+    if (!res.ok) throw new Error("toggle");
+    tkState.categories.forEach(function(c) { if (c.id === catId) c.enabled = enabled; });
+  } catch (e) {
+    alert("Could not update that category. Please try again.");
+  }
+  renderTicketCategories();
+}
+
+async function deleteTicketCategory(catId) {
+  const cat = tkState.categories.find(function(c) { return c.id === catId; });
+  if (!cat || !confirm('Delete the "' + cat.name + '" ticket category? Tickets already open stay open.')) return;
+  try {
+    const res = await fetch(API_BASE + "/api/support-tickets/" + activeGuild + "/categories/" + catId, { method: "DELETE", headers: tkHeaders() });
+    if (!res.ok && res.status !== 404) throw new Error("delete");
+    tkState.categories = tkState.categories.filter(function(c) { return c.id !== catId; });
+    if (tkEditingId === catId) closeTicketEditor();
+    renderTicketCategories();
+  } catch (e) {
+    alert("Could not delete that category. Please try again.");
+  }
+}
+
+async function moveTicketCategory(index, dir) {
+  const cats = tkState.categories;
+  const j = index + dir;
+  if (j < 0 || j >= cats.length) return;
+  const tmp = cats[index]; cats[index] = cats[j]; cats[j] = tmp;
+  renderTicketCategories();
+  try {
+    await fetch(API_BASE + "/api/support-tickets/" + activeGuild + "/categories/reorder", {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ ids: cats.map(function(c) { return c.id; }) })
+    });
+  } catch (e) { /* order is cosmetic; next load shows the saved order */ }
+}
+
+function updateTicketPanelPreview() {
+  const title = document.getElementById("tk-panel-title");
+  if (!title) return;
+  const defaults = { title: "🎟️ Need help? Open a ticket", desc: "Click the button below and pick the option that fits. A private channel will open where only you and the right staff team can see it.", btn: "Open a Ticket" };
+  title.placeholder = defaults.title;
+  document.getElementById("tk-panel-desc").placeholder = defaults.desc;
+  document.getElementById("tk-panel-btn").placeholder = defaults.btn;
+  document.getElementById("tkp-title").textContent = title.value.trim() || defaults.title;
+  document.getElementById("tkp-desc").textContent = document.getElementById("tk-panel-desc").value.trim() || defaults.desc;
+  document.getElementById("tkp-btn").textContent = document.getElementById("tk-panel-btn").value.trim() || defaults.btn;
+  document.getElementById("tkp-card").style.borderLeftColor = document.getElementById("tk-panel-color").value;
+  const live = (tkState.categories || []).filter(function(c) { return c.enabled; });
+  document.getElementById("tkp-dropdown").innerHTML = '<div class="tk-dd-head"><span>Choose what you need help with…</span><span>▾</span></div>' +
+    (live.length ? live.slice(0, 6).map(function(c) {
+      return '<div class="tk-dd-opt"><span>' + esc(c.emoji && c.emoji.indexOf("<") !== 0 ? c.emoji : "🎟️") + '</span><div>' + esc(c.name) + (c.description ? '<small>' + esc(c.description) + '</small>' : '') + '</div></div>';
+    }).join("") + (live.length > 6 ? '<div class="tk-dd-opt" style="color:#949ba4;">+' + (live.length - 6) + ' more</div>' : '')
+    : '<div class="tk-dd-opt" style="color:#949ba4;">Enabled categories appear here</div>');
+}
+
+async function sendTicketPanel() {
+  if (!activeGuild) return;
+  const statusEl = document.getElementById("tk-panel-status");
+  const btn = document.getElementById("tk-send-panel");
+  const body = readTicketSettings();
+  if (!body.panel_chan_id) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Pick a channel for the panel."; return; }
+  if (!(tkState.categories || []).some(function(c) { return c.enabled; })) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Add at least one category first."; return; }
+  btn.disabled = true;
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Sending the ticket panel to Discord...";
+  try {
+    const res = await fetch(API_BASE + "/api/support-tickets/" + activeGuild + "/panel", { method: "POST", headers: tkHeaders(true), body: JSON.stringify(body) });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "❌ " + (data.detail || "Could not send the panel.");
+      return;
+    }
+    document.getElementById("tk-enabled").checked = true;
+    ticketsDirty = false;
+    tkState.settings = Object.assign({}, tkState.settings, body, { enabled: true });
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "✅ Ticket panel sent and ticket system switched on.";
+    refreshTicketStatus();
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Could not reach API.";
+  } finally {
+    btn.disabled = false;
+  }
+}

@@ -647,6 +647,9 @@ function openSection(secId, btn) {
   if (secId === "splitlogs" && activeGuild) {
     loadLiveServerLogs();
   }
+  if (secId === "overview" && activeGuild) {
+    loadRollbackHistory();
+  }
 }
 
 function filterSidebar(q) {
@@ -951,7 +954,7 @@ async function refreshWorkspaceMetaAndConfig(gid) {
     }
     updateVerifyPreview();
     refreshOverview();
-    await loadTicketSystem(gid, meta);
+    await Promise.all([loadTicketSystem(gid, meta), loadAlertWords(gid, meta), loadRollbackHistory(gid)]);
   } catch (e) {
     document.getElementById("save-msg").textContent = "⚠️ Could not reach API.";
   }
@@ -965,6 +968,8 @@ async function openWorkspace(gid, name, iconUrl) {
   document.getElementById("audit-loading").style.display = "none";
   document.getElementById("preset-output-box").style.display = "none";
   document.getElementById("preset-exec-results").style.display = "none";
+  resetPresetShareUi();
+  rbSnapshots = [];
   const verStatusEl = document.getElementById("ver-send-status");
   if (verStatusEl) verStatusEl.textContent = "";
   const digestStatusEl = document.getElementById("digest-test-status");
@@ -1214,16 +1219,21 @@ async function saveServerConfig() {
       body: JSON.stringify(payload)
     });
     const ticketsOk = await saveTicketSettings();
-    if (res.ok && ticketsOk) {
+    const wordsOk = await saveAlertWordSettings();
+    if (res.ok && ticketsOk && wordsOk) {
       setSettingsSynced("✅ Saved live to BaitBreaker!");
-    } else if (res.ok) {
+    } else if (res.ok && !ticketsOk) {
       msg.style.color = "#f87171";
       msg.textContent = "❌ Ticket settings didn't save. Try again.";
+    } else if (res.ok) {
+      msg.style.color = "#f87171";
+      msg.textContent = "❌ Alert words didn't save. Check the Custom Alert Words page.";
     } else {
       msg.style.color = "#f87171";
       msg.textContent = "❌ Save failed.";
     }
     refreshOverview();
+    loadRollbackHistory();
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -2044,8 +2054,15 @@ async function submitWebsiteReport(e) {
 function switchPresetMode(mode) {
   document.getElementById("pm-btn-wizard").classList.toggle("active", mode === "wizard");
   document.getElementById("pm-btn-templates").classList.toggle("active", mode === "templates");
+  document.getElementById("pm-btn-share").classList.toggle("active", mode === "share");
   document.getElementById("preset-wizard-box").style.display = mode === "wizard" ? "block" : "none";
   document.getElementById("preset-templates-box").style.display = mode === "templates" ? "block" : "none";
+  document.getElementById("preset-share-box").style.display = mode === "share" ? "block" : "none";
+  document.getElementById("preset-disclaimer").style.display = mode === "share" ? "none" : "block";
+  if (mode === "share") {
+    document.getElementById("preset-output-box").style.display = "none";
+    loadMyPresets();
+  }
 }
 
 function toggleCustomCategory(val) {
@@ -2401,5 +2418,539 @@ async function sendTicketPanel() {
     statusEl.textContent = "❌ Could not reach API.";
   } finally {
     btn.disabled = false;
+  }
+}
+
+/* ---------- Shared confirm dialog ---------- */
+let bbConfirmResolve = null;
+
+function bbConfirm(title, bodyHtml, okLabel) {
+  document.getElementById("bb-confirm-title").textContent = title;
+  document.getElementById("bb-confirm-body").innerHTML = bodyHtml;
+  document.getElementById("bb-confirm-ok").textContent = okLabel || "Confirm";
+  document.getElementById("bb-confirm").classList.add("open");
+  return new Promise(function(resolve) { bbConfirmResolve = resolve; });
+}
+
+function closeBBConfirm(ok) {
+  document.getElementById("bb-confirm").classList.remove("open");
+  if (bbConfirmResolve) bbConfirmResolve(Boolean(ok));
+  bbConfirmResolve = null;
+}
+
+function timeAgo(iso) {
+  if (!iso) return "";
+  const secs = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (secs < 60) return "just now";
+  const mins = Math.round(secs / 60);
+  if (mins < 60) return mins + (mins === 1 ? " min ago" : " mins ago");
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
+  const days = Math.round(hrs / 24);
+  return days + (days === 1 ? " day ago" : " days ago");
+}
+
+function hasUnsavedChanges() {
+  const bar = document.querySelector(".dash-save-bar");
+  return Boolean(bar && bar.classList.contains("is-dirty"));
+}
+
+/* ---------- Custom Alert Words ---------- */
+let awState = { enabled: false, alert_chan_id: "", ignore_staff: true, words: [], hits: [], flags: [] };
+let awDirty = false;
+const AW_MATCH_LABELS = { word: "Whole word", phrase: "Anywhere in message", pattern: "Pattern (* wildcard)" };
+const AW_ACTION_LABELS = { alert: "Alert only", flag: "Flag user", delete: "Delete message" };
+const AW_ACTION_RANK = { alert: 0, flag: 1, delete: 2 };
+
+function markAlertWordsDirty() {
+  awDirty = true;
+  markSettingsDirty();
+  refreshAlertWordsStatus();
+}
+
+async function loadAlertWords(gid, meta) {
+  fillSelect("aw-alert-chan", meta.channels || [], "#", "", "Use BaitBreaker Log / Staff Review Channel");
+  awDirty = false;
+  document.getElementById("aw-add-status").textContent = "";
+  document.getElementById("aw-test-input").value = "";
+  document.getElementById("aw-test-result").textContent = "";
+  try {
+    const res = await fetch(API_BASE + "/api/alert-words/" + gid, { headers: tkHeaders() });
+    if (!res.ok) throw new Error("load");
+    const data = await res.json();
+    if (activeGuild !== gid) return;
+    awState = data;
+  } catch (e) {
+    awState = { enabled: false, alert_chan_id: "", ignore_staff: true, words: [], hits: [], flags: [] };
+    document.getElementById("aw-list").innerHTML = '<div class="tk-empty">⚠️ Could not load your alert words. Refresh the page to try again.</div>';
+    refreshAlertWordsStatus();
+    return;
+  }
+  document.getElementById("aw-enabled").checked = Boolean(awState.enabled);
+  document.getElementById("aw-ignore-staff").checked = awState.ignore_staff !== false;
+  document.getElementById("aw-alert-chan").value = awState.alert_chan_id || "";
+  renderAlertWords();
+  renderAlertWordFeed();
+  refreshAlertWordsStatus();
+}
+
+function refreshAlertWordsStatus() {
+  const on = document.getElementById("aw-enabled").checked;
+  const live = (awState.words || []).filter(function(w) { return w.enabled !== false; }).length;
+  const pill = document.getElementById("aw-status-pill");
+  if (pill) {
+    pill.className = on && live ? "st-badge st-approved" : "st-badge st-dismissed";
+    pill.textContent = on ? (live ? "● Watching " + live + " word" + (live === 1 ? "" : "s") : "On · no words yet") : "Disabled";
+  }
+  const dot = document.getElementById("dot-alertwords");
+  if (dot) dot.className = on && live ? "dot-on" : "dot-off";
+}
+
+function addAlertWords() {
+  const input = document.getElementById("aw-new-pattern");
+  const statusEl = document.getElementById("aw-add-status");
+  const match = document.getElementById("aw-new-match").value;
+  const action = document.getElementById("aw-new-action").value;
+  const parts = input.value.split(",").map(function(p) { return p.trim().replace(/\s+/g, " "); }).filter(Boolean);
+  if (!parts.length) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Type a word or phrase first."; return; }
+  let added = 0, skipped = [];
+  parts.forEach(function(p) {
+    p = p.slice(0, 100);
+    if (match === "pattern" && (p.split("*").length - 1) > 3) { skipped.push(p + " (more than 3 *)"); return; }
+    if (match === "pattern" && !p.replace(/\*/g, "").trim()) { skipped.push(p + " (needs letters)"); return; }
+    const dup = awState.words.some(function(w) { return w.pattern.toLowerCase() === p.toLowerCase() && w.match === match; });
+    if (dup) { skipped.push(p + " (already added)"); return; }
+    if (awState.words.length >= 200) { skipped.push(p + " (200 word limit)"); return; }
+    awState.words.unshift({ pattern: p, match: match, action: action, enabled: true });
+    added++;
+  });
+  input.value = "";
+  statusEl.style.color = skipped.length ? "#fbbf24" : "#34d399";
+  statusEl.textContent = (added ? "Added " + added + ". " : "") + (skipped.length ? "Skipped: " + skipped.join(", ") + ". " : "") + (added ? "Click Save All Changes to apply." : "");
+  if (added) markAlertWordsDirty();
+  renderAlertWords();
+  testAlertWords();
+}
+
+function awOptions(map, current) {
+  return Object.keys(map).map(function(k) {
+    return '<option value="' + k + '"' + (k === current ? " selected" : "") + ">" + esc(map[k]) + "</option>";
+  }).join("");
+}
+
+function renderAlertWords() {
+  const listEl = document.getElementById("aw-list");
+  const q = (document.getElementById("aw-filter").value || "").toLowerCase();
+  const words = awState.words || [];
+  document.getElementById("aw-count").textContent = words.length ? "(" + words.length + ")" : "";
+  if (!words.length) {
+    listEl.innerHTML = '<div class="tk-empty">No words yet. Add the words, phrases or patterns your community wants watched.</div>';
+    return;
+  }
+  const rows = words.map(function(w, i) { return { w: w, i: i }; }).filter(function(x) { return !q || x.w.pattern.toLowerCase().includes(q); });
+  if (!rows.length) { listEl.innerHTML = '<div class="tk-empty">No words match your search.</div>'; return; }
+  listEl.innerHTML = rows.map(function(x) {
+    const w = x.w, i = x.i;
+    return '<div class="aw-row' + (w.enabled === false ? " is-off" : "") + ' aw-act-' + esc(w.action) + '">' +
+      '<div class="aw-word" title="' + esc(w.pattern) + '">' + esc(w.pattern) + '</div>' +
+      '<select class="mod-select aw-mini" onchange="updateAlertWord(' + i + ', \'match\', this.value)">' + awOptions(AW_MATCH_LABELS, w.match) + '</select>' +
+      '<select class="mod-select aw-mini" onchange="updateAlertWord(' + i + ', \'action\', this.value)">' + awOptions(AW_ACTION_LABELS, w.action) + '</select>' +
+      '<label class="switch" title="On / off"><input type="checkbox"' + (w.enabled === false ? "" : " checked") + ' onchange="updateAlertWord(' + i + ', \'enabled\', this.checked)" /><span class="slider"></span></label>' +
+      '<button class="btn btn-ghost btn-sm" title="Remove" onclick="removeAlertWord(' + i + ')">🗑️</button>' +
+    '</div>';
+  }).join("");
+}
+
+function updateAlertWord(i, key, val) {
+  if (!awState.words[i]) return;
+  awState.words[i][key] = val;
+  markAlertWordsDirty();
+  renderAlertWords();
+  testAlertWords();
+}
+
+function removeAlertWord(i) {
+  awState.words.splice(i, 1);
+  markAlertWordsDirty();
+  renderAlertWords();
+  testAlertWords();
+}
+
+function awRegex(pattern, match) {
+  const text = String(pattern || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!text.length) return null;
+  const escRe = function(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+  const nb = "(?<![\\p{L}\\p{N}_])", na = "(?![\\p{L}\\p{N}_])";
+  let body;
+  if (match === "pattern") {
+    body = text.map(function(tok) { return tok.split("*").map(escRe).join("\\S*"); }).join("\\s+");
+    return new RegExp(nb + body + na, "u");
+  }
+  body = text.map(escRe).join("\\s+");
+  return new RegExp(match === "phrase" ? body : nb + body + na, "u");
+}
+
+function testAlertWords() {
+  const input = document.getElementById("aw-test-input");
+  const out = document.getElementById("aw-test-result");
+  const text = (input.value || "").replace(/[\u200b\u200c\u200d\u2060\ufeff]/g, "").toLowerCase().slice(0, 2000);
+  if (!text.trim()) { out.textContent = ""; return; }
+  const hits = (awState.words || []).filter(function(w) {
+    if (w.enabled === false) return false;
+    try { const rx = awRegex(w.pattern, w.match); return rx && rx.test(text); } catch (e) { return false; }
+  });
+  if (!hits.length) { out.style.color = "#34d399"; out.textContent = "✅ No alert words in this message."; return; }
+  const action = hits.reduce(function(a, h) { return AW_ACTION_RANK[h.action] > AW_ACTION_RANK[a] ? h.action : a; }, "alert");
+  out.style.color = "#fbbf24";
+  out.innerHTML = "⚠️ Triggers " + hits.map(function(h) { return '<code class="code-pill">' + esc(h.pattern) + "</code>"; }).join(" ") +
+    " → <strong>" + esc(AW_ACTION_LABELS[action]) + "</strong>" + (document.getElementById("aw-enabled").checked ? "" : " (once the module is switched on)");
+}
+
+function renderAlertWordFeed() {
+  const hitsEl = document.getElementById("aw-hits");
+  const flagsEl = document.getElementById("aw-flags");
+  const hits = awState.hits || [];
+  const flags = awState.flags || [];
+  hitsEl.innerHTML = hits.length ? hits.map(function(h) {
+    return '<div class="aw-feed-item">' +
+      '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"><strong>' + esc(h.user_name || h.user_id) + '</strong><span style="color:var(--muted); font-size:0.75rem;">' + esc(timeAgo(h.created_at)) + '</span></div>' +
+      '<div style="font-size:0.8rem; margin:3px 0;">Triggered by ' + (h.words || []).map(function(w) { return '<code class="code-pill">' + esc(w) + '</code>'; }).join(" ") + (h.channel_name ? ' in #' + esc(h.channel_name) : '') + '</div>' +
+      '<div style="font-size:0.76rem; color:' + (h.action === "delete" ? "#f87171" : "#fbbf24") + ';">' + esc(AW_ACTION_LABELS[h.action] || h.action) + (h.action === "delete" && !h.deleted ? " (couldn't delete)" : "") + '</div>' +
+      (h.excerpt ? '<div class="aw-excerpt">' + esc(h.excerpt) + '</div>' : '') +
+    '</div>';
+  }).join("") : '<div class="tk-empty">No alerts yet.</div>';
+  flagsEl.innerHTML = flags.length ? flags.map(function(f) {
+    return '<div class="aw-feed-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+      '<div style="min-width:0;"><strong>' + esc(f.user_name || f.user_id) + '</strong> <span class="st-badge st-queued">' + f.count + ' flag' + (f.count === 1 ? '' : 's') + '</span>' +
+      '<div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">Last: <code class="code-pill">' + esc(f.last_word) + '</code> · ' + esc(timeAgo(f.last_at)) + ' · ID ' + esc(f.user_id) + '</div></div>' +
+      '<button class="btn btn-ghost btn-sm" onclick="clearAlertWordFlag(\'' + esc(f.user_id) + '\')">Clear</button>' +
+    '</div>';
+  }).join("") : '<div class="tk-empty">No flagged members.</div>';
+}
+
+async function clearAlertWordFlag(userId) {
+  if (!activeGuild) return;
+  try {
+    const res = await fetch(API_BASE + "/api/alert-words/" + activeGuild + "/flags/" + encodeURIComponent(userId), { method: "DELETE", headers: tkHeaders() });
+    if (res.ok) {
+      awState.flags = (awState.flags || []).filter(function(f) { return f.user_id !== userId; });
+      renderAlertWordFeed();
+    }
+  } catch (e) { /* ignore */ }
+}
+
+function readAlertWordSettings() {
+  return {
+    enabled: document.getElementById("aw-enabled").checked,
+    ignore_staff: document.getElementById("aw-ignore-staff").checked,
+    alert_chan_id: document.getElementById("aw-alert-chan").value,
+    words: awState.words || []
+  };
+}
+
+async function saveAlertWordSettings() {
+  if (!activeGuild || !awDirty) return true;
+  try {
+    const res = await fetch(API_BASE + "/api/alert-words/" + activeGuild, {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify(readAlertWordSettings())
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (res.ok) {
+      awDirty = false;
+      awState = Object.assign({}, awState, readAlertWordSettings(), { words: data.words || awState.words });
+      renderAlertWords();
+      refreshAlertWordsStatus();
+      return true;
+    }
+    const st = document.getElementById("aw-add-status");
+    if (st && data.detail) { st.style.color = "#f87171"; st.textContent = "❌ " + data.detail; }
+  } catch (e) { /* fall through */ }
+  return false;
+}
+
+/* ---------- One-Click Rollback ---------- */
+let rbSnapshots = [];
+
+async function loadRollbackHistory(gid) {
+  gid = gid || activeGuild;
+  if (!gid) return;
+  try {
+    const res = await fetch(API_BASE + "/api/snapshots/" + gid, { headers: tkHeaders() });
+    if (!res.ok) throw new Error("load");
+    const data = await res.json();
+    if (activeGuild !== gid) return;
+    rbSnapshots = data.snapshots || [];
+  } catch (e) {
+    rbSnapshots = [];
+    document.getElementById("rb-last").textContent = "Couldn't load settings history.";
+    document.getElementById("rb-last-changes").textContent = "";
+    document.getElementById("rb-undo-btn").disabled = true;
+    return;
+  }
+  renderRollback();
+}
+
+function snapshotWho(s) {
+  return s.actor_id === "system" ? "BaitBreaker" : (s.actor_name || s.actor_id || "Unknown");
+}
+
+function renderRollback() {
+  const lastEl = document.getElementById("rb-last");
+  const chEl = document.getElementById("rb-last-changes");
+  const undoBtn = document.getElementById("rb-undo-btn");
+  const latest = rbSnapshots[0];
+  if (!latest || latest.reason === "Starting point") {
+    lastEl.textContent = "No changes yet";
+    chEl.textContent = "BaitBreaker saves a restore point every time settings change, so you can undo any change in one click.";
+    undoBtn.disabled = true;
+  } else {
+    lastEl.textContent = "Last changed " + timeAgo(latest.created_at) + " — by " + snapshotWho(latest);
+    const ch = latest.changes || [];
+    chEl.textContent = (latest.reason && latest.reason !== "Saved settings" ? latest.reason + (ch.length ? ": " : "") : "") +
+      (ch.length ? ch.slice(0, 4).join(", ") + (ch.length > 4 ? " and " + (ch.length - 4) + " more" : "") : "");
+    undoBtn.disabled = rbSnapshots.length < 2;
+  }
+  const hist = document.getElementById("rb-history");
+  if (hist.style.display !== "none") renderRollbackHistory();
+}
+
+function toggleRollbackHistory() {
+  const hist = document.getElementById("rb-history");
+  const show = hist.style.display === "none";
+  hist.style.display = show ? "block" : "none";
+  document.getElementById("rb-history-btn").textContent = show ? "✕ Hide History" : "🕒 Settings History";
+  if (show) renderRollbackHistory();
+}
+
+function renderRollbackHistory() {
+  const hist = document.getElementById("rb-history");
+  if (!rbSnapshots.length) { hist.innerHTML = '<div class="tk-empty">No save points yet.</div>'; return; }
+  hist.innerHTML = '<div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Each save point is a full copy of this server\'s BaitBreaker settings right after that change. Restoring one puts everything back exactly as it was then. The last ' + rbSnapshots.length + ' save point' + (rbSnapshots.length === 1 ? ' is' : 's are') + ' kept.</div>' +
+    rbSnapshots.map(function(s, idx) {
+      const ch = s.changes || [];
+      const title = s.reason === "Starting point" ? "Starting point (before any dashboard change)" : (s.reason === "Saved settings" ? "Settings saved" : s.reason);
+      return '<div class="rb-item' + (idx === 0 ? ' is-current' : '') + '">' +
+        '<div style="min-width:0;">' +
+          '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><strong>' + esc(title) + '</strong>' + (idx === 0 ? '<span class="st-badge st-approved">Current</span>' : '') + '</div>' +
+          '<div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">' + esc(fmtDate(s.created_at)) + ' · ' + esc(timeAgo(s.created_at)) + ' · by ' + esc(snapshotWho(s)) + '</div>' +
+          (ch.length ? '<div style="font-size:0.78rem; margin-top:4px;">' + ch.slice(0, 6).map(esc).join(" · ") + (ch.length > 6 ? " · +" + (ch.length - 6) + " more" : "") + '</div>' : '') +
+        '</div>' +
+        (idx === 0 ? '' : '<button class="btn btn-ghost btn-sm" onclick="rollbackTo(' + s.id + ')">⏪ Restore</button>') +
+      '</div>';
+    }).join("");
+}
+
+function rollbackLastChange() {
+  if (rbSnapshots.length < 2) return;
+  rollbackTo(rbSnapshots[1].id, rbSnapshots[0]);
+}
+
+async function rollbackTo(snapshotId, undoing) {
+  if (!activeGuild) return;
+  const snap = rbSnapshots.find(function(s) { return s.id === snapshotId; });
+  if (!snap) return;
+  const when = fmtDate(snap.created_at);
+  let body = undoing
+    ? "This undoes the last change (" + esc(timeAgo(undoing.created_at)) + " by <strong>" + esc(snapshotWho(undoing)) + "</strong>) and restores every BaitBreaker setting to exactly how it was at <strong>" + esc(when) + "</strong>."
+    : "This restores every BaitBreaker setting (modules, channels, roles, ticket categories and alert words) to exactly how it was at <strong>" + esc(when) + "</strong>.";
+  body += "<br><br>Your current settings are kept as a save point too, so you can switch back afterwards.";
+  if (hasUnsavedChanges()) body += '<br><br><span style="color:#fbbf24;">⚠️ You have unsaved changes on the dashboard. They will be discarded.</span>';
+  const ok = await bbConfirm("⏪ Roll back settings?", body, "Roll Back");
+  if (!ok) return;
+  const btn = document.getElementById("rb-undo-btn");
+  btn.disabled = true;
+  document.getElementById("rb-last").textContent = "⏳ Rolling back...";
+  try {
+    const res = await fetch(API_BASE + "/api/snapshots/" + activeGuild + "/rollback", {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ snapshot_id: snapshotId })
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) {
+      document.getElementById("rb-last").textContent = "❌ " + (data.detail || "Rollback failed.");
+      btn.disabled = false;
+      return;
+    }
+    const gid = activeGuild;
+    await refreshWorkspaceMetaAndConfig(gid);
+    setSettingsSynced("✅ Settings rolled back to " + when);
+  } catch (e) {
+    document.getElementById("rb-last").textContent = "❌ Could not reach API.";
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Setup Preset Share & Import ---------- */
+let psPreview = null;
+
+function resetPresetShareUi() {
+  psPreview = null;
+  ["ps-save-status", "ps-import-status"].forEach(function(id) { const el = document.getElementById(id); if (el) el.textContent = ""; });
+  const box = document.getElementById("ps-new-code"); if (box) { box.style.display = "none"; box.innerHTML = ""; }
+  const pv = document.getElementById("ps-preview"); if (pv) { pv.style.display = "none"; pv.innerHTML = ""; }
+  const code = document.getElementById("ps-code"); if (code) code.value = "";
+  const name = document.getElementById("ps-name"); if (name) name.value = "";
+}
+
+function presetSummaryChips(sum) {
+  const chips = [];
+  chips.push("🛡️ " + (sum.modules_on || []).length + " modules on");
+  chips.push("⚠️ " + sum.alert_words + " alert word" + (sum.alert_words === 1 ? "" : "s"));
+  chips.push("🎟️ " + sum.ticket_categories + " ticket categor" + (sum.ticket_categories === 1 ? "y" : "ies"));
+  chips.push("📢 " + sum.channels_set + " channel" + (sum.channels_set === 1 ? "" : "s"));
+  chips.push("🧑‍⚖️ " + sum.roles_set + " role" + (sum.roles_set === 1 ? "" : "s"));
+  return chips.map(function(c) { return '<span class="ps-chip">' + esc(c) + "</span>"; }).join("");
+}
+
+function copyShareCode(code, btn) {
+  const done = function() { if (btn) { const t = btn.textContent; btn.textContent = "✅ Copied"; setTimeout(function() { btn.textContent = t; }, 1500); } };
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(done).catch(function() {});
+  else done();
+}
+
+async function loadMyPresets(gid) {
+  gid = gid || activeGuild;
+  const el = document.getElementById("ps-mine");
+  if (!gid || !el) return;
+  try {
+    const res = await fetch(API_BASE + "/api/presets/mine/" + gid, { headers: tkHeaders() });
+    if (!res.ok) throw new Error("load");
+    const data = await res.json();
+    if (activeGuild !== gid) return;
+    const list = data.presets || [];
+    el.innerHTML = list.length ? list.map(function(p) {
+      return '<div class="aw-feed-item">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+          '<div style="min-width:0;"><code class="code-pill" style="font-size:0.9rem;">' + esc(p.code) + '</code> <strong>' + esc(p.name) + '</strong>' +
+          '<div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">Saved ' + esc(timeAgo(p.created_at)) + ' by ' + esc(p.created_by_name) + ' · used ' + p.uses + ' time' + (p.uses === 1 ? '' : 's') + '</div></div>' +
+          '<div style="display:flex; gap:6px;"><button class="btn btn-ghost btn-sm" onclick="copyShareCode(\'' + esc(p.code) + '\', this)">📋 Copy</button><button class="btn btn-ghost btn-sm" title="Delete this code" onclick="deletePresetShare(\'' + esc(p.code) + '\')">🗑️</button></div>' +
+        '</div></div>';
+    }).join("") : '<div class="tk-empty">No share codes yet.</div>';
+  } catch (e) {
+    el.innerHTML = '<div class="tk-empty">Couldn\'t load your share codes.</div>';
+  }
+}
+
+async function savePresetShare() {
+  if (!activeGuild) return;
+  const statusEl = document.getElementById("ps-save-status");
+  const box = document.getElementById("ps-new-code");
+  if (hasUnsavedChanges()) {
+    statusEl.style.color = "#fbbf24";
+    statusEl.textContent = "⚠️ Click Save All Changes first, so the preset includes your latest changes.";
+    return;
+  }
+  const btn = document.getElementById("ps-save-btn");
+  btn.disabled = true;
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Saving preset...";
+  try {
+    const res = await fetch(API_BASE + "/api/presets/share/" + activeGuild, {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ name: document.getElementById("ps-name").value.trim() })
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ " + (data.detail || "Could not save preset."); return; }
+    const p = data.preset;
+    statusEl.textContent = "";
+    box.style.display = "block";
+    box.innerHTML = '<div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">Share code for <strong>' + esc(p.name) + '</strong></div>' +
+      '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;"><span class="ps-code">' + esc(p.code) + '</span>' +
+      '<button class="btn btn-primary btn-sm" onclick="copyShareCode(\'' + esc(p.code) + '\', this)">📋 Copy Code</button></div>' +
+      '<div style="margin-top:8px;">' + presetSummaryChips(p.summary) + '</div>' +
+      '<div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">Give this code to another server owner. They paste it under Save &amp; Share → Import. Later changes here aren\'t included; save a new preset to share them.</div>';
+    document.getElementById("ps-name").value = "";
+    loadMyPresets();
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Could not reach API.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function deletePresetShare(code) {
+  const ok = await bbConfirm("Delete share code?", "<strong>" + esc(code) + "</strong> will stop working for anyone you gave it to. Servers that already imported it keep their settings.", "Delete Code");
+  if (!ok || !activeGuild) return;
+  try {
+    await fetch(API_BASE + "/api/presets/mine/" + activeGuild + "/" + encodeURIComponent(code), { method: "DELETE", headers: tkHeaders() });
+  } catch (e) { /* ignore */ }
+  loadMyPresets();
+}
+
+const PS_PARTS = [
+  { key: "modules", label: "🛡️ Protection modules on/off", hint: function(s) { return (s.modules_on || []).length + " on: " + ((s.modules_on || []).join(", ") || "none"); } },
+  { key: "words", label: "⚠️ Custom Alert Words", hint: function(s) { return s.alert_words + " word" + (s.alert_words === 1 ? "" : "s") + (s.alert_words_enabled ? ", switched on" : ", switched off") + ". Replaces your current list."; } },
+  { key: "tickets", label: "🎟️ Ticket system", hint: function(s) { return s.ticket_categories + " categor" + (s.ticket_categories === 1 ? "y" : "ies") + " and panel text. Replaces your current categories."; } },
+  { key: "channels", label: "📢 Alert & log channels", hint: function(s) { return s.channels_set + " channel" + (s.channels_set === 1 ? "" : "s") + ", matched to yours by name. Untick to keep your current channels."; } },
+  { key: "roles", label: "🧑‍⚖️ Roles", hint: function(s) { return s.roles_set + " role" + (s.roles_set === 1 ? "" : "s") + " (quarantine, verified, reviewers, lock), matched to yours by name."; } }
+];
+
+async function previewPresetCode() {
+  const code = document.getElementById("ps-code").value.trim();
+  const pv = document.getElementById("ps-preview");
+  const statusEl = document.getElementById("ps-import-status");
+  statusEl.textContent = "";
+  pv.style.display = "none";
+  psPreview = null;
+  if (!code) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Paste a share code first."; return; }
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Looking up code...";
+  try {
+    const res = await fetch(API_BASE + "/api/presets/code/" + encodeURIComponent(code), { headers: tkHeaders() });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ " + (data.detail || "Code not found."); return; }
+    psPreview = data;
+    statusEl.textContent = "";
+    pv.style.display = "block";
+    pv.innerHTML = '<div class="ps-preview-head"><div><div style="font-weight:800; font-size:1.02rem;">' + esc(data.name) + '</div>' +
+        '<div style="font-size:0.78rem; color:var(--muted);">' + esc(data.code) + ' · from ' + esc(data.source_guild_name || "another server") + ' · by ' + esc(data.created_by_name) + ' · ' + esc(timeAgo(data.created_at)) + '</div></div></div>' +
+      '<div style="font-weight:700; font-size:0.86rem; margin:12px 0 6px;">Choose what to copy</div>' +
+      PS_PARTS.map(function(p) {
+        return '<label class="ps-part"><input type="checkbox" class="ps-part-cb" value="' + p.key + '" checked /><div><strong>' + esc(p.label) + '</strong><div style="font-size:0.76rem; color:var(--muted);">' + esc(p.hint(data.summary)) + '</div></div></label>';
+      }).join("") +
+      '<button id="ps-import-btn" class="btn btn-danger" style="margin-top:10px;" onclick="importPresetCode()">📥 Import Into This Server</button>' +
+      '<div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">A save point is made first, so you can undo the import from Overview &amp; Readiness.</div>';
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Could not reach API.";
+  }
+}
+
+async function importPresetCode() {
+  if (!activeGuild || !psPreview) return;
+  const statusEl = document.getElementById("ps-import-status");
+  const parts = Array.prototype.map.call(document.querySelectorAll(".ps-part-cb:checked"), function(i) { return i.value; });
+  if (!parts.length) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Tick at least one thing to copy."; return; }
+  const labels = PS_PARTS.filter(function(p) { return parts.indexOf(p.key) !== -1; }).map(function(p) { return p.label; });
+  const keep = PS_PARTS.filter(function(p) { return parts.indexOf(p.key) === -1; }).map(function(p) { return p.label; });
+  let body = "Import <strong>" + esc(psPreview.name) + "</strong> into this server?<br><br>Copies: " + labels.map(esc).join(", ") + "." +
+    (keep.length ? "<br>Keeps your current: " + keep.map(esc).join(", ") + "." : "") +
+    "<br><br>You can undo this with One-Click Rollback.";
+  if (hasUnsavedChanges()) body += '<br><br><span style="color:#fbbf24;">⚠️ You have unsaved changes on the dashboard. They will be discarded.</span>';
+  const ok = await bbConfirm("📥 Import preset?", body, "Import");
+  if (!ok) return;
+  const btn = document.getElementById("ps-import-btn");
+  if (btn) btn.disabled = true;
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "⏳ Importing settings...";
+  try {
+    const res = await fetch(API_BASE + "/api/presets/import/" + activeGuild, {
+      method: "POST", headers: tkHeaders(true), body: JSON.stringify({ code: psPreview.code, parts: parts })
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ " + (data.detail || "Import failed."); if (btn) btn.disabled = false; return; }
+    const gid = activeGuild;
+    await refreshWorkspaceMetaAndConfig(gid);
+    document.getElementById("ps-preview").style.display = "none";
+    const unmatched = data.unmatched || [];
+    statusEl.style.color = "#34d399";
+    statusEl.innerHTML = "✅ Imported <strong>" + esc(data.name) + "</strong>." +
+      (unmatched.length
+        ? '<div style="color:#fbbf24; margin-top:6px;">These have no channel or role with the same name here, so they were left empty. Set them on the matching pages:</div><ul class="ps-unmatched">' + unmatched.map(function(u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul>"
+        : " Every channel and role matched.");
+    setSettingsSynced("✅ Preset imported");
+  } catch (e) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "❌ Could not reach API.";
+    if (btn) btn.disabled = false;
   }
 }

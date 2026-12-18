@@ -188,12 +188,7 @@ function toggleMobileSidebar() {
 }
 
 function toggleOwnerAnnouncer() {
-  const box = document.getElementById("rev-owner-embed-box");
-  if (!box) return;
-  box.style.display = box.style.display === "none" ? "block" : "none";
-  if (box.style.display === "block") {
-    box.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  openReviewerTab("owner");
 }
 
 function switchTab(tabId) {
@@ -280,8 +275,8 @@ function attachProfileDropdown(isReviewer, isOwner) {
   dd.id = "profile-dropdown";
   dd.style.cssText = "display:none; position:absolute; right:0; top:46px; min-width:225px; background:#0d121d; border:1px solid var(--border); border-radius:12px; padding:8px; box-shadow:0 12px 32px rgba(0,0,0,0.75); z-index:999;";
   dd.innerHTML =
-    (isReviewer ? '<button type="button" style="width:100%; text-align:left; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'analytics\'); toggleProfileMenu(false);">🛡️ Threat Team Panel</button>' : '') +
-    (isOwner ? '<button type="button" style="width:100%; text-align:left; background:rgba(88,101,242,0.15); border:1px solid rgba(88,101,242,0.35); color:#a5b4fc; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'profiles\'); toggleOwnerAnnouncer(); toggleProfileMenu(false);">📢 Owner Update Announcer</button>' : '') +
+    (isReviewer ? '<button type="button" style="width:100%; text-align:left; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'analytics\'); toggleProfileMenu(false);">🛡️ Threat Team</button>' : '') +
+    (isOwner ? '<button type="button" style="width:100%; text-align:left; background:rgba(88,101,242,0.15); border:1px solid rgba(88,101,242,0.35); color:#a5b4fc; padding:9px 11px; border-radius:8px; font-weight:750; font-size:0.85rem; cursor:pointer; margin-bottom:6px;" onclick="openReviewerTab(\'owner\'); toggleProfileMenu(false);">👑 Owner Controls</button>' : '') +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'mytickets\'); toggleProfileMenu(false);">🎫 My Tickets</button>' +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#e2e8f0; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="switchTab(\'dashboard\'); toggleProfileMenu(false);">⚙️ Server Dashboard</button>' +
     '<button type="button" style="width:100%; text-align:left; background:transparent; border:none; color:#f87171; padding:8px 11px; border-radius:8px; font-weight:650; font-size:0.85rem; cursor:pointer;" onclick="logoutDiscord()">🚪 Logout</button>';
@@ -572,11 +567,8 @@ async function initAuth() {
       document.getElementById("nav-rev-btn").style.display = "inline-block";
       document.getElementById("mob-rev-btn").style.display = "block";
     }
-    if (isOwner) {
-      const ownerBtn = document.getElementById("btn-owner-announcer-toggle");
-      if (ownerBtn) ownerBtn.style.display = "inline-flex";
-      const ownerBox = document.getElementById("rev-owner-embed-box");
-      if (ownerBox) ownerBox.style.display = "block";
+    if (isRev && typeof renderTeamWelcome === "function") {
+      renderTeamWelcome(user, isOwner);
     }
 
     document.getElementById("report-locked").style.display = "none";

@@ -158,11 +158,84 @@ function openReviewerTab(sub) {
   document.querySelectorAll(".page-view").forEach(function(v) { v.classList.remove("active"); });
   document.querySelectorAll(".top-tab").forEach(function(t) { t.classList.toggle("active", t.dataset.tab === "reviewer"); });
   document.getElementById("tab-reviewer").classList.add("active");
-  loadReviewerTeam();
+  loadReviewerTeam().then(function() { renderTeamRoster(twLastWorkload); });
   switchRevSub(sub || "analytics");
+  if (sub && sub !== "analytics") loadReviewerAnalytics();
+}
+
+let twIsOwner = false;
+let twLastWorkload = [];
+
+const TW_ROLES = {
+  owner: { badge: "👑 Owner", cls: "tw-role-owner", desc: "Full access, including Owner Controls for announcements and bulk clean-up." },
+  reviewer: { badge: "🛡️ Threat Reviewer", cls: "tw-role-rev", desc: "You can review reports, manage the blacklist and the bot watchlist." }
+};
+
+function renderTeamWelcome(user, isOwner) {
+  twIsOwner = Boolean(isOwner);
+  const me = currentUserMe || {};
+  const name = me.global_name || (user && (user.global_name || user.username)) || "reviewer";
+  const role = twIsOwner ? TW_ROLES.owner : TW_ROLES.reviewer;
+  document.getElementById("tw-name").textContent = name;
+  const av = document.getElementById("tw-avatar");
+  if (me.avatar_url) av.src = me.avatar_url;
+  const badge = document.getElementById("tw-role-badge");
+  badge.textContent = role.badge;
+  badge.className = "tw-role " + role.cls;
+  document.getElementById("tw-role-desc").textContent = role.desc;
+  document.getElementById("tw-welcome").classList.toggle("is-owner", twIsOwner);
+  document.getElementById("tw-nav-owner").style.display = twIsOwner ? "" : "none";
+}
+
+function twMyId() { return currentUserMe ? String(currentUserMe.id) : ""; }
+
+async function refreshTeamQueueCounts() {
+  if (!currentToken) return;
+  const res = await fetch(API_BASE + "/api/reviewer/tickets?assigned_to=unassigned", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+  if (!res || !res.ok) return;
+  const rows = await res.json();
+  const open = rows.filter(function(t) { return t.status === "queued" || t.status === "seen" || t.status === "awaiting_evidence"; }).length;
+  document.getElementById("tw-unassigned").textContent = open;
+  document.getElementById("tw-nav-queue").textContent = open > 0 ? String(open) : "";
+}
+
+function renderTeamRoster(workload) {
+  twLastWorkload = workload || [];
+  const box = document.getElementById("tw-team-roster");
+  if (!box) return;
+  const byId = {};
+  (workload || []).forEach(function(w) { byId[String(w.reviewer_id)] = w; });
+  if (!reviewerTeam.length) { box.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">No team members found.</div>'; return; }
+  document.getElementById("tw-team-count").textContent = reviewerTeam.length + (reviewerTeam.length === 1 ? " member" : " members");
+  box.innerHTML = reviewerTeam.map(function(m) {
+    const w = byId[String(m.id)] || { open_assigned: 0, approved: 0, dismissed: 0, messages_sent: 0 };
+    const role = m.is_owner ? TW_ROLES.owner : TW_ROLES.reviewer;
+    const isMe = String(m.id) === twMyId();
+    return '<div class="tw-member' + (isMe ? ' is-me' : '') + '"><img src="' + esc(m.avatar || "logo.png") + '" alt="" />' +
+      '<div style="min-width:0;"><div class="tw-member-name">' + esc(m.name) + (isMe ? ' <span style="color:var(--muted); font-weight:650;">(you)</span>' : '') + '</div>' +
+      '<div class="tw-member-meta"><span class="tw-role ' + role.cls + '">' + role.badge + '</span></div>' +
+      '<div class="tw-member-stats"><span><strong>' + w.open_assigned + '</strong> open</span><span style="color:#34d399;"><strong>' + (w.approved || 0) + '</strong> approved</span><span><strong>' + (w.dismissed || 0) + '</strong> dismissed</span><span style="color:#a5b4fc;"><strong>' + (w.messages_sent || 0) + '</strong> msgs</span></div></div></div>';
+  }).join("");
+}
+
+function openMyQueue() {
+  const sel = document.getElementById("inb-assigned");
+  const id = twMyId();
+  if (sel && id) {
+    if (!sel.querySelector('option[value="' + id + '"]')) sel.insertAdjacentHTML("beforeend", '<option value="' + esc(id) + '">Me</option>');
+    sel.value = id;
+  }
+  switchRevSub("inbox");
+}
+
+function openUnassignedQueue() {
+  const sel = document.getElementById("inb-assigned");
+  if (sel) sel.value = "unassigned";
+  switchRevSub("inbox");
 }
 
 function switchRevSub(sub) {
+  if (sub === "owner" && !twIsOwner) sub = "analytics";
   document.querySelectorAll(".rev-subtab").forEach(function(b) { b.classList.toggle("active", b.dataset.revsub === sub); });
   document.querySelectorAll(".rev-subsec").forEach(function(s) { s.style.display = s.id === "rev-sub-" + sub ? "block" : "none"; });
   if (sub === "analytics") loadReviewerAnalytics();
@@ -268,9 +341,11 @@ async function loadReviewerAnalytics() {
   document.getElementById("an-sources").innerHTML = (d.source_breakdown && d.source_breakdown.length) ? d.source_breakdown.map(function(sItem) {
     return '<div style="display:flex;justify-content:space-between;padding:7px 10px;background:#0d121d;border-radius:8px;font-size:0.85rem;"><span>' + esc(sourceLabel(sItem.source)) + '</span><strong>' + sItem.count + '</strong></div>';
   }).join("") : '<div style="color:var(--muted);font-size:0.84rem;">No sources logged.</div>';
-  document.getElementById("an-workload").innerHTML = (d.reviewer_workload && d.reviewer_workload.length) ? d.reviewer_workload.map(function(w) {
-    return '<div style="background:#0d121d;border:1px solid var(--border);border-radius:10px;padding:11px;font-size:0.82rem;"><div style="font-weight:800;font-size:0.9rem;margin-bottom:6px;">' + esc(w.reviewer_name) + '</div><div>Open: <strong>' + w.open_assigned + '</strong></div><div style="color:#34d399;">Approved: <strong>' + w.approved + '</strong></div><div style="color:var(--muted);">Dismissed: <strong>' + w.dismissed + '</strong></div><div style="color:#a5b4fc;">Messages: <strong>' + w.messages_sent + '</strong></div></div>';
-  }).join("") : '<div style="color:var(--muted);font-size:0.84rem;">No reviewer activity recorded.</div>';
+  const mine = (d.reviewer_workload || []).find(function(w) { return String(w.reviewer_id) === twMyId(); }) || { open_assigned: 0, approved: 0, dismissed: 0 };
+  document.getElementById("tw-my-open").textContent = mine.open_assigned;
+  document.getElementById("tw-my-closed").textContent = mine.approved + mine.dismissed;
+  renderTeamRoster(d.reviewer_workload);
+  refreshTeamQueueCounts();
 }
 
 function debouncedInbox() { clearTimeout(inboxTimer); inboxTimer = setTimeout(loadReviewerInbox, 250); }
@@ -651,8 +726,6 @@ async function checkOwnerAccess() {
   const res = await fetch(API_BASE + "/api/blacklist", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
   if (!res || !res.ok) return;
   const rows = await res.json();
-  document.getElementById("sb-owner-wrap").style.display = "block";
-  document.getElementById("rev-owner-embed-box").style.display = "block";
   document.getElementById("bl-list").innerHTML = rows.length ? rows.map(function(r) {
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#080b11;border:1px solid var(--border);border-radius:9px;"><span><strong style="color:#fca5a5;">[' + esc(r.platform.toUpperCase()) + ']</strong> <code class="code-pill">' + esc(r.target_id) + '</code> — ' + esc(r.reason || 'No reason') + '</span><div style="display:flex;align-items:center;gap:10px;flex-shrink:0;"><strong style="color:#f87171;">' + r.score + '/100</strong><button class="btn btn-ghost btn-sm" style="padding:4px 9px;color:#f87171;" onclick="deleteBlacklistEntry(' + r.id + ')">🗑️</button></div></div>';
   }).join("") : '<div style="color:var(--muted);">No blacklist entries yet.</div>';

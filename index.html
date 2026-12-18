@@ -2793,7 +2793,7 @@
                   <div>
                     <div style="font-size:0.76rem; font-weight:800; color:#fbbf24; letter-spacing:0.08em;">ADVANCED MODERATION</div>
                     <h3 style="font-size:1.45rem; margin:2px 0;">⚖️ Moderation Commands</h3>
-                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Your staff get <code class="code-pill">/warn</code> <code class="code-pill">/timeout</code> <code class="code-pill">/kick</code> <code class="code-pill">/ban</code> <code class="code-pill">/unban</code> <code class="code-pill">/warnings</code> <code class="code-pill">/modlogs</code>. Every action gets a case number, a DM to the member and a post in your mod log. Warnings can escalate on their own, bans can be temporary, and bans done through Discord directly are recorded too.</p>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Your staff get <code class="code-pill">/warn</code> <code class="code-pill">/timeout</code> <code class="code-pill">/kick</code> <code class="code-pill">/ban</code> <code class="code-pill">/unban</code> <code class="code-pill">/warnings</code> <code class="code-pill">/modlogs</code>, plus the toolkit below. Every action gets a case number, a DM to the member and a post in your mod log. Warnings can escalate on their own, bans can be temporary, and bans done through Discord directly are recorded too.</p>
                   </div>
                   <span id="moderation-status-pill" class="st-badge st-approved">● On</span>
                 </div>
@@ -2823,6 +2823,16 @@
                       <span>🔨 Ban at</span><span><input type="number" id="cfg-mod-ban-at" class="mod-input" min="0" max="50" value="0" style="max-width:70px;" oninput="markSettingsDirty(); refreshOverview()" /> warnings</span>
                       <span>🗓️ Warnings expire</span><span><select id="cfg-mod-expire-days" class="mod-select" style="max-width:150px; display:inline-block;" onchange="markSettingsDirty()"><option value="7">after 7 days</option><option value="30" selected>after 30 days</option><option value="90">after 90 days</option><option value="0">never</option></select></span>
                     </div>
+                  </div>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                  <label class="field-lbl">🧰 Mod Toolkit</label>
+                  <div class="toolkit-grid">
+                    <div class="toolkit-item"><code class="code-pill">/purge</code><span>Bulk delete up to 500 messages: everything, one member, links, invites, files, bots, or messages containing a word.</span></div>
+                    <div class="toolkit-item"><code class="code-pill">/slowmode</code><span>Set a channel's slowmode, like <code class="code-pill">10s</code>, <code class="code-pill">2m</code> or <code class="code-pill">1h</code>. <code class="code-pill">0</code> turns it off.</span></div>
+                    <div class="toolkit-item"><code class="code-pill">/lock</code><span>Stop members talking in one channel, or every public channel with <code class="code-pill">whole_server</code>. Moderator roles can still talk.</span></div>
+                    <div class="toolkit-item"><code class="code-pill">/unlock</code><span>Open things back up. Every channel goes back exactly how it was before the lock.</span></div>
                   </div>
                 </div>
 

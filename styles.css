@@ -360,15 +360,17 @@ nav {
 .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 10px; position: relative; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 850; font-size: 1.08rem; cursor: pointer; flex-shrink: 0; position: relative; }
 .brand-logo { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border); }
-.top-tabs { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+.top-tabs { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.top-tabs::-webkit-scrollbar { display: none; }
 .top-tab {
   background: transparent; border: 1px solid transparent; color: var(--muted);
-  padding: 6px 10px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
+  padding: 6px 9px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
   cursor: pointer; transition: 0.16s ease; white-space: nowrap;
 }
 .top-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
 .top-tab.active { color: #fff; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); }
 .top-tab.tab-rev-pill { border-color: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+a.top-tab { display: inline-flex; align-items: center; font-family: inherit; line-height: normal; }
 .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mobile-menu-btn {
   display: none; background: var(--bg-card); border: 1px solid var(--border);
@@ -826,8 +828,12 @@ input:checked + .slider:before { transform: translateX(21px); }
 .lightbox-backdrop img { max-width: 100%; max-height: 90vh; border-radius: 10px; border: 1px solid #334155; }
 
 footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: 0.85rem; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.footer-links a { color: var(--muted); font-weight: 600; transition: color 0.16s ease; }
+.footer-links a:hover, .footer-links a:focus-visible { color: var(--text); }
 
-@media (max-width: 1040px) {
+@media (max-width: 1240px) {
   .top-tabs { display: none; }
   .mobile-menu-btn { display: inline-flex; align-items: center; gap: 5px; }
 }

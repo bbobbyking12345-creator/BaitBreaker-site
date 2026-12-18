@@ -90,7 +90,8 @@ function initSplashIntro() {
     rawHash === "#dashboard" ||
     rawHash === "#report" ||
     rawHash === "#mytickets" ||
-    rawHash === "#reviewer";
+    rawHash === "#reviewer" ||
+    LEGAL_ROUTES.hasOwnProperty(rawHash.slice(1));
   if (!isDeepLink) {
     playIntroSplash();
   }
@@ -198,7 +199,44 @@ function switchTab(tabId) {
   document.querySelectorAll(".page-view").forEach(function(p) {
     p.classList.toggle("active", p.id === "tab-" + tabId);
   });
+  // Leaving the policies page: drop its #terms / #privacy link from the address bar.
+  if (tabId !== "legal" && LEGAL_ROUTES.hasOwnProperty((window.location.hash || "").slice(1))) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
   if (tabId === "mytickets" && currentToken) loadMyTickets();
+}
+
+// Shareable links into the Terms & Policies page: #terms, #privacy, #rules, #support.
+// #support lands on the Contact section, which links to the support server
+// (browsers block opening the Discord invite by itself when a page loads).
+const LEGAL_ROUTES = {
+  terms: "",
+  privacy: "terms-privacy",
+  rules: "terms-rules",
+  support: "terms-contact"
+};
+
+function showLegalRoute(route) {
+  if (!LEGAL_ROUTES.hasOwnProperty(route)) return false;
+  switchTab("legal");
+  if (route === "privacy") {
+    document.querySelectorAll('.top-tab[data-tab="legal"]').forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll('.top-tab[data-legal="privacy"]').forEach(function(b) { b.classList.add("active"); });
+  }
+  const sectionId = LEGAL_ROUTES[route];
+  if (sectionId) {
+    scrollToTerms(sectionId);
+  } else {
+    document.querySelectorAll(".terms-toc button").forEach(function(b) { b.classList.remove("active"); });
+    window.scrollTo(0, 0);
+  }
+  return true;
+}
+
+function openLegal(e, route) {
+  if (e) e.preventDefault();
+  if (!showLegalRoute(route)) return;
+  history.replaceState(null, "", window.location.pathname + window.location.search + "#" + route);
 }
 
 function scrollToTerms(id) {
@@ -466,6 +504,8 @@ async function initAuth() {
       switchTab("report");
     } else if (rawHash === "#mytickets") {
       switchTab("mytickets");
+    } else {
+      showLegalRoute(rawHash.slice(1));
     }
   }
 
@@ -607,6 +647,7 @@ async function initAuth() {
 
 window.addEventListener("hashchange", function() {
   const h = window.location.hash || "";
+  if (showLegalRoute(h.slice(1))) return;
   if (h.startsWith("#ticket=") && h.slice(8).trim() && currentToken) {
     openTicketModal(decodeURIComponent(h.slice(8)).trim());
   }

@@ -118,9 +118,10 @@
         <button class="top-tab" data-tab="mytickets" onclick="switchTab('mytickets')">My Tickets</button>
         <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
         <button class="top-tab" data-tab="guide" onclick="switchTab('guide')">Setup Guide</button>
-        <button class="top-tab" data-tab="legal" onclick="switchTab('legal')">Terms &amp; Policies</button>
+        <a class="top-tab" data-tab="legal" href="#terms" onclick="openLegal(event, 'terms')">Terms &amp; Policies</a>
+        <a class="top-tab" data-legal="privacy" href="#privacy" onclick="openLegal(event, 'privacy')">Privacy Policy</a>
         <button class="top-tab tab-rev-pill" id="nav-rev-btn" data-tab="reviewer" style="display:none;" onclick="openReviewerTab('analytics')">🛡️ Threat Team</button>
-        <button class="top-tab" onclick="openSupport(event)">Support ↗</button>
+        <a class="top-tab" href="#support" onclick="openSupport(event)" rel="noopener">Support ↗</a>
       </div>
 
       <div class="nav-right">
@@ -137,9 +138,10 @@
       <button class="top-tab" data-tab="mytickets" onclick="switchTab('mytickets'); closeMobileNav()">🎫 My Tickets</button>
       <button class="top-tab" data-tab="dashboard" onclick="switchTab('dashboard'); closeMobileNav()">⚙️ Server Dashboard</button>
       <button class="top-tab" data-tab="guide" onclick="switchTab('guide'); closeMobileNav()">📖 Setup Guide</button>
-      <button class="top-tab" data-tab="legal" onclick="switchTab('legal'); closeMobileNav()">📄 Terms &amp; Policies</button>
+      <a class="top-tab" data-tab="legal" href="#terms" onclick="openLegal(event, 'terms'); closeMobileNav()">📄 Terms &amp; Policies</a>
+      <a class="top-tab" data-legal="privacy" href="#privacy" onclick="openLegal(event, 'privacy'); closeMobileNav()">🔒 Privacy Policy</a>
       <button class="top-tab tab-rev-pill" id="mob-rev-btn" data-tab="reviewer" style="display:none;" onclick="openReviewerTab('analytics'); closeMobileNav()">🛡️ Threat Team</button>
-      <button class="top-tab" onclick="openSupport(event); closeMobileNav()">💬 Support Server ↗</button>
+      <a class="top-tab" href="#support" onclick="openSupport(event); closeMobileNav()" rel="noopener">💬 Support ↗</a>
     </div>
   </nav>
 
@@ -2604,9 +2606,14 @@
   <div id="img-lightbox" class="lightbox-backdrop" onclick="closeLightbox()"><img id="lightbox-img" src="" alt="Evidence Preview" /></div>
 
   <footer>
-    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+    <div class="container footer-inner">
       <div><strong>🛡️ BaitBreaker</strong> — Snap the hook before you take the bait. ❄️ Happy Holidays!</div>
-      <div style="display:flex; gap:18px; flex-wrap:wrap;"><a href="#" onclick="event.preventDefault(); switchTab('legal'); window.scrollTo(0,0);">Terms</a><a href="#" onclick="event.preventDefault(); switchTab('legal'); scrollToTerms('terms-privacy');">Privacy</a><a href="#" onclick="event.preventDefault(); switchTab('legal'); scrollToTerms('terms-rules');">Rules</a><a href="#" onclick="openSupport(event)">Appeal &amp; Support Server ↗</a></div>
+      <div class="footer-links" role="navigation" aria-label="Policies and support">
+        <a href="#terms" onclick="openLegal(event, 'terms')">Terms &amp; Policies</a>
+        <a href="#privacy" onclick="openLegal(event, 'privacy')">Privacy Policy</a>
+        <a href="#rules" onclick="openLegal(event, 'rules')">Rules</a>
+        <a href="#support" onclick="openSupport(event)" rel="noopener">Support ↗</a>
+      </div>
     </div>
   </footer>
 

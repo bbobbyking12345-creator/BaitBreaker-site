@@ -375,9 +375,9 @@ async function loadPublicStats() {
     const res = await fetch(API_BASE + "/api/public-stats");
     if (!res.ok) return;
     const data = await res.json();
-    document.getElementById("pub-servers").textContent = (data.server_count || 0).toLocaleString();
-    document.getElementById("pub-members").textContent = (data.total_members || 0).toLocaleString();
-    document.getElementById("pub-blacklisted").textContent = (data.total_blacklisted || 0).toLocaleString();
+    bbCountUp(document.getElementById("pub-servers"), data.server_count || 0);
+    bbCountUp(document.getElementById("pub-members"), data.total_members || 0);
+    bbCountUp(document.getElementById("pub-blacklisted"), data.total_blacklisted || 0);
 
     if (data.servers && data.servers.length) {
       const pillsHtml = data.servers.map(function(s) {

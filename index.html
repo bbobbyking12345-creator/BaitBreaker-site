@@ -163,7 +163,7 @@
         </div>
       </section>
 
-      <section class="sc-stats">
+      <section class="sc-stats bb-reveal">
         <div class="sc-stat"><div class="sc-stat-ico">🛡️</div><div><div class="sc-stat-num" id="pub-servers">—</div><div class="sc-stat-lbl">Servers protected</div></div></div>
         <div class="sc-stat"><div class="sc-stat-ico">👥</div><div><div class="sc-stat-num" id="pub-members">—</div><div class="sc-stat-lbl">Members covered</div></div></div>
         <div class="sc-stat sc-stat-red"><div class="sc-stat-ico">🚫</div><div><div class="sc-stat-num" id="pub-blacklisted">—</div><div class="sc-stat-lbl">Threats blocked</div></div></div>
@@ -174,7 +174,7 @@
         <div class="marquee-track" id="pub-marquee-track"></div>
       </div>
 
-      <section class="sc-card sc-checker">
+      <section class="sc-card sc-checker bb-reveal">
         <div class="sc-card-head">
           <div>
             <div class="sc-eyebrow">Instant check</div>
@@ -191,7 +191,7 @@
         <div id="pub-check-result"></div>
       </section>
 
-      <section class="sc-card sc-intel">
+      <section class="sc-card sc-intel bb-reveal">
         <div class="sc-card-head">
           <div>
             <div class="sc-eyebrow"><span class="sc-live-dot"></span> Live threat intelligence</div>
@@ -219,7 +219,95 @@
         </div>
       </section>
 
-      <section class="sc-split">
+      <section class="sc-card sc-setup bb-reveal">
+        <div class="sc-card-head">
+          <div>
+            <div class="sc-eyebrow">Setup</div>
+            <h2>Up and running in a couple of minutes</h2>
+          </div>
+          <button type="button" class="sc-setup-link" onclick="openGuide()">Read the full setup guide <span aria-hidden="true">→</span></button>
+        </div>
+        <ol class="sc-steps">
+          <li class="sc-step">
+            <span class="sc-step-num">01</span>
+            <strong>Add BaitBreaker</strong>
+            <p>Invite it to your server and accept the permissions it asks for.</p>
+            <button type="button" class="sc-step-btn" onclick="inviteBot()">Add to Server</button>
+          </li>
+          <li class="sc-step">
+            <span class="sc-step-num">02</span>
+            <strong>Move its role up</strong>
+            <p>Drag BaitBreaker above your member and mod roles so it can act on them.</p>
+            <button type="button" class="sc-step-btn" onclick="openGuide('guide-start')">Show me how</button>
+          </li>
+          <li class="sc-step">
+            <span class="sc-step-num">03</span>
+            <strong>Turn on what you need</strong>
+            <p>Pick your modules in the dashboard. Each one has a short video below.</p>
+            <button type="button" class="sc-step-btn" onclick="switchTab('dashboard'); window.scrollTo(0,0);">Open Dashboard</button>
+          </li>
+        </ol>
+        <div class="sc-modules-head">
+          <span class="sc-panel-title" style="margin:0;">Module walkthroughs</span>
+          <span class="sc-modules-hint">Hover to preview, click for the setup steps</span>
+        </div>
+        <div class="sc-modules" role="list">
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-audit')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/security-audit.jpg" data-src="videos/security-audit.mp4"></video></span>
+            <span class="sc-mod-name">Security Audit Scanner</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-presets')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/preset-builder.jpg" data-src="videos/preset-builder.mp4"></video></span>
+            <span class="sc-mod-name">Security Preset Builder</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-splitlogs')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/split-logging.jpg" data-src="videos/split-logging.mp4"></video></span>
+            <span class="sc-mod-name">Split Logging Channels</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-digest')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/weekly-digest.jpg" data-src="videos/weekly-digest.mp4"></video></span>
+            <span class="sc-mod-name">Weekly Safety Digest</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-verify')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/verification-gate.jpg" data-src="videos/verification-gate.mp4"></video></span>
+            <span class="sc-mod-name">Verification Gate</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-welcome')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/join-screening.jpg" data-src="videos/join-screening.mp4"></video></span>
+            <span class="sc-mod-name">Join Screening</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-guards')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/auto-guards-fake-staff.jpg" data-src="videos/auto-guards-fake-staff.mp4"></video></span>
+            <span class="sc-mod-name">Auto-Guards &amp; Fake Staff</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-bait')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/honeypot-trap.jpg" data-src="videos/honeypot-trap.mp4"></video></span>
+            <span class="sc-mod-name">Honeypot Bait Channel</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-newlock')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/new-member-lock.jpg" data-src="videos/new-member-lock.mp4"></video></span>
+            <span class="sc-mod-name">New Member Lock</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-botwatch')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/bot-watchlist.jpg" data-src="videos/bot-watchlist.mp4"></video></span>
+            <span class="sc-mod-name">Bot Watchlist</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-alertwords')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/alert-words.jpg" data-src="videos/alert-words.mp4"></video></span>
+            <span class="sc-mod-name">Custom Alert Words</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-tickets')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/ticket-system.jpg" data-src="videos/ticket-system.mp4"></video></span>
+            <span class="sc-mod-name">Ticket System</span>
+          </button>
+          <button type="button" class="sc-mod" role="listitem" onclick="openGuide('guide-roles')">
+            <span class="sc-mod-thumb"><video muted loop playsinline preload="none" poster="videos/role-guard.jpg" data-src="videos/role-guard.mp4"></video></span>
+            <span class="sc-mod-name">Roles &amp; Role Guard</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="sc-split bb-reveal">
         <div class="latest-update-card" id="latest-update-card">
           <div class="lu-header">
             <span class="lu-badge">📢 LATEST UPDATE</span>
@@ -350,13 +438,424 @@
   </main>
 
   <main id="tab-guide" class="page-view">
-    <div class="container" style="max-width:860px;">
-      <h2 style="font-size:1.75rem; margin-bottom:8px;">Quick Setup Guide</h2>
-      <p style="color:var(--muted); margin-bottom:20px;">Get BaitBreaker protecting your server in under 2 minutes.</p>
-      <div class="legal-card"><h3>1. Invite BaitBreaker &amp; Drag Role Up</h3><p>Click <strong>Add to Server</strong>, grant the requested moderation permissions (including <strong>View Audit Log</strong> &amp; <strong>Manage Roles</strong>), and drag the <strong>BaitBreaker</strong> role above your Member, Verified, Quarantine, and Staff roles in <em>Server Settings → Roles</em>.</p></div>
-      <div class="legal-card"><h3>2. Run a Full Server Security Audit</h3><p>Run <code class="code-pill">/securityaudit</code> in your server or click <strong>Run Security Audit</strong> in the Dashboard to instantly identify high-risk role permissions, leaky channels, and admin bot vulnerabilities.</p></div>
-      <div class="legal-card"><h3>3. Deploy Your Verification Gate &amp; Security Preset</h3><p>Use the <strong>🛡️ Verification Gate</strong> module in the Server Dashboard to send a custom verification button to any channel, or run the <strong>Security Preset Builder</strong> to create all categories, channels, and AutoMod rules automatically.</p></div>
-      <div class="legal-card"><h3>4. Enable Split Logging &amp; Real-Time Guards</h3><p>Configure dedicated log channels under <strong>📜 Split Logging &amp; Audit Logs</strong> so staff can track Role changes, Message edits, Member leaves, and Bot integrations without clutter.</p></div>
+    <div class="container terms-wrap guide-wrap">
+      <header class="terms-head">
+        <h2>Setup Guide</h2>
+        <p>How to set up BaitBreaker and each of its modules. Every module has a short video.</p>
+      </header>
+
+      <div class="terms-layout">
+        <aside class="terms-toc guide-toc" aria-label="On this page">
+          <div class="terms-toc-label">On this page</div>
+          <button type="button" data-target="guide-start" onclick="scrollToGuide('guide-start')">Getting started</button>
+          <div class="guide-toc-group">Security engine</div>
+          <button type="button" data-target="guide-audit" onclick="scrollToGuide('guide-audit')">Security Audit Scanner</button>
+          <button type="button" data-target="guide-presets" onclick="scrollToGuide('guide-presets')">Security Preset Builder</button>
+          <div class="guide-toc-group">Logging</div>
+          <button type="button" data-target="guide-splitlogs" onclick="scrollToGuide('guide-splitlogs')">Split Logging Channels</button>
+          <button type="button" data-target="guide-digest" onclick="scrollToGuide('guide-digest')">Weekly Safety Digest</button>
+          <div class="guide-toc-group">Onboarding</div>
+          <button type="button" data-target="guide-verify" onclick="scrollToGuide('guide-verify')">Verification Gate</button>
+          <button type="button" data-target="guide-welcome" onclick="scrollToGuide('guide-welcome')">Join Screening</button>
+          <div class="guide-toc-group">Protection</div>
+          <button type="button" data-target="guide-guards" onclick="scrollToGuide('guide-guards')">Auto-Guards &amp; Fake Staff</button>
+          <button type="button" data-target="guide-bait" onclick="scrollToGuide('guide-bait')">Honeypot Bait Channel</button>
+          <button type="button" data-target="guide-newlock" onclick="scrollToGuide('guide-newlock')">New Member Lock</button>
+          <button type="button" data-target="guide-botwatch" onclick="scrollToGuide('guide-botwatch')">Bot Watchlist</button>
+          <button type="button" data-target="guide-alertwords" onclick="scrollToGuide('guide-alertwords')">Custom Alert Words</button>
+          <div class="guide-toc-group">Community</div>
+          <button type="button" data-target="guide-tickets" onclick="scrollToGuide('guide-tickets')">Ticket System</button>
+          <div class="guide-toc-group">Roles</div>
+          <button type="button" data-target="guide-roles" onclick="scrollToGuide('guide-roles')">Roles &amp; Role Guard</button>
+          <div class="guide-toc-group">Help</div>
+          <button type="button" data-target="guide-help" onclick="scrollToGuide('guide-help')">If something isn't working</button>
+        </aside>
+
+        <div class="terms-body guide-body">
+
+          <p class="terms-intro">You can have BaitBreaker running in a couple of minutes. Do the four steps under Getting started first, because most modules rely on them. After that, turn on whichever modules you want, in any order.</p>
+
+          <section id="guide-start" class="terms-section guide-section">
+            <h3>Getting started</h3>
+
+            <h4>1. Add BaitBreaker to your server</h4>
+            <p>Press <a class="terms-link" href="#" onclick="event.preventDefault(); inviteBot();">Add to Server</a>, choose your server and accept the permissions it asks for.</p>
+
+            <h4>2. Move its role up</h4>
+            <p>In Discord, go to <strong>Server Settings › Roles</strong> and drag <strong>BaitBreaker</strong> above your member, moderator and verified roles. Discord only lets a bot manage roles that sit below its own, so if it's too low, quarantines and role removals won't work.</p>
+
+            <h4>3. Open the dashboard</h4>
+            <p>Log in with Discord on the <a class="terms-link" href="#" onclick="event.preventDefault(); switchTab('dashboard'); window.scrollTo(0,0);">Dashboard</a> tab and pick your server. When you change something, press <strong>Save All Changes</strong> at the top.</p>
+
+            <h4>4. Set your channels and roles</h4>
+            <p>Under <strong>Alert Channels</strong>, choose a <strong>Staff Review Channel</strong> (private, staff only) and a welcome channel. Under <strong>Roles &amp; Role Guard</strong>, choose your quarantine, verified and reviewer roles. Lots of modules send their alerts to these, so it's worth doing before anything else.</p>
+            <p class="guide-note">Short on time? The <a class="terms-link" href="#" onclick="event.preventDefault(); scrollToGuide('guide-presets');">Security Preset Builder</a> can do most of this for you.</p>
+          </section>
+
+          <section id="guide-audit" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Security Engine › Security Audit Scanner</div>
+                <h3>Security Audit Scanner</h3>
+                <p>Start here. The audit looks at your roles, channel permissions, bots and which BaitBreaker modules are on, then gives you a score out of 100 and a list of what to fix. It only reads permission settings. It never reads messages.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Open the <strong>Security Audit Scanner</strong>. The first scan starts on its own. You can also type <code class="code-pill">/securityaudit</code> in any channel in Discord.</li>
+                  <li>Go through the <strong>Critical</strong> tab first. These are things like roles with Administrator that don't need it, or @everyone being able to ping the whole server.</li>
+                  <li>Then work through <strong>Warnings</strong>. Most are quick fixes in Discord's role or channel settings.</li>
+                  <li>Press <strong>Re-Run Security Audit</strong> to check your score went up.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>Run it again any time you add a bot or change roles. New bots are the most common reason a score drops.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('audit')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/security-audit.jpg" data-src="videos/security-audit.mp4" aria-label="Security Audit Scanner walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-presets" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Security Engine › Security Preset Builder</div>
+                <h3>Security Preset Builder</h3>
+                <p>If you'd rather not set every module by hand, the preset builder sets most of BaitBreaker up for you. It creates the security categories, verification gate, staff and member roles, honeypot channel and module settings that suit your server. It won't rebuild the rest of your server.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Pick <strong>Guided Questionnaire</strong> and answer the five questions (what your server is for, roughly how big it is, giveaways, whether members can post images, and whether you use middlemen). Or pick one of the <strong>Fixed Templates</strong>: Trading Fortress, FiveM RP Shield, Roblox Beam Guard or General Community Safe.</li>
+                  <li>Press <strong>Preview My Custom Server Security Blueprint</strong> and read through what it will create.</li>
+                  <li>If you're happy with it, press <strong>Build</strong>. BaitBreaker creates the channels and roles and switches the modules on.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>Under <strong>Save &amp; Share</strong> you can save your current setup as a preset and get a share code, or paste a code another server owner gave you. Save any unsaved changes before you make a code.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('presets')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/preset-builder.jpg" data-src="videos/preset-builder.mp4" aria-label="Security Preset Builder walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-splitlogs" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Audit &amp; Logging › Split Logging Channels</div>
+                <h3>Split Logging Channels</h3>
+                <p>Instead of one busy log channel, each kind of event gets its own. Staff can find what they need without scrolling past hundreds of message edits.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Make a private category in Discord for logs, visible to staff only.</li>
+                  <li>Back in the dashboard, pick a channel for each of the six types: role and permission changes, channel changes, message deletes and edits, joins and leaves, bot additions, and BaitBreaker's own alerts.</li>
+                  <li>Press <strong>Save All Changes</strong> at the top of the dashboard.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>You don't have to fill in all six. Any you leave empty simply aren't logged. If something happens and you need a record, use <strong>Export Text Snapshot</strong> or <strong>Export JSON</strong>.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('splitlogs')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/split-logging.jpg" data-src="videos/split-logging.mp4" aria-label="Split Logging Channels walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-digest" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Audit &amp; Logging › Weekly Safety Digest</div>
+                <h3>Weekly Safety Digest</h3>
+                <p>Once a week BaitBreaker sends a short report: how many risky links were scanned, how many suspicious new accounts joined, which scams are going around right now, and one safety tip. It's on by default.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Choose where it goes under <strong>Delivery Location</strong>. By default it's sent to the server owner's DMs.</li>
+                  <li>If you'd rather your staff team saw it, choose a text channel instead and pick which one.</li>
+                  <li>Press <strong>Send Test Digest Now</strong> to see what it looks like, then save.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>If nobody reads it, you can turn it off with the switch at the top. Nothing else depends on it.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('digest')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/weekly-digest.jpg" data-src="videos/weekly-digest.mp4" aria-label="Weekly Safety Digest walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-verify" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Verification &amp; Onboarding › Verification Gate</div>
+                <h3>Verification Gate</h3>
+                <p>New members press a button, BaitBreaker checks them against the global blacklist and gives them a quick 4-digit code to type in. Pass, and they get your verified role. Bots and known scammers don't get through.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>In Discord, make a <strong>#verify</strong> channel that everyone can see, and set your other channels so only the verified role can see them.</li>
+                  <li>In the dashboard, turn on <strong>Enable Verification Gate</strong> and <strong>Lock Channel</strong> so nobody can chat in the verify channel.</li>
+                  <li>Pick the <strong>Target Channel</strong> (your #verify) and the <strong>Verified Role to Grant</strong>.</li>
+                  <li>Change the title, button text, colour or message if you want. The live preview updates as you type.</li>
+                  <li>Press <strong>Send Verification Message to Channel</strong>.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>BaitBreaker's role has to sit above the verified role in your role list, or it can't hand it out.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('verify')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/verification-gate.jpg" data-src="videos/verification-gate.mp4" aria-label="Verification Gate walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-welcome" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Verification &amp; Onboarding › Join Screening</div>
+                <h3>Join Screening</h3>
+                <p>Every account that joins gets a risk score based on the blacklist, account age and known scam group patterns. Anyone over 30 points is quarantined straight away and your reviewers get an alert.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Set your <strong>Quarantine Role</strong> and <strong>Threat Reviewer</strong> role first, under Roles &amp; Role Guard.</li>
+                  <li>Set your <strong>Staff Review Channel</strong> under Alert Channels. That's where the alerts with Approve and Kick buttons go.</li>
+                  <li>Turn on <strong>Join Risk Screening</strong>.</li>
+                  <li>If you want a welcome card for normal joins, turn on <strong>Public Welcome Messages</strong> and pick a welcome channel.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>Make sure your quarantine role can't see any channels apart from one where staff can talk to them. Otherwise quarantine doesn't do much.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('welcome')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/join-screening.jpg" data-src="videos/join-screening.mp4" aria-label="Join Screening walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-guards" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Protection Guards › Auto-Guards &amp; Staff</div>
+                <h3>Auto-Guards &amp; Fake Staff</h3>
+                <p>Three switches that watch every channel. The link guard deletes phishing and scam links. The media guard removes NSFW images outside age-restricted channels. The fake staff detector spots people copying a staff member's name, avatar or role title.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Turn on the guards you want. Most servers leave all three on.</li>
+                  <li>Check your <strong>Staff Review Channel</strong> is set, because fake staff alerts go there with Quarantine, Kick and Ban buttons.</li>
+                  <li>Press <strong>Save All Changes</strong>.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>The fake staff detector compares against your actual staff, so it works best once your staff roles are set up properly.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('guards')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/auto-guards-fake-staff.jpg" data-src="videos/auto-guards-fake-staff.mp4" aria-label="Auto-Guards and Fake Staff walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-bait" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Protection Guards › Honeypot Bait Channel</div>
+                <h3>Honeypot Bait Channel</h3>
+                <p>A channel that real members know to leave alone, like <strong>#free-nitro</strong>. Hacked accounts and self-bots that spam every channel post in it, and BaitBreaker catches them the moment they do.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Make the channel in Discord. Put it near the top and write in the topic that nobody should post there.</li>
+                  <li>Turn on <strong>Enable Bait Channel Trap</strong>.</li>
+                  <li>Pick it as the <strong>Trap Channel</strong>.</li>
+                  <li>Choose the <strong>Trap Punishment</strong>: quarantine and alert staff, or instant ban and remove their messages.</li>
+                  <li>Save.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>Start with quarantine for the first week. If you only ever see spam accounts get caught, switch to instant ban.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('bait')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/honeypot-trap.jpg" data-src="videos/honeypot-trap.mp4" aria-label="Honeypot Bait Channel walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-newlock" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Protection Guards › New Member Lock</div>
+                <h3>New Member Lock</h3>
+                <p>Stops brand-new members from holding powerful or valuable roles until they've been in the server for a set time. If someone gets given one too early, by mistake or on purpose, BaitBreaker takes it back off and tells your staff.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Turn on <strong>Enable New Member Permission Lock</strong>.</li>
+                  <li>Pick a <strong>Required Waiting Time</strong>. 7, 14 or 30 days work for most servers, or type your own number of days.</li>
+                  <li>Pick a <strong>Staff Alert Channel</strong> for the removal alerts.</li>
+                  <li>Add any <strong>extra high-value roles</strong> you want locked too, such as Trusted, Middleman or VIP.</li>
+                  <li>Add <strong>exempt roles</strong> if some people should skip the lock, then save and press <strong>Check New Members Now</strong>.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>Any role with Administrator, Manage Server, Manage Roles, Ban, Kick and similar powers is always locked. Bots and the server owner are never touched. BaitBreaker can only remove roles that sit below its own.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('newlock')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/new-member-lock.jpg" data-src="videos/new-member-lock.mp4" aria-label="New Member Lock walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-botwatch" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Protection Guards › Bot Watchlist</div>
+                <h3>Bot Watchlist</h3>
+                <p>BaitBreaker keeps a list of bots known to be dangerous or abandoned. When one joins your server, it's held straight away and the owner gets a DM with Allow In, Quarantine, Kick, Ban and Report buttons. It's on by default.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Leave <strong>Hold flagged bots on arrival</strong> on. It strips the bot's permissions until you decide.</li>
+                  <li>Turn on <strong>Also flag risky bots that aren't listed</strong> if you want warnings about unverified bots asking for Administrator, or very new bots asking for moderation powers.</li>
+                  <li>Pick an <strong>Alert copy channel</strong> so your admins see the alert too, not just the owner.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>Members can check a bot before adding it with <code class="code-pill">/checkbot</code>. Discord doesn't let any bot stop another one being added, so BaitBreaker acts the moment it joins.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('botwatch')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/bot-watchlist.jpg" data-src="videos/bot-watchlist.mp4" aria-label="Bot Watchlist walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-alertwords" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Protection Guards › Custom Alert Words</div>
+                <h3>Custom Alert Words</h3>
+                <p>Your own list of words and phrases to watch for, on top of BaitBreaker's built-in scam detection. Useful for things specific to your community, like a game item people get scammed over.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Turn on <strong>Enable Custom Alert Words</strong> and pick an <strong>Alert channel</strong>.</li>
+                  <li>Type your words in <strong>Add words</strong>, separated by commas, and choose how they match: <strong>Whole word</strong>, <strong>Anywhere</strong>, or <strong>Pattern</strong> (where <code class="code-pill">scam*</code> catches scammer and scamming).</li>
+                  <li>Use <strong>Try a message</strong> to test what would trigger.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>This page saves by itself, so there's no need to press save. Staff are ignored by default. Turn <strong>Ignore staff</strong> off if you want to test your words in Discord yourself.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('alertwords')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/alert-words.jpg" data-src="videos/alert-words.mp4" aria-label="Custom Alert Words walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-tickets" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Community › Ticket System</div>
+                <h3>Ticket System</h3>
+                <p>Members click a panel, choose what they need help with, and BaitBreaker opens a private channel for them and pings the right staff. When it's closed, a transcript is saved.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Turn on <strong>Enable Ticket System</strong>, then pick a <strong>Ticket channel category</strong> and a <strong>Transcript channel</strong>.</li>
+                  <li>Press <strong>Add category</strong>. Start from one of the ready-made ones (Report a user, Ban appeal, Partnership, General support) or write your own. Choose which staff roles get pinged for each one.</li>
+                  <li>Under <strong>Ticket panel</strong>, pick the channel members will use, change the wording if you like, and press <strong>Send Ticket Panel to Channel</strong>.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>In opening messages you can use <code class="code-pill">{user}</code>, <code class="code-pill">{server}</code> and <code class="code-pill">{ticket}</code>. A Discord category holds up to 50 channels, so close old tickets when they're done.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('tickets')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/ticket-system.jpg" data-src="videos/ticket-system.mp4" aria-label="Ticket System walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-roles" class="terms-section guide-section">
+            <div class="guide-mod">
+              <div class="guide-text">
+                <div class="guide-kicker">Server Settings › Roles &amp; Role Guard</div>
+                <h3>Roles &amp; Role Guard</h3>
+                <p>This is where you tell BaitBreaker which roles are which. Role Guard also watches for anyone being given Administrator, Manage, Kick or Ban powers by someone who isn't the owner. It takes the role off straight away until someone presses Accept.</p>
+                <h4>How to set it up</h4>
+                <ol class="terms-list">
+                  <li>Set your <strong>Quarantine Role</strong>, <strong>Verified Member Role</strong> and <strong>Threat Reviewer / Admin Role</strong>.</li>
+                  <li>Turn on <strong>Sensitive Role Change Verification</strong>.</li>
+                  <li>Under <strong>Alert Channels</strong>, pick a <strong>Role Change Verification Log Channel</strong> for the Accept and Deny buttons. If you leave it empty, they go to the Staff Review Channel.</li>
+                </ol>
+                <h4>Good to know</h4>
+                <p>If a new admin's role keeps getting removed, that's Role Guard doing its job. Accept it from the log channel and it stays.</p>
+                <button type="button" class="guide-open" onclick="openGuideModule('roles')">Open in dashboard <span aria-hidden="true">→</span></button>
+              </div>
+              <figure class="guide-video">
+                <div class="guide-video-frame">
+                  <video muted loop playsinline preload="none" poster="videos/role-guard.jpg" data-src="videos/role-guard.mp4" aria-label="Roles and Role Guard walkthrough video"></video>
+                  <button type="button" class="guide-video-play" aria-label="Play video"><span></span></button>
+                </div>
+                <figcaption>20 second walkthrough</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="guide-help" class="terms-section guide-section">
+            <h3>If something isn't working</h3>
+
+            <h4>"BaitBreaker cannot read this server"</h4>
+            <p>The bot isn't in that server any more, or it was added without its permissions. Add it again with the <a class="terms-link" href="#" onclick="event.preventDefault(); inviteBot();">Add to Server</a> link.</p>
+
+            <h4>It isn't removing roles or quarantining people</h4>
+            <p>Its role is almost certainly too low. Drag <strong>BaitBreaker</strong> higher in Server Settings › Roles, above any role you want it to manage.</p>
+
+            <h4>My changes didn't stick</h4>
+            <p>Most pages need <strong>Save All Changes</strong> pressing at the top of the dashboard. If the dot next to it is amber, there's something unsaved. You can also undo a bad change from <strong>Overview</strong> with <strong>Undo Last Change</strong>.</p>
+
+            <h4>Still stuck?</h4>
+            <p>Open a ticket in our <a class="terms-link" href="#" onclick="openSupport(event)">support server</a> and tell us which module and what you expected to happen.</p>
+          </section>
+
+        </div>
+      </div>
     </div>
   </main>
 
@@ -2074,6 +2573,7 @@
     </div>
   </footer>
 
+  <script src="guide.js"></script>
   <script src="app.js"></script>
   <script src="baitnet.js"></script>
 </body>

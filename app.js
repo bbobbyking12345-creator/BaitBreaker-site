@@ -1557,7 +1557,33 @@ function loadFixedPreset(tpl) {
   buildSecurityPresetPlan(map[tpl] || map.community);
 }
 
+async function loadMySupportTickets() {
+  const box = document.getElementById("mytickets-support");
+  if (!box) return;
+  box.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">⏳ Loading...</div>';
+  try {
+    const res = await fetch(API_BASE + "/api/my-support-tickets", { headers: { Authorization: "Bearer " + currentToken } });
+    if (!res.ok) throw new Error("load");
+    const rows = (await res.json()).tickets || [];
+    if (!rows.length) {
+      box.innerHTML = '<div class="panel-card" style="color:var(--muted); font-size:0.88rem; margin:0;">You haven\'t opened any support tickets in servers that use BaitBreaker.</div>';
+      return;
+    }
+    const labels = { open: ["Open", "st-approved", "Waiting for a staff member"], in_review: ["In review", "st-queued", "A staff member is handling it"], closed: ["Closed", "st-dismissed", ""] };
+    box.innerHTML = rows.map(function(t) {
+      const l = labels[t.status] || labels.closed;
+      const link = t.status !== "closed" && t.channel_id ? ' <a href="https://discord.com/channels/' + esc(t.guild_id) + '/' + esc(t.channel_id) + '" target="_blank" rel="noopener" style="font-size:0.8rem;">Open in Discord ↗</a>' : '';
+      return '<div class="tk-recent-row"><div style="min-width:0;"><strong>#' + String(t.ticket_no).padStart(4, "0") + '</strong> · ' + esc(t.category_name) +
+        ' <span style="color:var(--muted);">· ' + esc(t.guild_name || "Server") + ' · ' + esc(fmtDate(t.created_at)) + (l[2] ? ' · ' + l[2] : '') + '</span>' + link + '</div>' +
+        '<span class="st-badge ' + l[1] + '">' + l[0] + '</span></div>';
+    }).join("");
+  } catch (e) {
+    box.innerHTML = '<div style="color:#f87171; font-size:0.88rem;">❌ Could not load your support tickets.</div>';
+  }
+}
+
 async function loadMyTickets() {
+  loadMySupportTickets();
   const box = document.getElementById("mytickets-list");
   box.innerHTML = '<div class="panel-card" style="color:var(--muted);">⏳ Loading your tickets...</div>';
   try {
@@ -2088,6 +2114,9 @@ async function loadTicketSystem(gid, meta) {
   document.getElementById("tk-panel-desc").value = s.panel_description || "";
   document.getElementById("tk-panel-btn").value = s.panel_button_label || "";
   document.getElementById("tk-panel-color").value = s.panel_color || "#5865f2";
+  document.getElementById("tk-reminder").value = String(s.reminder_hours === undefined ? 24 : s.reminder_hours);
+  if (!document.getElementById("tk-reminder").value) document.getElementById("tk-reminder").value = "24";
+  document.getElementById("tk-feedback").checked = s.feedback_enabled !== false;
   if (!document.getElementById("tk-panel-color").value) document.getElementById("tk-panel-color").value = "#5865f2";
   renderTicketCategories();
   renderTicketRecent();
@@ -2105,7 +2134,9 @@ function readTicketSettings() {
     panel_description: document.getElementById("tk-panel-desc").value.trim(),
     panel_button_label: document.getElementById("tk-panel-btn").value.trim(),
     panel_color: document.getElementById("tk-panel-color").value,
-    max_open_per_user: parseInt(document.getElementById("tk-max").value, 10) || 1
+    max_open_per_user: parseInt(document.getElementById("tk-max").value, 10) || 1,
+    reminder_hours: parseInt(document.getElementById("tk-reminder").value, 10) || 0,
+    feedback_enabled: document.getElementById("tk-feedback").checked
   };
 }
 
@@ -2162,7 +2193,7 @@ function renderTicketCategories() {
         '<div class="tk-cat-emoji">' + esc(c.emoji && c.emoji.indexOf("<") !== 0 ? c.emoji : "🎟️") + '</div>' +
         '<div class="tk-cat-main"><div class="tk-cat-name">' + esc(c.name) + (c.enabled ? '' : ' <span style="color:var(--muted); font-size:0.75rem; font-weight:700;">· HIDDEN</span>') + '</div>' +
         '<div class="tk-cat-sub">' + esc(c.description || c.opening_message.split("\n")[0]) + '</div>' +
-        '<div class="tk-role-pills">' + roles + '</div></div>' +
+        '<div class="tk-role-pills">' + roles + (c.ask_evidence ? '<span class="tk-role-pill is-evidence">📸 Asks for evidence</span>' : '') + '</div></div>' +
         '<div class="tk-cat-actions">' +
           '<button class="tk-icon-btn" title="Move up" onclick="moveTicketCategory(' + i + ', -1)"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
           '<button class="tk-icon-btn" title="Move down" onclick="moveTicketCategory(' + i + ', 1)"' + (i === cats.length - 1 ? ' disabled' : '') + '>↓</button>' +
@@ -2179,16 +2210,20 @@ function renderTicketCategories() {
 function renderTicketRecent() {
   const el = document.getElementById("tk-recent");
   const recent = tkState.recent || [];
-  document.getElementById("tk-open-count").textContent = tkState.open_count ? "· " + tkState.open_count + " open now" : "";
+  const bits = [];
+  if (tkState.open_count) bits.push(tkState.open_count + " open now");
+  if (tkState.rating_count) bits.push("⭐ " + tkState.rating_avg + " average from " + tkState.rating_count + " rating" + (tkState.rating_count === 1 ? "" : "s"));
+  document.getElementById("tk-open-count").textContent = bits.length ? "· " + bits.join(" · ") : "";
   if (!recent.length) {
     el.innerHTML = '<div style="color:var(--muted);">No tickets yet. They will show here once members start opening them.</div>';
     return;
   }
   el.innerHTML = recent.map(function(t) {
     const open = t.status === "open";
+    const badge = !open ? '<span class="st-badge st-dismissed">Closed</span>' : (t.claimed ? '<span class="st-badge st-queued">In review</span>' : '<span class="st-badge st-approved">Open</span>');
+    const stars = t.rating ? ' <span title="Member rating" style="color:#fde047;">' + "★".repeat(t.rating) + '<span style="color:#475569;">' + "★".repeat(5 - t.rating) + '</span></span>' : '';
     return '<div class="tk-recent-row"><div style="min-width:0;"><strong>#' + String(t.ticket_no).padStart(4, "0") + '</strong> · ' + esc(t.category_name) +
-      ' <span style="color:var(--muted);">by ' + esc(t.opener_name || t.opener_id) + ' · ' + esc(fmtDate(t.created_at)) + '</span></div>' +
-      '<span class="st-badge ' + (open ? 'st-approved' : 'st-dismissed') + '">' + (open ? 'Open' : 'Closed') + '</span></div>';
+      ' <span style="color:var(--muted);">by ' + esc(t.opener_name || t.opener_id) + ' · ' + esc(fmtDate(t.created_at)) + '</span>' + stars + '</div>' + badge + '</div>';
   }).join("");
 }
 
@@ -2206,6 +2241,7 @@ function openTicketEditor(catId) {
   document.getElementById("tk-ed-desc").value = cat ? cat.description : "";
   document.getElementById("tk-ed-msg").value = cat ? cat.opening_message : "";
   document.getElementById("tk-ed-enabled").checked = cat ? cat.enabled : true;
+  document.getElementById("tk-ed-evidence").checked = cat ? Boolean(cat.ask_evidence) : false;
   document.getElementById("tk-ed-status").textContent = "";
   const roleBox = document.getElementById("tk-ed-roles");
   const selected = cat ? (cat.staff_role_ids || []).map(String) : [];
@@ -2231,6 +2267,7 @@ function applyTicketTemplate(key) {
   document.getElementById("tk-ed-emoji").value = t.emoji;
   document.getElementById("tk-ed-desc").value = t.description.replace("{server}", document.getElementById("sb-name").textContent || "us").slice(0, 100);
   document.getElementById("tk-ed-msg").value = t.message;
+  document.getElementById("tk-ed-evidence").checked = key === "report";
 }
 
 async function saveTicketCategory() {
@@ -2243,7 +2280,8 @@ async function saveTicketCategory() {
     description: document.getElementById("tk-ed-desc").value.trim(),
     opening_message: document.getElementById("tk-ed-msg").value.trim(),
     staff_role_ids: Array.prototype.map.call(document.querySelectorAll("#tk-ed-roles input:checked"), function(i) { return i.value; }),
-    enabled: document.getElementById("tk-ed-enabled").checked
+    enabled: document.getElementById("tk-ed-enabled").checked,
+    ask_evidence: document.getElementById("tk-ed-evidence").checked
   };
   if (!body.name) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Give the category a name."; return; }
   if (!body.opening_message) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "Write an opening message."; return; }

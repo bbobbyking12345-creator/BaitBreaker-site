@@ -331,7 +331,7 @@
         <div>
           <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">REPORTER PORTAL</div>
           <h2 style="font-size:1.75rem; font-weight:850;">🎫 My Tickets</h2>
-          <p style="color:var(--muted); font-size:0.9rem;">Track your submitted reports, read Threat Reviewer replies, and upload additional screenshots.</p>
+          <p style="color:var(--muted); font-size:0.9rem;">Check your server support tickets, track your scammer reports, read Threat Reviewer replies, and upload more screenshots.</p>
         </div>
         <button class="btn btn-danger btn-sm" onclick="switchTab('report')">+ New Scammer Report</button>
       </div>
@@ -341,6 +341,9 @@
         <button class="btn btn-primary" onclick="loginWithDiscord()">Login with Discord</button>
       </div>
       <div id="mytickets-unlocked" style="display:none;">
+        <h3 style="font-size:1.1rem; margin-bottom:10px;">🎟️ Server support tickets</h3>
+        <div id="mytickets-support" style="display:flex; flex-direction:column; gap:8px; margin-bottom:24px;"></div>
+        <h3 style="font-size:1.1rem; margin-bottom:10px;">🚨 Scammer reports</h3>
         <div id="mytickets-list" style="display:flex; flex-direction:column; gap:12px;"></div>
       </div>
     </div>
@@ -1721,6 +1724,29 @@
                     <option value="5">5 at a time</option>
                   </select>
                 </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>⏰ No-reply reminder</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">If a ticket goes quiet for this long, BaitBreaker posts a polite update. When the member is waiting it tells them they're still in the queue; when staff replied last it asks the member if they still need help.</div>
+                  </div>
+                  <select id="tk-reminder" class="mod-select" onchange="markTicketsDirty()">
+                    <option value="0">Off</option>
+                    <option value="6">After 6 hours</option>
+                    <option value="12">After 12 hours</option>
+                    <option value="24">After 24 hours</option>
+                    <option value="48">After 2 days</option>
+                    <option value="72">After 3 days</option>
+                  </select>
+                </div>
+                <div class="mod-card" style="margin-top:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>⭐ Feedback poll after closing</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">The member's closing DM includes 1 to 5 star buttons to rate the support. Ratings show under Recent tickets.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="tk-feedback" checked onchange="markTicketsDirty()" /><span class="slider"></span></label>
+                  </div>
+                </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:22px 0 10px;">
                   <div>
@@ -1766,6 +1792,7 @@
                     <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">These roles are pinged when a ticket of this type opens and are the only staff who can see it. Server admins can always see every ticket.</div>
                     <div id="tk-ed-roles" class="newlock-role-list"></div>
                   </div>
+                  <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; margin-bottom:8px; cursor:pointer;"><input type="checkbox" id="tk-ed-evidence" /> 📸 Ask for screenshots or proof as soon as the ticket opens</label>
                   <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; margin-bottom:14px; cursor:pointer;"><input type="checkbox" id="tk-ed-enabled" checked /> Show this category in the drop-down</label>
                   <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button type="button" id="tk-ed-save" class="btn btn-success" style="flex:1; min-width:160px;" onclick="saveTicketCategory()">💾 Save category</button>
@@ -1827,6 +1854,10 @@
                     </div>
                     <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">BaitBreaker needs <strong>Manage Channels</strong> and <strong>Manage Roles</strong> to open ticket channels. To ping a role that isn't set as mentionable, it also needs <strong>Mention @everyone, @here and All Roles</strong>.</div>
                   </div>
+                </div>
+
+                <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:20px; font-size:0.84rem; color:var(--muted);">
+                  <strong style="color:#e2e8f0;">Inside every ticket, staff get:</strong> 🙋 <strong>Claim</strong> (the member sees it as "in review"), 🔁 <strong>Move</strong> to forward the ticket to another category's team and ping them, 📒 <strong>Staff Notes</strong> for a private thread the member can't see, with their BaitBreaker threat profile, and 🔒 <strong>Close</strong>. Members can check their tickets with <code class="code-pill">/ticket status</code> or under My Tickets on this website.
                 </div>
 
                 <h4 style="font-size:1.1rem; margin:26px 0 8px;">Recent tickets <span id="tk-open-count" style="color:var(--muted); font-size:0.85rem; font-weight:600;"></span></h4>

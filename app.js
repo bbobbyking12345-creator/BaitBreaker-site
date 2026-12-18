@@ -322,6 +322,45 @@ async function loadLatestUpdate() {
   } catch (e) {}
 }
 
+function prettyPlatform(p) {
+  const s = String(p || "").trim().toLowerCase();
+  if (!s) return "Other";
+  return s.replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+}
+
+function renderPlatformBars(summary, total) {
+  const el = document.getElementById("pub-platform-bars");
+  if (!el) return;
+  const rows = summary.filter(function(t) { return t && t.count > 0; }).sort(function(a, b) { return b.count - a.count; }).slice(0, 5);
+  if (!rows.length) { el.innerHTML = '<div class="sc-empty">🛡️ No active threats right now.</div>'; return; }
+  const sum = total || rows.reduce(function(n, t) { return n + t.count; }, 0);
+  el.innerHTML = rows.map(function(t) {
+    const pct = sum ? (t.count / sum) * 100 : 0;
+    const w = Math.max(pct, 3);
+    return '<div class="sc-bar-row"><div class="sc-bar-top"><span>' + esc(prettyPlatform(t.platform)) + '</span><strong>' + t.count.toLocaleString() + '</strong></div>' +
+      '<div class="sc-bar"><i style="width:' + w.toFixed(1) + '%"></i></div></div>';
+  }).join("");
+}
+
+function renderScamTypes(recent) {
+  const el = document.getElementById("pub-activity");
+  if (!el) return;
+  const groups = {};
+  recent.forEach(function(r) {
+    const key = String(r.reason || "Unspecified").trim() || "Unspecified";
+    if (!groups[key]) groups[key] = { reason: key, count: 0, max: 0 };
+    groups[key].count++;
+    groups[key].max = Math.max(groups[key].max, Number(r.score) || 0);
+  });
+  const list = Object.keys(groups).map(function(k) { return groups[k]; }).sort(function(a, b) { return b.count - a.count || b.max - a.max; }).slice(0, 4);
+  if (!list.length) { el.innerHTML = '<div class="sc-empty">No reports in the last few days.</div>'; return; }
+  el.innerHTML = list.map(function(g) {
+    const lvl = g.max >= 80 ? "high" : (g.max >= 50 ? "med" : "low");
+    const lvlTxt = lvl === "high" ? "High risk" : (lvl === "med" ? "Medium" : "Low");
+    return '<div class="sc-act"><div class="sc-act-count">' + g.count + '×</div><div class="sc-act-name">' + esc(g.reason) + '</div><span class="sc-risk ' + lvl + '">' + lvlTxt + '</span></div>';
+  }).join("");
+}
+
 async function loadPublicStats() {
   try {
     const res = await fetch(API_BASE + "/api/public-stats");
@@ -341,17 +380,8 @@ async function loadPublicStats() {
       document.getElementById("pub-marquee-wrap").style.display = "block";
     }
 
-    const badgesEl = document.getElementById("pub-threat-badges");
-    badgesEl.innerHTML = (data.threat_summary && data.threat_summary.length)
-      ? data.threat_summary.map(function(t) { return '<span class="threat-badge">🚨 ' + t.count.toLocaleString() + ' ' + esc(t.platform) + '</span>'; }).join("")
-      : '<span class="threat-badge">🛡️ 0 ACTIVE THREATS</span>';
-
-    const listEl = document.getElementById("pub-threat-list");
-    if (data.recent_threats && data.recent_threats.length) {
-      listEl.innerHTML = data.recent_threats.map(function(r) {
-        return '<div class="threat-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong style="color:#fca5a5;">[' + esc(r.platform) + ']</strong><span style="color:#f87171;font-weight:800;">Risk ' + r.score + '/100</span></div><div style="color:var(--muted);">' + esc(r.reason) + '</div></div>';
-      }).join("");
-    }
+    renderPlatformBars(data.threat_summary || [], data.total_blacklisted || 0);
+    renderScamTypes(data.recent_threats || []);
   } catch (e) { console.error(e); }
 }
 
@@ -362,14 +392,30 @@ async function loadPublicRadar() {
     const d = await res.json();
     const gs = d.graph_stats || {};
     document.getElementById("pub-radar-stats").textContent =
-      "🕸️ " + (gs.total_nodes || 0).toLocaleString() + " Graph Nodes • " + (gs.syndicate_rings || 0) + " Syndicate Rings • " + (gs.domains || 0).toLocaleString() + " Domains";
-    document.getElementById("pub-radar-trends").innerHTML = (d.trends && d.trends.length) ? d.trends.map(function(t) {
-      const badge = t.delta_pct > 0 ? '<span style="color:#f87171;font-weight:800;">▲ +' + t.delta_pct + '%</span>' : (t.delta_pct < 0 ? '<span style="color:#34d399;font-weight:800;">▼ ' + t.delta_pct + '%</span>' : '<span style="color:var(--muted);">● Steady</span>');
-      return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span>' + esc(t.category) + ' <span style="color:var(--muted);">(' + t.this_week + ')</span></span>' + badge + '</div>';
-    }).join("") : '<div style="color:var(--muted);">No recent reports logged yet.</div>';
-    document.getElementById("pub-radar-domains").innerHTML = (d.top_domains && d.top_domains.length) ? d.top_domains.map(function(dm) {
-      return '<div style="display:flex;justify-content:space-between;gap:8px;"><code class="code-pill">' + esc(dm.domain) + '</code><span style="color:#fca5a5;font-weight:700;">' + dm.linked_profiles + ' hit(s)</span></div>';
-    }).join("") : '<div style="color:var(--muted);">No malicious domains indexed yet.</div>';
+      (gs.total_nodes || 0).toLocaleString() + " graph nodes · " + (gs.syndicate_rings || 0) + " scam rings tracked";
+    const merged = {};
+    (d.trends || []).forEach(function(t) {
+      const name = String(t.category || "").replace(/\s*\(\d+\/100\)\s*$/, "").trim() || "Other";
+      if (!merged[name]) merged[name] = { name: name, this_week: 0, last_week: 0 };
+      merged[name].this_week += Number(t.this_week) || 0;
+      merged[name].last_week += Number(t.last_week) || 0;
+    });
+    const trends = Object.keys(merged).map(function(k) {
+      const t = merged[k];
+      t.delta_pct = t.last_week ? Math.round(((t.this_week - t.last_week) / t.last_week) * 100) : (t.this_week ? 100 : 0);
+      return t;
+    }).sort(function(a, b) { return b.this_week - a.this_week; }).slice(0, 4);
+    document.getElementById("pub-radar-trends").innerHTML = trends.length ? trends.map(function(t) {
+      const name = t.name;
+      const cls = t.delta_pct > 0 ? "up" : (t.delta_pct < 0 ? "down" : "flat");
+      const lbl = t.delta_pct > 0 ? "▲ " + t.delta_pct + "%" : (t.delta_pct < 0 ? "▼ " + Math.abs(t.delta_pct) + "%" : "Steady");
+      return '<div class="sc-trend"><div class="sc-trend-name">' + esc(name) + '<span>' + (t.this_week || 0) + ' this week</span></div><span class="sc-delta ' + cls + '">' + lbl + '</span></div>';
+    }).join("") : '<div class="sc-empty">No recent reports logged yet.</div>';
+    const doms = (d.top_domains || []).slice(0, 6);
+    document.getElementById("pub-radar-domains").innerHTML = doms.length ? doms.map(function(dm) {
+      const clean = String(dm.domain || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "").replace(/\./g, "[.]");
+      return '<span class="sc-domain">' + esc(clean) + '</span>';
+    }).join("") : '<span class="sc-empty">No malicious domains indexed yet.</span>';
   } catch (e) { console.error(e); }
 }
 

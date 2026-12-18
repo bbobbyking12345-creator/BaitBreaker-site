@@ -144,69 +144,82 @@
   </nav>
 
   <main id="tab-home" class="page-view active">
-    <div class="container">
-      <div class="hero">
-        <img src="banner.png" alt="BaitBreaker" class="hero-banner" onerror="this.style.display='none'" />
-        <div class="pill" style="cursor:pointer;" title="Replay Hook Snap Intro" onclick="replayIntroSplash()">🎄 Snap the hook before you take the bait. <span style="opacity:0.75;font-size:0.74rem;">(▶ Replay)</span></div>
-        <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
-        <p>Scan suspicious messages and images, catch fake staff impersonators, audit server security vulnerabilities, intercept unauthorized role changes, check Discord, Roblox, Steam, FiveM, Valorant, and phishing websites 24/7.</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
-          <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
-          <button class="btn btn-ghost" onclick="installUserApp()">💬 Install for DMs</button>
-          <button class="btn btn-ghost" onclick="switchTab('dashboard')">⚙️ Open Dashboard</button>
-        </div>
-      </div>
+    <div class="container sc-home">
 
-      <div class="live-stats-grid">
-        <div class="stat-box"><div class="stat-num" id="pub-servers">—</div><div class="stat-lbl">🛡️ Servers Protected</div></div>
-        <div class="stat-box"><div class="stat-num" id="pub-members">—</div><div class="stat-lbl">👥 Members Covered</div></div>
-        <div class="stat-box"><div class="stat-num" id="pub-blacklisted" style="color:#f87171;">—</div><div class="stat-lbl">🚨 Threats Blacklisted</div></div>
-      </div>
+      <section class="sc-hero">
+        <div class="sc-hero-copy">
+          <div class="pill" style="cursor:pointer;" title="Replay Hook Snap Intro" onclick="replayIntroSplash()">🎄 Snap the hook before you take the bait. <span style="opacity:0.75;font-size:0.74rem;">(▶ Replay)</span></div>
+          <h1>Cross-Platform <span>Scam &amp; Threat Protection</span> for Discord.</h1>
+          <p>Scan suspicious messages and images, catch fake staff, audit your server's security and check Discord, Roblox, Steam, FiveM, Valorant and phishing links 24/7.</p>
+          <div class="sc-hero-actions">
+            <button class="btn btn-primary" onclick="inviteBot()">➕ Add to Server</button>
+            <button class="btn btn-danger" onclick="switchTab('report')">🚨 Report a Scammer</button>
+            <button class="btn btn-ghost" onclick="installUserApp()">💬 Install for DMs</button>
+            <button class="btn btn-ghost" onclick="switchTab('dashboard')">⚙️ Open Dashboard</button>
+          </div>
+        </div>
+        <div class="sc-hero-art">
+          <img src="banner.png" alt="BaitBreaker" class="sc-hero-banner" onerror="this.parentNode.style.display='none'" />
+        </div>
+      </section>
+
+      <section class="sc-stats">
+        <div class="sc-stat"><div class="sc-stat-ico">🛡️</div><div><div class="sc-stat-num" id="pub-servers">—</div><div class="sc-stat-lbl">Servers protected</div></div></div>
+        <div class="sc-stat"><div class="sc-stat-ico">👥</div><div><div class="sc-stat-num" id="pub-members">—</div><div class="sc-stat-lbl">Members covered</div></div></div>
+        <div class="sc-stat sc-stat-red"><div class="sc-stat-ico">🚫</div><div><div class="sc-stat-num" id="pub-blacklisted">—</div><div class="sc-stat-lbl">Threats blocked</div></div></div>
+      </section>
 
       <div class="marquee-wrap" id="pub-marquee-wrap" style="display:none;">
+        <div class="sc-marquee-lbl">Trusted by communities like</div>
         <div class="marquee-track" id="pub-marquee-track"></div>
       </div>
 
-      <div class="panel-card" style="max-width:920px; margin:22px auto 0; border-color:rgba(88,101,242,0.4);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div style="font-weight:850; font-size:1.03rem;">🔍 INSTANT SCAM &amp; WEBSITE CHECKER</div>
-          <div style="font-size:0.78rem; color:var(--muted);">Verify Discord, Roblox, Steam, FiveM, Valorant, or suspicious website URLs</div>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="pub-check-input" class="mod-input" style="flex:1; min-width:200px;" placeholder="Paste Discord ID, Roblox ID, Steam ID, Riot Name#TAG, or Website URL..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
-          <button class="btn btn-primary" onclick="runPublicCheck()">🔍 Check ID / URL</button>
-        </div>
-        <div id="pub-check-result" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="radar-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div style="font-weight:850; font-size:1.03rem;">📡 BAITNET GLOBAL THREAT RADAR</div>
-          <div id="pub-radar-stats" style="font-size:0.78rem; color:#a5b4fc; font-weight:700;">Loading network intelligence...</div>
-        </div>
-        <div class="radar-grid">
-          <div class="radar-sub">
-            <div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">📈 7-Day Scam Surge Trends</div>
-            <div id="pub-radar-trends" style="display:flex; flex-direction:column; gap:7px; font-size:0.83rem;"></div>
+      <section class="sc-card sc-checker">
+        <div class="sc-card-head">
+          <div>
+            <div class="sc-eyebrow">Instant check</div>
+            <h2>Is this account or link safe?</h2>
           </div>
-          <div class="radar-sub">
-            <div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">🌐 Top Linked Phishing Domains</div>
-            <div id="pub-radar-domains" style="display:flex; flex-direction:column; gap:7px; font-size:0.83rem;"></div>
+          <div class="sc-chiprow">
+            <span class="sc-chip">Discord</span><span class="sc-chip">Roblox</span><span class="sc-chip">Steam</span><span class="sc-chip">Riot ID</span><span class="sc-chip">Websites</span>
           </div>
         </div>
-      </div>
-
-      <div class="threat-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div style="font-weight:850; font-size:1.03rem;">🚨 LIVE GLOBAL BLACKLIST FEED</div>
-          <div style="font-size:0.78rem; color:#34d399; font-weight:700;">● Synced Live with Threat DB</div>
+        <div class="sc-check-row">
+          <input type="text" id="pub-check-input" class="mod-input" placeholder="Paste an ID, Name#TAG or URL..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
+          <button class="btn btn-primary" onclick="runPublicCheck()">🔍 Check</button>
         </div>
-        <div class="threat-badges" id="pub-threat-badges"><span class="threat-badge">⏳ Loading live threat intelligence...</span></div>
-        <div class="threat-feed-list" id="pub-threat-list"></div>
-      </div>
+        <div id="pub-check-result"></div>
+      </section>
 
-      <div class="showcase-grid showcase-grid-update">
+      <section class="sc-card sc-intel">
+        <div class="sc-card-head">
+          <div>
+            <div class="sc-eyebrow"><span class="sc-live-dot"></span> Live threat intelligence</div>
+            <h2>What BaitBreaker is blocking right now</h2>
+          </div>
+          <div id="pub-radar-stats" class="sc-radar-stats">Loading network intelligence...</div>
+        </div>
+        <div class="sc-intel-grid">
+          <div class="sc-panel">
+            <div class="sc-panel-title">Blacklist by platform</div>
+            <div id="pub-platform-bars" class="sc-bars"><div class="sc-empty">Loading...</div></div>
+          </div>
+          <div class="sc-panel">
+            <div class="sc-panel-title">Most reported scam types</div>
+            <div id="pub-activity" class="sc-activity"><div class="sc-empty">Loading...</div></div>
+          </div>
+          <div class="sc-panel">
+            <div class="sc-panel-title">7-day surge trends</div>
+            <div id="pub-radar-trends" class="sc-trends"><div class="sc-empty">Loading...</div></div>
+          </div>
+        </div>
+        <div class="sc-domains-wrap">
+          <span class="sc-panel-title" style="margin:0;">Recently flagged domains</span>
+          <div id="pub-radar-domains" class="sc-domains"></div>
+        </div>
+      </section>
+
+      <section class="sc-split">
         <div class="latest-update-card" id="latest-update-card">
           <div class="lu-header">
             <span class="lu-badge">📢 LATEST UPDATE</span>
@@ -218,14 +231,14 @@
           <div class="lu-footer" id="lu-footer">BaitBreaker Official Update</div>
         </div>
 
-        <div>
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">From Deep Audit to Automated Server Hardening</h3>
-          <div class="step-item"><div class="step-num">1</div><div><strong>Full Server Security Audit:</strong> Scan all role permissions, channel overwrites, installed bots, and invite links with 1-click in the dashboard or via <code class="code-pill">/securityaudit</code>.</div></div>
-          <div class="step-item"><div class="step-num">2</div><div><strong>Fake Staff &amp; Role Change Guards:</strong> Catches users copying staff avatars/names/roles and instantly blocks unauthorized Administrator role grants.</div></div>
-          <div class="step-item"><div class="step-num">3</div><div><strong>Automated Security Preset Builder:</strong> Preview your custom server blueprint, then let BaitBreaker build the categories, channels, verify gate, roles, and AutoMod rules for you.</div></div>
-          <div class="step-item"><div class="step-num">4</div><div><strong>Split Logging &amp; Central Tickets:</strong> Route server logs cleanly by category, export snapshots, and track <code class="code-pill">#BB-00001</code> tickets.</div></div>
+        <div class="sc-features">
+          <div class="sc-feature"><div class="sc-feature-ico">🔎</div><div><strong>Full security audit</strong><p>Scan role permissions, channel overwrites, bots and invites in one click, or run <code class="code-pill">/securityaudit</code>.</p></div></div>
+          <div class="sc-feature"><div class="sc-feature-ico">🎭</div><div><strong>Fake staff &amp; role guards</strong><p>Catches staff impersonators and blocks unauthorized Administrator role grants instantly.</p></div></div>
+          <div class="sc-feature"><div class="sc-feature-ico">🏗️</div><div><strong>Security preset builder</strong><p>Preview a server blueprint, then let BaitBreaker build channels, verify gate, roles and AutoMod rules.</p></div></div>
+          <div class="sc-feature"><div class="sc-feature-ico">🗂️</div><div><strong>Split logs &amp; tickets</strong><p>Route logs by category, export snapshots and track <code class="code-pill">#BB-00001</code> tickets.</p></div></div>
         </div>
-      </div>
+      </section>
+
     </div>
   </main>
 

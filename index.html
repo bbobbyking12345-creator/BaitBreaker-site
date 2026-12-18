@@ -1522,6 +1522,7 @@
               <button class="sb-item" data-sec="raidshield" onclick="openSection('raidshield', this)"><span>🌊 Raid Shield</span><span id="dot-raidshield" class="dot-off"></span></button>
               <button class="sb-item" data-sec="banevade" onclick="openSection('banevade', this)"><span>🕵️ Ban Evasion Detector</span><span id="dot-banevade" class="dot-off"></span></button>
               <button class="sb-item" data-sec="antispam" onclick="openSection('antispam', this)"><span>🧹 Anti-Spam Guard</span><span id="dot-antispam" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="invites" onclick="openSection('invites', this)"><span>🔗 Invite Tracker</span><span id="dot-invites" class="dot-off"></span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Staff</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
@@ -2737,6 +2738,50 @@
                     <div style="color:var(--muted); font-size:0.84rem;">Who tripped it, what they sent and what BaitBreaker did. Defaults to the Members log, then the Staff Review Channel.</div>
                   </div>
                   <select id="cfg-antispam-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log / Staff Review Channel</option></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: INVITE TRACKER -->
+            <div id="sec-invites" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(34,197,94,0.4);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#4ade80; letter-spacing:0.08em;">WHO LET THEM IN</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🔗 Invite Tracker</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">See which invite link every new member joined with and who made it. If a raid or scam wave came through one link, it shows up here in red, and you can delete that invite in one click.</p>
+                  </div>
+                  <span id="invites-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Invite Tracker</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">BaitBreaker needs the <strong>Manage Server</strong> permission to see invites.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-invites-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📥 Join log channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Every join is posted with the invite used, who made it and how old the account is. Defaults to the Members log.</div>
+                  </div>
+                  <select id="cfg-invites-log-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log</option></select>
+                </div>
+
+                <div style="margin-top:16px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                    <label class="field-lbl" style="margin:0;">🎟️ Your invites</label>
+                    <button class="btn btn-ghost btn-sm" onclick="loadInvites(activeGuild)">↻ Refresh</button>
+                  </div>
+                  <div id="invites-msg" style="font-size:0.84rem; margin-bottom:6px;"></div>
+                  <div id="invites-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+                <div style="margin-top:16px;">
+                  <label class="field-lbl">🕒 Recent joins</label>
+                  <div id="invites-recent" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
               </div>
             </div>

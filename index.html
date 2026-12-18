@@ -1520,6 +1520,7 @@
               <button class="sb-item" data-sec="verify" onclick="openSection('verify', this)"><span>🔐 Verification Gate</span><span id="dot-verify" class="dot-off"></span></button>
               <button class="sb-item" data-sec="welcome" onclick="openSection('welcome', this)"><span>🚨 Join Screening</span><span id="dot-welcome" class="dot-on"></span></button>
               <button class="sb-item" data-sec="raidshield" onclick="openSection('raidshield', this)"><span>🌊 Raid Shield</span><span id="dot-raidshield" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="banevade" onclick="openSection('banevade', this)"><span>🕵️ Ban Evasion Detector</span><span id="dot-banevade" class="dot-off"></span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Staff</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
@@ -2590,6 +2591,79 @@
                 <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:13px; margin-top:14px; font-size:0.84rem; color:var(--muted);">
                   <strong>The alert shows</strong> how many accounts joined, how many are under a week old and how many have no profile picture, with three buttons: 🔓 <strong>End Lockdown</strong>, 👢 <strong>Kick All Raiders</strong> and 🔨 <strong>Ban All Raiders</strong>.
                   Quarantine needs a Quarantine role set under Roles &amp; Role Guard.
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION: BAN EVASION DETECTOR -->
+            <div id="sec-banevade" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(168,85,247,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#c084fc; letter-spacing:0.08em;">ALT ACCOUNT DETECTION</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🕵️ Ban Evasion Detector</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Banned scammers love coming straight back on a fresh account. Every time someone joins, BaitBreaker compares them with everyone banned from your server and warns you when the new account looks like one of them.</p>
+                  </div>
+                  <span id="banevade-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Enable Ban Evasion Detector</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Uses your server's own ban list, including bans from before BaitBreaker joined.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-banevade-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="mod-row">
+                  <div>
+                    <strong>🎚️ Sensitivity</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">How alike the new account must be before BaitBreaker acts. Scored out of 100.</div>
+                  </div>
+                  <select id="cfg-banevade-sensitivity" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="strict">Strict · flag at 45+</option>
+                    <option value="balanced" selected>Balanced · flag at 60+</option>
+                    <option value="relaxed">Relaxed · flag at 80+</option>
+                  </select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>🛡️ When a match is found</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Quarantine is safest: a lookalike is held until you check, and one button lets them in.</div>
+                  </div>
+                  <select id="cfg-banevade-action" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="quarantine" selected>Quarantine (recommended)</option>
+                    <option value="ban">Ban straight away</option>
+                    <option value="alert">Only alert me</option>
+                  </select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📣 Alert copy channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">You're always DMed. A copy with the same buttons goes here. Defaults to the Members log, then the Staff Review Channel.</div>
+                  </div>
+                  <select id="cfg-banevade-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log / Staff Review Channel</option></select>
+                </div>
+
+                <div class="verify-builder-grid" style="margin-top:14px;">
+                  <div>
+                    <label class="field-lbl">📈 How the match score works</label>
+                    <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.84rem; color:var(--muted); line-height:1.75;">
+                      🖼️ Same profile picture · <strong>+60</strong><br />
+                      🔤 Near-identical username (c0de → code, symbols ignored) · <strong>+40</strong><br />
+                      🏷️ Same display name · <strong>+25</strong><br />
+                      🐣 Account under 7 days old · <strong>+20</strong> (under 30 days · <strong>+10</strong>)
+                    </div>
+                  </div>
+                  <div>
+                    <label class="field-lbl">🔔 The alert</label>
+                    <div style="background:#0c1018; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.84rem; color:var(--muted); line-height:1.6;">
+                      Shows the new account next to the banned one, the reason they were banned and exactly why they match, with 🔨 <strong>Ban</strong>, 🔒 <strong>Quarantine</strong> and ✅ <strong>Not Them</strong> buttons.
+                      BaitBreaker needs <strong>Ban Members</strong> to read your ban list.
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

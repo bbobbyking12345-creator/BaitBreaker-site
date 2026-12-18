@@ -1071,6 +1071,10 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     document.getElementById("cfg-raidshield-raise").checked = cfg.raidshield_raise_verification !== false;
     setSelectOrAdd("cfg-raidshield-minutes", cfg.raidshield_lock_minutes || 10, function(v) { return v + " minutes"; });
     setRaidLimit(cfg.raidshield_joins || 10, cfg.raidshield_window || 20);
+    fillSelect("cfg-banevade-alert-chan", meta.channels || [], "#", cfg.banevade_alert_chan_id, "Use Members Log / Staff Review Channel");
+    document.getElementById("cfg-banevade-enabled").checked = Boolean(cfg.banevade_enabled);
+    document.getElementById("cfg-banevade-action").value = ["alert", "quarantine", "ban"].indexOf(cfg.banevade_action) !== -1 ? cfg.banevade_action : "quarantine";
+    document.getElementById("cfg-banevade-sensitivity").value = ["strict", "balanced", "relaxed"].indexOf(cfg.banevade_sensitivity) !== -1 ? cfg.banevade_sensitivity : "balanced";
     const nlStatus = document.getElementById("newlock-scan-status");
     if (nlStatus) nlStatus.textContent = "";
     const nlResults = document.getElementById("newlock-scan-results");
@@ -1347,7 +1351,8 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-newlock-enabled").checked, label: "New Member Permission Lock", sec: "newlock" },
     { ok: document.getElementById("cfg-botwatch-enabled").checked, label: "Bot Watchlist", sec: "botwatch" },
     { ok: document.getElementById("cfg-antinuke-enabled").checked, label: "Anti-Nuke Shield", sec: "antinuke" },
-    { ok: document.getElementById("cfg-raidshield-enabled").checked, label: "Raid Shield", sec: "raidshield" }
+    { ok: document.getElementById("cfg-raidshield-enabled").checked, label: "Raid Shield", sec: "raidshield" },
+    { ok: document.getElementById("cfg-banevade-enabled").checked, label: "Ban Evasion Detector", sec: "banevade" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
   const pct = Math.round((active / checks.length) * 100);
@@ -1391,6 +1396,14 @@ function refreshOverview() {
     const rl = readRaidLimit();
     rsPill.className = raidOn ? "st-badge st-approved" : "st-badge st-dismissed";
     rsPill.textContent = raidOn ? "● Watching · " + rl.joins + " joins / " + rl.window + "s" : "Disabled";
+  }
+  const banevadeOn = document.getElementById("cfg-banevade-enabled").checked;
+  document.getElementById("dot-banevade").className = banevadeOn ? "dot-on" : "dot-off";
+  const bePill = document.getElementById("banevade-status-pill");
+  if (bePill) {
+    const sens = document.getElementById("cfg-banevade-sensitivity").value;
+    bePill.className = banevadeOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    bePill.textContent = banevadeOn ? "● Watching · " + sens.charAt(0).toUpperCase() + sens.slice(1) : "Disabled";
   }
   const nlPill = document.getElementById("newlock-status-pill");
   if (nlPill) {
@@ -1485,7 +1498,11 @@ async function saveServerConfig() {
     raidshield_action: document.getElementById("cfg-raidshield-action").value,
     raidshield_lock_minutes: parseInt(document.getElementById("cfg-raidshield-minutes").value, 10) || 10,
     raidshield_raise_verification: document.getElementById("cfg-raidshield-raise").checked,
-    raidshield_alert_chan_id: document.getElementById("cfg-raidshield-alert-chan").value
+    raidshield_alert_chan_id: document.getElementById("cfg-raidshield-alert-chan").value,
+    banevade_enabled: document.getElementById("cfg-banevade-enabled").checked,
+    banevade_action: document.getElementById("cfg-banevade-action").value,
+    banevade_sensitivity: document.getElementById("cfg-banevade-sensitivity").value,
+    banevade_alert_chan_id: document.getElementById("cfg-banevade-alert-chan").value
   };
 
   try {

@@ -154,10 +154,48 @@ async function purgeTicketsByMode() {
   } else alert("Purge failed.");
 }
 
-function openReviewerTab(sub) {
+function denyReviewerTab(opts) {
+  document.getElementById("tab-reviewer").classList.remove("access-ok");
+  renderAccessCard(document.getElementById("rev-access"), opts);
+}
+
+// The Threat Team workspace stays hidden until the API confirms the user is on the team.
+async function openReviewerTab(sub) {
   document.querySelectorAll(".page-view").forEach(function(v) { v.classList.remove("active"); });
   document.querySelectorAll(".top-tab").forEach(function(t) { t.classList.toggle("active", t.dataset.tab === "reviewer"); });
-  document.getElementById("tab-reviewer").classList.add("active");
+  const tab = document.getElementById("tab-reviewer");
+  tab.classList.add("active");
+
+  if (!currentToken) {
+    denyReviewerTab({ icon: "🔒", title: "Discord Login Required", text: "Sign in with Discord to open the Threat Team workspace.", actions: [ACCESS_LOGIN_ACTION] });
+    return;
+  }
+  if (!currentIsRev) {
+    denyReviewerTab({ denied: true, icon: "⛔", title: "Access Denied", text: "The Threat Team workspace is only for BaitBreaker Threat Reviewers and the owner.", actions: [{ label: "Go to my dashboard", primary: true, onClick: function() { switchTab("dashboard"); } }] });
+    return;
+  }
+  if (sub === "owner" && !currentIsOwner) sub = "analytics";
+
+  if (!tab.classList.contains("access-ok")) {
+    renderAccessCard(document.getElementById("rev-access"), { icon: "⏳", title: "Checking access…", text: "Confirming your Threat Team role." });
+    const res = await fetch(API_BASE + "/api/reviewer/team", { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+    if (!tab.classList.contains("active")) return;
+    if (res && res.status === 401) {
+      denyReviewerTab({ icon: "🔒", title: "Session expired", text: "Your Discord login has expired. Log in again to open the Threat Team workspace.", actions: [ACCESS_LOGIN_ACTION] });
+      return;
+    }
+    if (res && res.status === 403) {
+      currentIsRev = false;
+      denyReviewerTab({ denied: true, icon: "⛔", title: "Access Denied", text: "Your account doesn't have the Threat Reviewer role any more.", actions: [{ label: "Go to my dashboard", primary: true, onClick: function() { switchTab("dashboard"); } }] });
+      return;
+    }
+    if (!res || !res.ok) {
+      denyReviewerTab({ icon: "⚠️", title: "Couldn't reach BaitBreaker", text: "The API didn't answer. Try again in a moment.", actions: [{ label: "Try again", primary: true, onClick: function() { openReviewerTab(sub); } }] });
+      return;
+    }
+    tab.classList.add("access-ok");
+  }
+
   loadReviewerTeam().then(function() { renderTeamRoster(twLastWorkload); });
   switchRevSub(sub || "analytics");
   if (sub && sub !== "analytics") loadReviewerAnalytics();

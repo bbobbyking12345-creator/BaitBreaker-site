@@ -1350,3 +1350,13 @@ footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--mute
 }
 .tw-member-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.74rem; color: var(--muted); margin-top: 5px; }
 .tw-member-stats strong { color: inherit; font-weight: 800; }
+
+/* Access gates: a protected view stays empty until the API confirms access. */
+.access-card { max-width: 520px; margin: 36px auto; text-align: center; padding: 38px 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; }
+.access-card.is-denied { border-color: rgba(239, 68, 68, 0.45); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35); }
+.access-card-icon { font-size: 2rem; margin-bottom: 8px; }
+.access-card h3 { margin-bottom: 8px; }
+.access-card p { color: var(--muted); margin-bottom: 18px; font-size: 0.92rem; }
+.access-card-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+#tab-reviewer:not(.access-ok) > .container > :not(.access-card) { display: none !important; }
+#tab-reviewer.access-ok #rev-access { display: none; }

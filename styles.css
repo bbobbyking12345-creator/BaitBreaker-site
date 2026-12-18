@@ -887,6 +887,7 @@ footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--mute
   .terms-toc-label { width: 100%; margin-bottom: 2px; }
   .terms-toc button { border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; }
   .terms-head h2 { font-size: 1.55rem; }
+}
 
 /* ===== Module config redesign ===== */
 .dash-workspace { grid-template-columns: 284px minmax(0, 1fr); gap: 24px; }

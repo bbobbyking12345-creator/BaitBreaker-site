@@ -55,31 +55,58 @@ function clearIntroTimers() {
   if (introHideTimer) { clearTimeout(introHideTimer); introHideTimer = null; }
 }
 
+// The intro itself (3D Simba) lives in intro3d.js, which loads as a module.
+// This just shows the overlay, starts it, and makes sure it can never get stuck.
+function hideIntroSplash(fast) {
+  const splash = document.getElementById("bb-intro-splash");
+  if (!splash) return;
+  clearIntroTimers();
+  window.__bbIntroPending = false;
+  if (fast) {
+    splash.classList.add("intro-fade-out");
+    introHideTimer = setTimeout(function() {
+      if (window.BBIntro) window.BBIntro.stop();
+      splash.classList.remove("active", "intro-fade-out");
+      splash.style.opacity = "";
+    }, 360);
+  } else {
+    splash.classList.remove("active", "intro-fade-out");
+    splash.style.opacity = "";
+  }
+}
+window.__bbIntroDone = function() { hideIntroSplash(false); };
+
+function startIntroAnimation() {
+  window.__bbIntroPending = false;
+  clearIntroTimers();
+  if (!window.BBIntro.play()) return;
+  // Safety net in case the tab is hidden and animation frames pause.
+  introFadeTimer = setTimeout(function() { hideIntroSplash(true); }, (window.BBIntro.DURATION + 2) * 1000);
+}
+window.__bbIntroReady = function() {
+  if (window.__bbIntroPending) startIntroAnimation();
+};
+
 function playIntroSplash() {
   const splash = document.getElementById("bb-intro-splash");
   if (!splash) return;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) return;
   clearIntroTimers();
-  splash.classList.remove("intro-fade-out", "is-playing", "active");
-  void splash.offsetWidth;
-  splash.classList.add("active", "is-playing");
-
-  introFadeTimer = setTimeout(function() {
-    splash.classList.add("intro-fade-out");
-  }, 2550);
-
-  introHideTimer = setTimeout(function() {
-    splash.classList.remove("active", "is-playing", "intro-fade-out");
-  }, 3020);
+  splash.style.opacity = "";
+  splash.classList.remove("intro-fade-out");
+  splash.classList.add("active");
+  if (window.BBIntro) {
+    startIntroAnimation();
+  } else {
+    // Wait for intro3d.js; if it can't load quickly, don't hold the site hostage.
+    window.__bbIntroPending = true;
+    introHideTimer = setTimeout(function() { hideIntroSplash(true); }, 2500);
+  }
 }
 
 function skipIntroSplash() {
-  const splash = document.getElementById("bb-intro-splash");
-  if (!splash) return;
-  clearIntroTimers();
-  splash.classList.add("intro-fade-out");
-  introHideTimer = setTimeout(function() {
-    splash.classList.remove("active", "is-playing", "intro-fade-out");
-  }, 350);
+  hideIntroSplash(true);
 }
 
 function replayIntroSplash() {

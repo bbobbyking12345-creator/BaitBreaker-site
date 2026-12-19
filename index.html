@@ -1073,6 +1073,7 @@
             <button class="rev-subtab" data-revsub="profiles" onclick="switchRevSub('profiles')">🚨 Blacklist</button>
             <button class="rev-subtab" data-revsub="graph" onclick="switchRevSub('graph')">🕸️ BaitNet Graph</button>
             <button class="rev-subtab" data-revsub="botwatch" onclick="switchRevSub('botwatch')">🤖 Bot Watchlist</button>
+            <button class="rev-subtab" data-revsub="netban" onclick="switchRevSub('netban')">🌐 Network Bans <span class="tw-count" id="tw-nav-netban"></span></button>
           </div>
           <div class="tw-nav-group">
             <div class="tw-nav-lbl">Records</div>
@@ -1286,6 +1287,27 @@
           </div>
           <div id="bw-status" style="font-size:0.84rem; margin-bottom:8px;"></div>
           <div id="bw-list" style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem;"></div>
+        </div>
+      </section>
+      <section id="rev-sub-netban" class="rev-subsec" style="display:none;">
+        <div class="panel-card">
+          <h3 style="margin:0 0 4px;">🌐 Shared Ban Network review</h3>
+          <p style="color:var(--muted); font-size:0.85rem; margin:0 0 14px;">People banned in <strong id="nb-min">3</strong>+ BaitBreaker servers land here. Nothing happens to them until a Threat Team member verifies them. Once verified, every server that opted in (<strong id="nb-optin">0</strong> so far) acts on them when they join. Servers only see "verified by the Threat Team" and a count, never the server names or reasons below.</p>
+          <div class="nb-tabs" role="tablist">
+            <button type="button" class="nb-tab active" data-nbstatus="pending" onclick="loadNetworkFlags('pending')">⏳ Waiting for review <span id="nb-c-pending">0</span></button>
+            <button type="button" class="nb-tab" data-nbstatus="verified" onclick="loadNetworkFlags('verified')">✅ Verified <span id="nb-c-verified">0</span></button>
+            <button type="button" class="nb-tab" data-nbstatus="rejected" onclick="loadNetworkFlags('rejected')">✕ Rejected <span id="nb-c-rejected">0</span></button>
+          </div>
+          <details class="nb-manual">
+            <summary>➕ Verify someone by Discord ID</summary>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+              <input type="text" id="nb-add-id" class="mod-input" style="min-width:190px;" placeholder="Discord user ID" />
+              <input type="text" id="nb-add-note" class="mod-input" style="flex:1; min-width:220px;" placeholder="Why (kept inside the Threat Team)" />
+              <button type="button" class="btn btn-danger btn-sm" onclick="addNetworkFlag()">✅ Verify</button>
+            </div>
+          </details>
+          <div id="nb-status" style="font-size:0.84rem; margin:8px 0;"></div>
+          <div id="nb-list" class="nb-list"></div>
         </div>
       </section>
       <section id="rev-sub-handbook" class="rev-subsec" style="display:none;">
@@ -1523,6 +1545,7 @@
               <button class="sb-item" data-sec="banevade" onclick="openSection('banevade', this)"><span>🕵️ Ban Evasion Detector</span><span id="dot-banevade" class="dot-off"></span></button>
               <button class="sb-item" data-sec="antispam" onclick="openSection('antispam', this)"><span>🧹 Anti-Spam Guard</span><span id="dot-antispam" class="dot-off"></span></button>
               <button class="sb-item" data-sec="invites" onclick="openSection('invites', this)"><span>🔗 Invite Tracker</span><span id="dot-invites" class="dot-off"></span></button>
+              <button class="sb-item" data-sec="netban" onclick="openSection('netban', this)"><span>🌐 Shared Ban Network</span><span id="dot-netban" class="dot-off"></span></button>
               <div class="sb-cat">Protection Guards</div>
               <button class="sb-item" data-sec="guards" onclick="openSection('guards', this)"><span>🛡️ Auto-Guards &amp; Staff</span><span id="dot-guards" class="dot-on"></span></button>
               <button class="sb-item" data-sec="bait" onclick="openSection('bait', this)"><span>🪤 Honeypot Bait Channel</span><span id="dot-bait" class="dot-off"></span></button>
@@ -2739,6 +2762,55 @@
                   </div>
                   <select id="cfg-antispam-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log / Staff Review Channel</option></select>
                 </div>
+              </div>
+            </div>
+
+            <!-- SECTION: SHARED BAN NETWORK -->
+            <div id="sec-netban" class="ws-sec" style="display:none;">
+              <div class="panel-card" style="border-color:rgba(239,68,68,0.45);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                  <div>
+                    <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">VERIFIED BY THE BAITBREAKER THREAT TEAM</div>
+                    <h3 style="font-size:1.45rem; margin:2px 0;">🌐 Shared Ban Network</h3>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Stop scammers who have already been banned across other BaitBreaker servers before they reach your members. Nobody is acted on just because other servers banned them: the BaitBreaker Threat Team checks the evidence and verifies each person first.</p>
+                  </div>
+                  <span id="netban-status-pill" class="st-badge st-dismissed">Disabled</span>
+                </div>
+
+                <div class="netban-steps">
+                  <div class="netban-step"><span>1</span><div><strong>Banned in 3+ servers</strong><p>When servers using BaitBreaker ban the same person, they're sent to the Threat Team.</p></div></div>
+                  <div class="netban-step"><span>2</span><div><strong>Threat Team verifies</strong><p>A BaitBreaker reviewer checks the bans and reasons. Mistakes and one-off fights are rejected.</p></div></div>
+                  <div class="netban-step"><span>3</span><div><strong>Your server is protected</strong><p>If a verified person joins, BaitBreaker acts straight away and tells your staff.</p></div></div>
+                </div>
+
+                <div class="mod-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>Join the Shared Ban Network</strong>
+                      <div style="color:var(--muted); font-size:0.8rem;">Your own bans already help the network once the Threat Team verifies them. This switch decides whether your server acts on verified people.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cfg-netban-enabled" onchange="markSettingsDirty(); refreshOverview()" /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>🛡️ When a verified person joins</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Quarantine needs the Quarantine role from Auto-Guards &amp; Staff. Bans show in <code class="code-pill" style="white-space:nowrap;">/modlogs</code>.</div>
+                  </div>
+                  <select id="cfg-netban-action" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
+                    <option value="quarantine" selected>Quarantine them (recommended)</option>
+                    <option value="ban">Ban them</option>
+                    <option value="alert">Only alert staff</option>
+                  </select>
+                </div>
+                <div class="mod-row">
+                  <div>
+                    <strong>📣 Alert channel</strong>
+                    <div style="color:var(--muted); font-size:0.84rem;">Who joined, how many servers banned them, what BaitBreaker did, with Ban and Let Them In buttons. Defaults to the Members log, then the Staff Review Channel.</div>
+                  </div>
+                  <select id="cfg-netban-alert-chan" class="mod-select" onchange="markSettingsDirty()"><option value="">Use Members Log / Staff Review Channel</option></select>
+                </div>
+                <div class="netban-privacy">🔒 <strong>Privacy:</strong> other servers never see your server's name or your ban reasons, and you never see theirs. Only the BaitBreaker Threat Team can see which servers banned someone.</div>
               </div>
             </div>
 

@@ -74,12 +74,12 @@
     /* head group (tilts) */
     '<g class="is-head">' +
       /* ears */
-      '<g class="is-ear simba-ear-l">' +
+      '<g class="is-ear is-ear-l">' +
         '<path d="M70 92 C58 62 54 32 60 8 C78 22 100 46 112 74 Z" fill="#2e2219"/>' +
         '<path d="M76 84 C68 62 66 42 68 24 C80 38 94 56 102 74 Z" fill="#e7a3b3"/>' +
         '<path d="M76 84 C70 66 70 50 72 38" stroke="#c97d8f" stroke-width="2" fill="none" opacity="0.6"/>' +
       '</g>' +
-      '<g class="is-ear simba-ear-r">' +
+      '<g class="is-ear is-ear-r">' +
         '<path d="M170 92 C182 62 186 32 180 8 C162 22 140 46 128 74 Z" fill="#2e2219"/>' +
         '<path d="M164 84 C172 62 174 42 172 24 C160 38 146 56 138 74 Z" fill="#e7a3b3"/>' +
         '<path d="M164 84 C170 66 170 50 168 38" stroke="#c97d8f" stroke-width="2" fill="none" opacity="0.6"/>' +
@@ -191,7 +191,6 @@
       simbaPos: q("ih-simba-pos"), simba: q("ih-simba"), sub: q("ih-sub"),
       head: stage.querySelector(".is-head"), tail: stage.querySelector(".is-tail"),
       tongue: stage.querySelector(".is-tongue"), lids: stage.querySelector(".is-lids"),
-      earL: stage.querySelector(".is-ear-l"), earR: stage.querySelector(".is-ear-r"),
       pupils: stage.querySelector(".is-pupils"),
       raf: 0, start: 0, playing: false
     };
@@ -345,9 +344,7 @@
       var blink = Math.max(pulse(t, 0.55, 0.07), pulse(t, 2.55, 0.07));
       e.lids.setAttribute("transform", "translate(0 112) scale(1 " + f(blink) + ") translate(0 -112)");
     }
-    var perk = t > T_PULL && t < T_JUMP ? -6 : 0;
-    if (e.earL) e.earL.setAttribute("transform", "rotate(" + f(perk + wobble(t - T_LAND, 6, 8) * 8) + " 100 80)");
-    if (e.earR) e.earR.setAttribute("transform", "rotate(" + f(-perk - wobble(t - T_LAND - 0.05, 6, 8) * 8) + " 140 80)");
+    // Ears stay still: they're part of the head and move with it.
 
     /* --- tagline and overlay fade --- */
     var subIn = easeOut((t - (T_LAND - 0.15)) / 0.5);

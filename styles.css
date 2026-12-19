@@ -115,72 +115,31 @@ a { color: inherit; text-decoration: none; }
 #bb-intro-splash.active { display: block; }
 #bb-intro-splash.intro-fade-out { opacity: 0 !important; transition: opacity 0.35s ease; pointer-events: none; }
 
-/* A soft warm pool of light behind Simba, like a single studio lamp. */
-.intro3d-glow {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: min(1100px, 150vw);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(150, 104, 66, 0.22), rgba(120, 60, 40, 0.08) 55%, transparent 100%);
-  opacity: 0;
-  pointer-events: none;
-}
-.intro3d-canvas {
+.ih-stage {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0;
-}
-/* Simba's chest fades into the floor so the name has a clean base. */
-.intro3d-fade {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 46%;
-  background: linear-gradient(to bottom, rgba(7, 9, 14, 0), rgba(7, 9, 14, 0.82) 48%, #07090e 78%);
-  pointer-events: none;
-}
-@media (max-aspect-ratio: 3/4) {
-  .intro3d-fade { height: 56%; }
-}
-.intro3d-brand {
-  position: absolute;
-  z-index: 1;
-  left: 0; right: 0;
-  bottom: max(9vh, 56px);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 0 20px;
-  pointer-events: none;
-}
-.intro3d-word-mask { overflow: hidden; padding: 0 0.06em 0.04em; }
-.intro3d-word {
-  font-size: clamp(2.6rem, 8.2vw, 5.4rem);
-  font-weight: 850;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
-  color: #f8fafc;
-  transform: translate3d(0, 105%, 0);
-  will-change: transform;
-}
-.intro3d-word span { color: var(--red); }
-.intro3d-rule {
-  width: min(220px, 44vw);
-  height: 2px;
-  margin: 14px 0 14px;
-  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.9), transparent);
-  transform: scaleX(0);
-}
-.intro3d-sub {
-  font-size: clamp(0.92rem, 2.6vw, 1.08rem);
-  color: #a7b0c0;
-  letter-spacing: 0.01em;
+  justify-content: center;
   opacity: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 48%, rgba(255, 255, 255, 0.035), transparent 70%);
+}
+.ih-svg { width: min(100%, 1100px); height: 100%; overflow: visible; }
+.ih-word {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 84px;
+  font-weight: 850;
+  letter-spacing: -3px;
+  fill: #f8fafc;
+}
+.ih-sub {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 21px;
+  fill: #a7b0c0;
+  opacity: 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  .ih-sub { font-size: 27px; }
 }
 
 .intro-skip-btn {

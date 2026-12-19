@@ -11,14 +11,7 @@
   <canvas id="xmas-snow-canvas" aria-hidden="true"></canvas>
 
   <div id="bb-intro-splash" aria-hidden="true" onclick="skipIntroSplash()">
-    <div class="intro3d-glow"></div>
-    <canvas class="intro3d-canvas"></canvas>
-    <div class="intro3d-fade"></div>
-    <div class="intro3d-brand">
-      <div class="intro3d-word-mask"><div class="intro3d-word">Bait<span>Breaker</span></div></div>
-      <div class="intro3d-rule"></div>
-      <div class="intro3d-sub">Snap the hook before you take the bait.</div>
-    </div>
+    <div class="ih-stage"></div>
     <button type="button" class="intro-skip-btn" onclick="event.stopPropagation(); skipIntroSplash()">Skip</button>
   </div>
 
@@ -3263,9 +3256,9 @@
   </footer>
 
   <script src="guide.js"></script>
+  <script src="intro.js"></script>
   <script src="app.js"></script>
   <script src="baitnet.js"></script>
   <script src="simba.js"></script>
-  <script type="module" src="intro3d.js"></script>
 </body>
 </html>

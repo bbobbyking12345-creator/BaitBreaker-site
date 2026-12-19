@@ -55,7 +55,7 @@ function clearIntroTimers() {
   if (introHideTimer) { clearTimeout(introHideTimer); introHideTimer = null; }
 }
 
-// The intro itself (3D Simba) lives in intro3d.js, which loads as a module.
+// The intro itself (hook, sign and Simba) lives in intro.js.
 // This just shows the overlay, starts it, and makes sure it can never get stuck.
 function hideIntroSplash(fast) {
   const splash = document.getElementById("bb-intro-splash");
@@ -99,7 +99,7 @@ function playIntroSplash() {
   if (window.BBIntro) {
     startIntroAnimation();
   } else {
-    // Wait for intro3d.js; if it can't load quickly, don't hold the site hostage.
+    // Wait for intro.js; if it can't load quickly, don't hold the site hostage.
     window.__bbIntroPending = true;
     introHideTimer = setTimeout(function() { hideIntroSplash(true); }, 2500);
   }

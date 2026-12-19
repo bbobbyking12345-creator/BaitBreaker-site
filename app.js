@@ -1083,6 +1083,9 @@ async function refreshWorkspaceMetaAndConfig(gid, onAllowed) {
     loadModCases(gid);
     fillSelect("cfg-invites-log-chan", meta.channels || [], "#", cfg.invites_log_chan_id, "Use Members Log");
     document.getElementById("cfg-invites-enabled").checked = Boolean(cfg.invites_enabled);
+    fillSelect("cfg-netban-alert-chan", meta.channels || [], "#", cfg.netban_alert_chan_id, "Use Members Log / Staff Review Channel");
+    document.getElementById("cfg-netban-enabled").checked = Boolean(cfg.netban_enabled);
+    document.getElementById("cfg-netban-action").value = ["alert", "quarantine", "ban"].includes(cfg.netban_action) ? cfg.netban_action : "quarantine";
     loadInvites(gid);
     fillSelect("cfg-antispam-alert-chan", meta.channels || [], "#", cfg.antispam_alert_chan_id, "Use Members Log / Staff Review Channel");
     fillRoleChecklist("antispam-exempt-roles", meta.roles || [], cfg.antispam_exempt_role_ids);
@@ -1496,6 +1499,7 @@ function refreshOverview() {
     { ok: document.getElementById("cfg-banevade-enabled").checked, label: "Ban Evasion Detector", sec: "banevade" },
     { ok: document.getElementById("cfg-antispam-enabled").checked, label: "Anti-Spam Guard", sec: "antispam" },
     { ok: document.getElementById("cfg-invites-enabled").checked, label: "Invite Tracker", sec: "invites" },
+    { ok: document.getElementById("cfg-netban-enabled").checked, label: "Shared Ban Network", sec: "netban" },
     { ok: document.getElementById("cfg-mod-enabled").checked, label: "Moderation Commands", sec: "moderation" }
   ];
   const active = checks.filter(function(c) { return c.ok; }).length;
@@ -1540,6 +1544,14 @@ function refreshOverview() {
     const rl = readRaidLimit();
     rsPill.className = raidOn ? "st-badge st-approved" : "st-badge st-dismissed";
     rsPill.textContent = raidOn ? "● Watching · " + rl.joins + " joins / " + rl.window + "s" : "Disabled";
+  }
+  const netbanOn = document.getElementById("cfg-netban-enabled").checked;
+  document.getElementById("dot-netban").className = netbanOn ? "dot-on" : "dot-off";
+  const nbPill = document.getElementById("netban-status-pill");
+  if (nbPill) {
+    const nbAction = { quarantine: "Quarantining", ban: "Banning", alert: "Alerting on" }[document.getElementById("cfg-netban-action").value] || "Protecting";
+    nbPill.className = netbanOn ? "st-badge st-approved" : "st-badge st-dismissed";
+    nbPill.textContent = netbanOn ? "● " + nbAction + " verified users" : "Disabled";
   }
   const invitesOn = document.getElementById("cfg-invites-enabled").checked;
   document.getElementById("dot-invites").className = invitesOn ? "dot-on" : "dot-off";
@@ -1669,6 +1681,9 @@ async function saveServerConfig() {
     raidshield_alert_chan_id: document.getElementById("cfg-raidshield-alert-chan").value,
     invites_enabled: document.getElementById("cfg-invites-enabled").checked,
     invites_log_chan_id: document.getElementById("cfg-invites-log-chan").value,
+    netban_enabled: document.getElementById("cfg-netban-enabled").checked,
+    netban_action: document.getElementById("cfg-netban-action").value,
+    netban_alert_chan_id: document.getElementById("cfg-netban-alert-chan").value,
     antispam_enabled: document.getElementById("cfg-antispam-enabled").checked,
     antispam_msg_limit: readNum("cfg-antispam-msg-limit", 6),
     antispam_msg_window: readNum("cfg-antispam-msg-window", 5),

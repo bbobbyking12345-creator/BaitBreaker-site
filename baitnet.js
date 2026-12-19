@@ -298,6 +298,7 @@ function switchRevSub(sub) {
   if (sub === "profiles") { loadReviewerProfiles(); loadBlacklistedDomainsSidebar(); }
   if (sub === "audit") loadAuditLogs();
   if (sub === "botwatch") loadBotWatchlist();
+  if (sub === "netban") loadNetworkFlags(nbStatus);
   if (sub === "handbook") renderHandbookAck();
   else refreshHandbookReminder();
 }
@@ -427,6 +428,85 @@ async function removeBotWatchEntry(botId) {
   if (!confirm("Remove this bot from the global watchlist?")) return;
   const res = await fetch(API_BASE + "/api/reviewer/bot-watchlist/" + encodeURIComponent(botId), { method: "DELETE", headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
   if (res && res.ok) loadBotWatchlist();
+}
+
+// ---- Shared Ban Network: the Threat Team verifies before any server acts.
+let nbStatus = "pending";
+
+function nbSetStatus(text, ok) {
+  const el = document.getElementById("nb-status");
+  if (!el) return;
+  el.style.color = ok ? "#4ade80" : "#f87171";
+  el.textContent = text || "";
+}
+
+async function loadNetworkFlags(status) {
+  nbStatus = status || nbStatus;
+  document.querySelectorAll(".nb-tab").forEach(function(b) { b.classList.toggle("active", b.dataset.nbstatus === nbStatus); });
+  const box = document.getElementById("nb-list");
+  if (!box || !currentToken) return;
+  box.innerHTML = '<div style="color:var(--muted);">Loading…</div>';
+  const res = await fetch(API_BASE + "/api/reviewer/network-flags?status=" + nbStatus, { headers: { Authorization: "Bearer " + currentToken } }).catch(() => null);
+  if (!res || !res.ok) { box.innerHTML = '<div style="color:#f87171;">Could not load the review queue.</div>'; return; }
+  const d = await res.json();
+  ["pending", "verified", "rejected"].forEach(function(k) { document.getElementById("nb-c-" + k).textContent = (d.counts || {})[k] || 0; });
+  document.getElementById("nb-optin").textContent = d.servers_opted_in || 0;
+  document.getElementById("nb-min").textContent = d.min_bans || 3;
+  const nav = document.getElementById("tw-nav-netban");
+  if (nav) nav.textContent = (d.counts || {}).pending ? d.counts.pending : "";
+  const flags = d.flags || [];
+  if (!flags.length) {
+    box.innerHTML = '<div class="nb-empty">' + ({ pending: "🎉 Nothing waiting for review.", verified: "No one is verified yet.", rejected: "Nothing rejected." })[nbStatus] + '</div>';
+    return;
+  }
+  box.innerHTML = flags.map(renderNetworkFlag).join("");
+}
+
+function renderNetworkFlag(f) {
+  const bans = (f.bans || []).map(function(b) {
+    return '<li><strong>' + esc(b.guild_name) + '</strong> <span class="nb-when">' + esc(fmtDate(b.created_at)) + (b.mod_name ? ' · by ' + esc(b.mod_name) : '') + '</span>' +
+      '<div class="nb-reason">' + esc(b.reason || "No reason given") + '</div></li>';
+  }).join("") || '<li class="nb-when">No active bans right now (they may have been unbanned).</li>';
+  const id = esc(f.user_id);
+  let actions = "";
+  if (f.status !== "verified") actions += '<button type="button" class="btn btn-danger btn-sm" onclick="decideNetworkFlag(\'' + id + '\', \'verify\')">✅ Verify network ban</button>';
+  if (f.status !== "rejected") actions += '<button type="button" class="btn btn-ghost btn-sm" onclick="decideNetworkFlag(\'' + id + '\', \'reject\')">' + (f.status === "verified" ? "↩ Remove from network" : "✕ Reject") + '</button>';
+  const reviewed = f.reviewed_by_name ? '<div class="nb-reviewed">' + (f.status === "verified" ? "✅ Verified" : "✕ Rejected") + ' by ' + esc(f.reviewed_by_name) + ' · ' + esc(fmtDate(f.reviewed_at)) + (f.note ? ' · “' + esc(f.note) + '”' : '') + '</div>' : '';
+  return '<div class="nb-card nb-' + esc(f.status) + '">' +
+    '<div class="nb-head"><div><div class="nb-name">' + esc(f.user_name || "Unknown user") + '</div><code class="code-pill">' + id + '</code></div>' +
+    '<div class="nb-count"><span>' + (f.ban_count || 0) + '</span>servers banned</div></div>' +
+    '<div class="nb-lbl">🔒 Bans (Threat Team only)</div><ul class="nb-bans">' + bans + '</ul>' + reviewed +
+    '<div class="nb-actions"><input type="text" class="mod-input nb-note" id="nb-note-' + id + '" placeholder="Note (required to verify)" value="' + esc(f.status === "pending" ? "" : f.note || "") + '" />' + actions + '</div>' +
+  '</div>';
+}
+
+async function decideNetworkFlag(userId, decision, noteText) {
+  const noteEl = document.getElementById("nb-note-" + userId);
+  const note = (noteText !== undefined ? noteText : (noteEl ? noteEl.value : "")).trim();
+  if (decision === "verify" && !note) { nbSetStatus("Add a short note saying why before verifying."); if (noteEl) noteEl.focus(); return false; }
+  if (decision === "verify" && !confirm("Verify this user? Every server that opted in to the Shared Ban Network will act on them when they join.")) return false;
+  const res = await fetch(API_BASE + "/api/reviewer/network-flags/" + encodeURIComponent(userId), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + currentToken },
+    body: JSON.stringify({ decision: decision, note: note })
+  }).catch(() => null);
+  if (res && res.ok) {
+    nbSetStatus(decision === "verify" ? "✅ Verified. Opted-in servers act on them from their next join." : "Done. Servers won't act on them.", true);
+    loadNetworkFlags();
+    return true;
+  }
+  const err = res ? await res.json().catch(() => ({})) : {};
+  nbSetStatus("❌ " + (err.detail || "Could not save."));
+  return false;
+}
+
+async function addNetworkFlag() {
+  const id = document.getElementById("nb-add-id").value.trim();
+  if (!/^\d{15,21}$/.test(id)) { nbSetStatus("Enter a Discord user ID."); return; }
+  if (await decideNetworkFlag(id, "verify", document.getElementById("nb-add-note").value)) {
+    document.getElementById("nb-add-id").value = "";
+    document.getElementById("nb-add-note").value = "";
+  }
 }
 
 async function loadReviewerTeam() {

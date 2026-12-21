@@ -2,7 +2,7 @@ const CLIENT_ID = "1576352151888855050";
 const REDIRECT_URI = window.location.origin + "/";
 const DISCORD_BASE = ["https://", "discord", ".com"].join("");
 const DISCORD_CDN = ["https://", "cdn.", "discordapp", ".com"].join("");
-const API_BASE = ["https://", "baitbreaker-api.", "onrender", ".com"].join("");
+const API_BASE = ["https://", "http--baitbreaker-api--hzp7bh2zslr9.", "code", ".run"].join("");
 
 let currentToken = null;
 let currentUserMe = null;

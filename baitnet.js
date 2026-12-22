@@ -174,7 +174,7 @@ async function openReviewerTab(sub) {
     denyReviewerTab({ denied: true, icon: "⛔", title: "Access Denied", text: "The Threat Team workspace is only for BaitBreaker Threat Reviewers and the owner.", actions: [{ label: "Go to my dashboard", primary: true, onClick: function() { switchTab("dashboard"); } }] });
     return;
   }
-  if (sub === "owner" && !currentIsOwner) sub = "analytics";
+  if ((sub === "owner" || sub === "giveaways") && !currentIsOwner) sub = "analytics";
 
   if (!tab.classList.contains("access-ok")) {
     renderAccessCard(document.getElementById("rev-access"), { icon: "⏳", title: "Checking access…", text: "Confirming your Threat Team role." });
@@ -289,7 +289,7 @@ function openUnassignedQueue() {
 }
 
 function switchRevSub(sub) {
-  if (sub === "owner" && !twIsOwner) sub = "analytics";
+  if ((sub === "owner" || sub === "giveaways") && !twIsOwner) sub = "analytics";
   document.querySelectorAll(".rev-subtab").forEach(function(b) { b.classList.toggle("active", b.dataset.revsub === sub); });
   document.querySelectorAll(".rev-subsec").forEach(function(s) { s.style.display = s.id === "rev-sub-" + sub ? "block" : "none"; });
   if (sub === "analytics") loadReviewerAnalytics();
@@ -299,6 +299,7 @@ function switchRevSub(sub) {
   if (sub === "audit") loadAuditLogs();
   if (sub === "botwatch") loadBotWatchlist();
   if (sub === "netban") loadNetworkFlags(nbStatus);
+  if (sub === "giveaways") loadGiveaways();
   if (sub === "handbook") renderHandbookAck();
   else refreshHandbookReminder();
 }

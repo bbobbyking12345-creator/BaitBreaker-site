@@ -625,6 +625,8 @@ input:checked + .slider:before { transform: translateX(21px); }
 .chat-msg { padding: 10px 12px; border-radius: 10px; font-size: 0.87rem; border: 1px solid var(--border); overflow-wrap: anywhere; }
 .chat-msg.role-reviewer { background: rgba(88, 101, 242, 0.12); border-color: rgba(88, 101, 242, 0.35); }
 .chat-msg.role-reporter { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.25); }
+.chat-msg.role-internal { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.4); }
+.chat-msg.role-internal a { color: #fbbf24; text-decoration: underline; }
 .chat-msg.role-system { background: rgba(148, 163, 184, 0.08); font-size: 0.8rem; color: var(--muted); }
 
 .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }

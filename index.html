@@ -1102,6 +1102,7 @@
                 <option value="website">🌐 Website</option>
                 <option value="discord_report">📩 /report</option>
                 <option value="autoscan">🤖 AutoScan</option>
+                <option value="antinuke">☢️ Anti-Nuke Shield</option>
                 <option value="github_import">📦 GitHub Import</option>
               </select>
               <select id="inb-assigned" class="mod-select" onchange="loadReviewerInbox()">
@@ -2408,7 +2409,7 @@
                   <div>
                     <div style="font-size:0.76rem; font-weight:800; color:#f87171; letter-spacing:0.08em;">SERVER WIPE PROTECTION</div>
                     <h3 style="font-size:1.45rem; margin:2px 0;">☢️ Anti-Nuke Shield</h3>
-                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Stops a hacked admin, a rogue moderator or a compromised bot from wiping your server. If one account deletes channels or roles, mass-bans or mass-kicks people, or spams channels or webhooks faster than the limit below, BaitBreaker cuts off its roles within seconds and DMs you exactly what was destroyed.</p>
+                    <p style="color:var(--muted); font-size:0.86rem; margin:0;">Stops a hacked admin, a rogue moderator or a compromised bot from wiping your server. If one account deletes channels or roles, mass-bans or mass-kicks people, or spams channels or webhooks faster than the limit below, BaitBreaker cuts off its roles within seconds, puts back what it destroyed and DMs you the details. The attacker is also reported to the Threat Team, who check it before anyone is blacklisted.</p>
                   </div>
                   <span id="antinuke-status-pill" class="st-badge st-dismissed">Disabled</span>
                 </div>
@@ -2450,7 +2451,7 @@
                 <div class="mod-row">
                   <div>
                     <strong>🛡️ When the limit is hit</strong>
-                    <div style="color:var(--muted); font-size:0.84rem;">Stripping is safest: it stops the damage and you can undo it with one button.</div>
+                    <div style="color:var(--muted); font-size:0.84rem;">With strip or ban, the server is restored straight after: channels, roles, permissions, who had which role, and bans. With alert only, nothing is restored until you press Undo Damage. Old messages, webhooks and invites can't come back, because Discord doesn't allow it.</div>
                   </div>
                   <select id="cfg-antinuke-action" class="mod-select" onchange="markSettingsDirty(); refreshOverview()">
                     <option value="strip" selected>Strip all their roles + Quarantine (recommended)</option>
@@ -2469,7 +2470,7 @@
                 <div class="verify-builder-grid" style="margin-top:14px;">
                   <div>
                     <label class="field-lbl">🤝 Trusted roles</label>
-                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Never counted, and allowed to press the alert buttons. Keep this to co-owners. If an admin gets hacked, this list is what decides whether they're stopped.</div>
+                    <div style="color:var(--muted); font-size:0.8rem; margin-bottom:6px;">Never counted, never undone, and allowed to press the alert buttons. Keep this to co-owners. If an admin gets hacked, this list is what decides whether they're stopped.</div>
                     <div id="antinuke-trusted-roles" class="newlock-role-list"></div>
                   </div>
                   <div>
@@ -3208,7 +3209,7 @@
             <textarea id="tm-reply-body" class="mod-textarea" style="min-height:70px; margin-bottom:8px;" placeholder="Write a reply or request/provide more evidence..."></textarea>
             <input type="text" id="tm-reply-links" class="mod-input" style="width:100%; margin-bottom:8px;" placeholder="Optional evidence link(s) separated by space/comma" />
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('tm-reply-files').click()">📸 Attach Images</button><input type="file" id="tm-reply-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onReplyFilesSelected(this)" /><label id="tm-notify-wrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem; color:var(--muted); cursor:pointer;"><input type="checkbox" id="tm-reply-notify" checked /> DM Reporter</label></div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('tm-reply-files').click()">📸 Attach Images</button><input type="file" id="tm-reply-files" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onReplyFilesSelected(this)" /><label id="tm-notify-wrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem; color:var(--muted); cursor:pointer;"><input type="checkbox" id="tm-reply-notify" checked /> DM Reporter</label><label id="tm-internal-wrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem; color:#fbbf24; cursor:pointer;" title="Only reviewers can see internal notes. Text only."><input type="checkbox" id="tm-reply-internal" onchange="onInternalNoteToggle()" /> 🔒 Internal note</label></div>
               <button type="submit" id="tm-reply-btn" class="btn btn-primary btn-sm">Send Reply</button>
             </div>
             <div id="tm-reply-chips" class="file-chips"></div>

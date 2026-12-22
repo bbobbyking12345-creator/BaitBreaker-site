@@ -1828,13 +1828,16 @@ function renderTicketModal(t) {
   const chatBox = document.getElementById("tm-chat");
   if (chatBox) {
     chatBox.innerHTML = (t.messages && t.messages.length) ? t.messages.map(function(m) {
-      return '<div class="chat-msg role-' + esc(m.sender_role) + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);"><strong>' + esc(m.sender_name || m.sender_id) + ' (' + esc(m.sender_role.toUpperCase()) + ')</strong><span>' + esc(fmtDate(m.created_at)) + '</span></div><div style="white-space:pre-wrap;">' + esc(m.body) + '</div></div>';
+      return '<div class="chat-msg role-' + esc(m.sender_role) + '"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:0.75rem;color:var(--muted);"><strong>' + esc(m.sender_name || m.sender_id) + ' (' + (m.sender_role === "internal" ? "🔒 INTERNAL NOTE" : esc(m.sender_role.toUpperCase())) + ')</strong><span>' + esc(fmtDate(m.created_at)) + '</span></div><div style="white-space:pre-wrap;">' + (m.sender_role === "internal" ? linkInvites(m.body) : esc(m.body)) + '</div></div>';
     }).join("") : '<div style="color:var(--muted);">No messages yet.</div>';
     chatBox.scrollTop = chatBox.scrollHeight;
   }
   
   const notifyWrap = document.getElementById("tm-notify-wrap");
   if (notifyWrap) notifyWrap.style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
+  const internalWrap = document.getElementById("tm-internal-wrap");
+  if (internalWrap) internalWrap.style.display = t.viewer_is_reviewer ? "inline-flex" : "none";
+  if (!t.viewer_is_reviewer) { document.getElementById("tm-reply-internal").checked = false; onInternalNoteToggle(); }
   
   if (t.viewer_is_reviewer && typeof renderReviewerTicketControls === "function") {
     renderReviewerTicketControls(t);
@@ -1842,6 +1845,19 @@ function renderTicketModal(t) {
     const rightCol = document.getElementById("tm-right-col");
     if (rightCol) rightCol.innerHTML = '<div style="background:#080b11;border:1px solid var(--border);border-radius:12px;padding:15px;"><h4 style="margin-bottom:8px;">📋 Ticket Summary</h4><div style="font-size:0.86rem;color:var(--muted);display:flex;flex-direction:column;gap:8px;"><div><strong>Ticket #:</strong> <code class="code-pill">' + esc(t.ticket_number) + '</code></div><div><strong>Status:</strong> ' + statusBadge(t.status) + '</div><div><strong>Assigned Reviewer:</strong> ' + esc(t.assigned_reviewer_name || "Awaiting assignment") + '</div></div></div>';
   }
+}
+
+// Only Discord invites become links, so a note can't send reviewers anywhere else.
+function linkInvites(text) {
+  return esc(text).replace(/https:\/\/discord\.gg\/[A-Za-z0-9-]+/g, function(u) {
+    return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+  });
+}
+
+function onInternalNoteToggle() {
+  const on = document.getElementById("tm-reply-internal").checked;
+  document.getElementById("tm-reply-notify").disabled = on;
+  document.getElementById("tm-reply-btn").textContent = on ? "Save Note" : "Send Reply";
 }
 
 async function sendTicketReply(e) {
@@ -1861,6 +1877,9 @@ async function sendTicketReply(e) {
   fd.append("evidence_links", links);
   const notifyEl = document.getElementById("tm-reply-notify");
   fd.append("notify_reporter", notifyEl && notifyEl.checked ? "true" : "false");
+  const internalEl = document.getElementById("tm-reply-internal");
+  const isNote = Boolean(internalEl && internalEl.checked);
+  if (isNote) fd.append("internal_note", "true");
   replySelectedFiles.forEach(function(f) { fd.append("files", f); });
   
   try {
@@ -1993,6 +2012,8 @@ function closeTicketModal() {
   if (modal) modal.classList.remove("open");
   revokeBlobUrls();
   activeTicketRef = null;
+  document.getElementById("tm-reply-internal").checked = false;
+  onInternalNoteToggle();
   activeTicketData = null;
   replySelectedFiles = [];
   renderReplyChips();

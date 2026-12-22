@@ -193,6 +193,7 @@ function sourceLabel(src) {
     website: "🌐 Website",
     discord_report: "📩 /report",
     autoscan: "🤖 AutoScan",
+    antinuke: "☢️ Anti-Nuke Shield",
     scam_check_ctx: "🔍 Scam Check",
     github_import: "📦 GitHub Import"
   };

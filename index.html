@@ -1045,6 +1045,7 @@
           <div class="tw-nav-group tw-owner-only" id="tw-nav-owner" style="display:none;">
             <div class="tw-nav-lbl" style="color:#fbbf24;">Owner only</div>
             <button class="rev-subtab tw-owner-tab" data-revsub="owner" onclick="switchRevSub('owner')">👑 Owner Controls</button>
+            <button class="rev-subtab tw-owner-tab" data-revsub="giveaways" onclick="switchRevSub('giveaways')">🎁 Giveaways</button>
           </div>
         </nav>
         <div class="tw-content">
@@ -1409,6 +1410,69 @@
             </div>
           </div>
         </div>
+      </section>
+      <section id="rev-sub-giveaways" class="rev-subsec" style="display:none;">
+        <div class="tw-owner-banner gw-banner">
+          <div><strong>🎁 Giveaways</strong><div style="font-size:0.84rem; color:#fde68a; opacity:0.85;">Only you can see this page. BaitBreaker posts the giveaway, only lets in people who meet your rules, and picks the winners.</div></div>
+          <button type="button" class="btn btn-primary btn-sm" id="gw-new">+ New giveaway</button>
+        </div>
+        <div id="gw-status" class="gw-status" role="status"></div>
+
+        <form id="gw-form" class="panel-card gw-form" style="display:none;" autocomplete="off">
+          <h3 id="gw-form-title" class="gw-h">New giveaway</h3>
+          <div class="form-grid-2">
+            <div><label class="field-lbl" for="gw-prize">Prize</label><input type="text" id="gw-prize" class="mod-input" maxlength="200" placeholder="Discord Nitro (1 month)" required /></div>
+            <div><label class="field-lbl" for="gw-winners">Winners</label><input type="number" id="gw-winners" class="mod-input" min="1" max="50" value="1" /></div>
+            <div class="gw-create-only"><label class="field-lbl" for="gw-server">Server</label><select id="gw-server" class="mod-select"></select></div>
+            <div class="gw-create-only"><label class="field-lbl" for="gw-channel">Channel</label><select id="gw-channel" class="mod-select"></select></div>
+            <div><label class="field-lbl" for="gw-ends">Ends</label><input type="datetime-local" id="gw-ends" class="mod-input" required />
+              <div class="gw-quick"><button type="button" class="btn btn-ghost btn-sm" data-gw-days="1">1 day</button><button type="button" class="btn btn-ghost btn-sm" data-gw-days="3">3 days</button><button type="button" class="btn btn-ghost btn-sm" data-gw-days="7">1 week</button></div></div>
+            <div class="gw-create-only"><label class="field-lbl" for="gw-ping">Ping when posted</label><select id="gw-ping" class="mod-select"><option value="">No ping</option><option value="@here">@here</option><option value="@everyone">@everyone</option></select></div>
+          </div>
+          <label class="field-lbl gw-top" for="gw-desc">Message (optional)</label>
+          <textarea id="gw-desc" class="mod-textarea" maxlength="1500" placeholder="Anything else people should know"></textarea>
+
+          <h4 class="gw-h">Who can enter</h4>
+          <div class="gw-rules">
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Owns a server with BaitBreaker in it</strong><span>Their own server, not just one they're in.</span></div><label class="switch"><input type="checkbox" id="gw-require_bot_server" aria-label="Must own a server with BaitBreaker" /><span class="slider"></span></label></div>
+            <div class="gw-rule gw-sub" id="gw-row-members"><div class="gw-rule-main"><strong>Smallest server that counts</strong><span>Stops people making an empty server just to enter. 0 allows any size.</span></div><div class="gw-num"><input type="number" id="gw-min_server_members" class="mod-input" min="0" aria-label="Smallest server size" /> members</div></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>No alts</strong><span>Blocks accounts that look like a copy of someone already entered or banned: same picture, or almost the same name on a new or blank account. Discord doesn't reveal alts, so a careful one can still get through.</span></div><label class="switch"><input type="checkbox" id="gw-block_alts" aria-label="Block likely alts" /><span class="slider"></span></label></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Account age</strong><span>The best protection against throwaway accounts.</span></div><div class="gw-num"><input type="number" id="gw-min_account_days" class="mod-input" min="0" aria-label="Minimum account age in days" /> days</div></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Time in the server</strong><span>0 lets new members enter straight away.</span></div><div class="gw-num"><input type="number" id="gw-min_join_days" class="mod-input" min="0" aria-label="Minimum days in the server" /> days</div></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Not on the BaitBreaker blacklist</strong></div><label class="switch"><input type="checkbox" id="gw-block_blacklisted" aria-label="Block blacklisted users" /><span class="slider"></span></label></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Invites needed to enter</strong><span>0 means nobody has to invite anyone.</span></div><div class="gw-num"><input type="number" id="gw-min_invites" class="mod-input" min="0" aria-label="Invites needed" /> invites</div></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Must have this role</strong></div><select id="gw-required_role_id" class="mod-select gw-role" aria-label="Required role"></select></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Can't have this role</strong></div><select id="gw-blocked_role_id" class="mod-select gw-role" aria-label="Excluded role"></select></div>
+          </div>
+
+          <h4 class="gw-h">Extra entries</h4>
+          <div class="gw-rules">
+            <div class="gw-rule"><div class="gw-rule-main"><strong>For each invite</strong><span>When someone new joins through their invite after the giveaway starts and stays in the server. 0 turns it off.</span></div><div class="gw-num">+<input type="number" id="gw-invite_bonus" class="mod-input" min="0" aria-label="Extra entries per invite" /> entries</div></div>
+            <div class="gw-rule gw-sub"><div class="gw-rule-main"><strong>Most they can earn from invites</strong><span>0 means no limit.</span></div><div class="gw-num"><input type="number" id="gw-invite_cap" class="mod-input" min="0" aria-label="Most extra entries from invites" /> entries</div></div>
+            <div class="gw-rule gw-sub"><div class="gw-rule-main"><strong>Invited accounts must be at least</strong><span>So nobody can invite their own new accounts.</span></div><div class="gw-num"><input type="number" id="gw-invite_min_account_days" class="mod-input" min="0" aria-label="Minimum age of invited accounts" /> days old</div></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>Server boosters</strong></div><div class="gw-num">+<input type="number" id="gw-booster_bonus" class="mod-input" min="0" aria-label="Extra entries for boosters" /> entries</div></div>
+            <div class="gw-rule"><div class="gw-rule-main"><strong>People with this role</strong><select id="gw-bonus_role_id" class="mod-select gw-role gw-top" aria-label="Bonus role"></select></div><div class="gw-num">+<input type="number" id="gw-bonus_role_entries" class="mod-input" min="0" aria-label="Extra entries for the bonus role" /> entries</div></div>
+          </div>
+          <div class="gw-actions"><button type="submit" class="btn btn-danger" id="gw-submit">🎁 Post giveaway</button><button type="button" class="btn btn-ghost" id="gw-form-close">Close</button></div>
+        </form>
+
+        <div class="panel-card">
+          <h3 class="gw-h">Your giveaways</h3>
+          <div id="gw-list" class="gw-list"></div>
+        </div>
+
+        <div class="panel-card" id="gw-check-card" style="display:none;">
+          <h3 class="gw-h">🔎 Eligibility checker</h3>
+          <p class="gw-note">Test anyone against a giveaway's rules. This doesn't enter them.</p>
+          <form id="gw-check-form" class="gw-check-form">
+            <select id="gw-check-gid" class="mod-select" aria-label="Giveaway"></select>
+            <input type="text" id="gw-check-user" class="mod-input" placeholder="User ID or exact username" aria-label="User ID or username" required />
+            <button type="submit" class="btn btn-primary">Check</button>
+          </form>
+          <div id="gw-check-result"></div>
+        </div>
+
+        <div class="panel-card" id="gw-detail" style="display:none;"></div>
       </section>
       <section id="rev-sub-owner" class="rev-subsec" style="display:none;">
         <div class="tw-owner-banner">
@@ -3260,6 +3324,7 @@
   <script src="intro.js"></script>
   <script src="app.js"></script>
   <script src="baitnet.js"></script>
+  <script src="giveaways.js"></script>
   <script src="simba.js"></script>
 </body>
 </html>

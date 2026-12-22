@@ -1273,6 +1273,7 @@ h4.gw-h { margin-top: 24px; font-size: 0.95rem; }
 .gw-top { margin-top: 14px; }
 .gw-note { color: var(--muted); font-size: 0.86rem; margin: 0 0 12px; }
 .gw-status { font-size: 0.88rem; font-weight: 650; margin-bottom: 12px; }
+.gw-status { position: sticky; top: 76px; z-index: 5; padding: 9px 14px; border-radius: 10px; background: var(--bg-panel); border: 1px solid var(--border); }
 .gw-status:empty { display: none; }
 .gw-status.is-good { color: #34d399; }
 .gw-status.is-bad { color: #f87171; }
@@ -1325,6 +1326,9 @@ h4.gw-h { margin-top: 24px; font-size: 0.95rem; }
 .gw-entry-main { flex: 1; min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
 .gw-entry-main span, .gw-entry-side span { display: block; color: var(--muted); font-size: 0.79rem; }
 .gw-entry-side { text-align: right; font-size: 0.84rem; flex-shrink: 0; }
+.gw-add-form { margin-top: 18px; }
+.gw-add-form > div { display: flex; gap: 10px; }
+.gw-add-form .mod-input { flex: 1; min-width: 0; }
 .gw-warn { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 0.86rem; color: #fbbf24; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); }
 @media (max-width: 600px) {
   .gw-check-form { grid-template-columns: 1fr; }

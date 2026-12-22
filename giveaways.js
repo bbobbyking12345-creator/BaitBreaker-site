@@ -17,6 +17,7 @@ function gwStatus(text, kind) {
   const el = gwEl("status");
   el.textContent = text || "";
   el.className = "gw-status" + (kind ? " is-" + kind : "");
+
 }
 
 async function gwApi(method, path, body) {
@@ -178,7 +179,8 @@ async function gwOpenDetail(id) {
     return '<div class="gw-entry"><img src="' + esc(e.avatar_url || "logo.png") + '" alt="" /><div class="gw-entry-main"><strong>' + esc(e.user_name) + '</strong>' +
       '<span>' + (e.removed_reason ? esc(e.removed_reason) : "@" + esc(e.username) + (e.invites ? " · " + e.invites + (e.invites === 1 ? " invite" : " invites") : "")) + (e.override === "allow" ? " · allowed by you" : e.override === "block" ? " · blocked by you" : "") + '</span></div>' +
       (e.removed_reason ? "" : '<div class="gw-entry-side"><strong>' + e.tickets + '</strong> ' + (e.tickets === 1 ? "entry" : "entries") + '<span>' + chance + '</span></div>') +
-      '<button type="button" class="btn btn-ghost btn-sm" data-gw-check="' + esc(e.user_id) + '">Check</button></div>';
+      '<button type="button" class="btn btn-ghost btn-sm" data-gw-check="' + esc(e.user_id) + '">Check</button>' +
+      (live ? '<button type="button" class="btn btn-ghost btn-sm" data-gw-remove="' + esc(e.user_id) + '" data-gw-name="' + esc(e.user_name) + '" title="Remove from this giveaway" aria-label="Remove ' + esc(e.user_name) + '">✕</button>' : "") + '</div>';
   };
   const box = gwEl("detail");
   box.style.display = "";
@@ -190,7 +192,31 @@ async function gwOpenDetail(id) {
     (g.announce_failed ? '<div class="gw-warn"><span>The winners are picked but couldn\'t be posted. ' + esc(g.last_error) + '</span><button type="button" class="btn btn-warn btn-sm" data-gw-act="announce">Try again</button></div>' : "") +
     (winners ? '<div class="gw-block"><div class="field-lbl">Winners</div>' + winners + '</div>' : (g.status === "ended" && !gwDrawing(g) ? '<p class="gw-note">Nobody eligible entered, so there\'s no winner.</p>' : "")) +
     '<div class="gw-block"><div class="field-lbl">Entered (' + ins.length + (ins.length === 1 ? " person, " : " people, ") + total + (total === 1 ? " entry)" : " entries)") + '</div>' + (ins.map(row).join("") || '<div class="gw-empty">Nobody has entered yet.</div>') + '</div>' +
+    (live ? '<form id="gw-add-form" class="gw-add-form"><label class="field-lbl" for="gw-add-user">Add someone yourself</label><div><input type="text" id="gw-add-user" class="mod-input" placeholder="User ID or exact username" required /><button type="submit" class="btn btn-primary">+ Add</button></div></form>' : "") +
     (outs.length ? '<div class="gw-block"><div class="field-lbl">Removed at the draw (' + outs.length + ')</div>' + outs.map(row).join("") + '</div>' : "");
+}
+
+async function gwAdd(who) {
+  const id = gwOpenId;
+  const btn = document.querySelector("#gw-add-form button");
+  btn.disabled = true;
+  try {
+    let r = await gwApi("POST", "/" + id + "/add", { user_id: who });
+    if (r.reasons.length && !r.added && confirm(r.name + " doesn't meet your rules:\n\n• " + r.reasons.join("\n• ") + "\n\nAdd them anyway? They'll stay in at the final check too.")) {
+      r = await gwApi("POST", "/" + id + "/add", { user_id: r.user_id, force: true });
+    }
+    if (r.already_entered) gwStatus(r.name + " is already entered.");
+    else if (r.added) { gwStatus(r.name + " has been added.", "good"); await loadGiveaways(); }
+    else gwStatus(r.name + " wasn't added.");
+  } catch (e) { gwStatus(e.message, "bad"); }
+  btn.disabled = false;
+}
+
+async function gwRemove(userId, name) {
+  if (!confirm("Remove " + name + " from this giveaway? They can enter again if they meet your rules.")) return;
+  try { await gwApi("POST", "/" + gwOpenId + "/remove", { user_id: userId }); gwStatus(name + " has been removed.", "good"); }
+  catch (e) { gwStatus(e.message, "bad"); }
+  loadGiveaways();
 }
 
 async function gwAct(act) {
@@ -259,6 +285,7 @@ gwEl("form").addEventListener("submit", gwSubmit);
 gwEl("require_bot_server").addEventListener("change", gwSyncRows);
 gwEl("server").addEventListener("change", function() { gwLoadServer(this.value, {}); });
 gwEl("check-form").addEventListener("submit", function(e) { e.preventDefault(); gwCheck(gwEl("check-gid").value, gwEl("check-user").value.trim()); });
+gwEl("detail").addEventListener("submit", function(e) { e.preventDefault(); gwAdd(gwEl("add-user").value.trim()); });
 document.getElementById("rev-sub-giveaways").addEventListener("click", function(e) {
   const b = e.target.closest("button");
   if (!b) return;
@@ -266,6 +293,7 @@ document.getElementById("rev-sub-giveaways").addEventListener("click", function(
   else if (b.dataset.gwOpen) gwOpenDetail(Number(b.dataset.gwOpen)).then(function() { gwEl("detail").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
   else if (b.dataset.gwAct) gwAct(b.dataset.gwAct);
   else if (b.dataset.gwReroll) gwReroll(b.dataset.gwReroll);
+  else if (b.dataset.gwRemove) gwRemove(b.dataset.gwRemove, b.dataset.gwName);
   else if (b.dataset.gwCheck) {
     gwEl("check-gid").value = String(gwOpenId);
     gwEl("check-user").value = b.dataset.gwCheck;

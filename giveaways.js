@@ -1,7 +1,7 @@
 // Giveaways: owner-only page in the Threat Team workspace.
 // The rules are checked by the API, never here; this page only shows the answers.
 
-const GW_RULE_IDS = ["require_bot_server", "min_server_members", "block_alts", "min_account_days", "min_join_days", "block_blacklisted",
+const GW_RULE_IDS = ["require_bot_server", "allow_server_mods", "min_server_members", "block_alts", "min_account_days", "min_join_days", "block_blacklisted",
   "min_invites", "required_role_id", "blocked_role_id", "invite_bonus", "invite_cap", "invite_min_account_days", "booster_bonus",
   "bonus_role_id", "bonus_role_entries"];
 
@@ -79,7 +79,9 @@ function gwSetEnds(date) {
 }
 
 function gwSyncRows() {
-  gwEl("row-members").style.display = gwEl("require_bot_server").checked ? "" : "none";
+  const show = gwEl("require_bot_server").checked ? "" : "none";
+  gwEl("row-mods").style.display = show;
+  gwEl("row-members").style.display = show;
 }
 
 async function gwLoadServer(gid, rules) {
